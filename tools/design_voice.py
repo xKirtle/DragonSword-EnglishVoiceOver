@@ -4,7 +4,7 @@ Run with the voice-design environment:
   C:\\Users\\User\\voice-design\\.venv\\Scripts\\python.exe design_voice.py --spec spec.json --out DIR
 
 spec.json: {"text": "line every candidate speaks",
-            "candidates": {"name": "voice description", ...},
+            "candidates": {"name": "voice description", ...},   # or {"name": {"desc": "...", "text": "own line"}}
             "seeds": [1, 2]}            # optional: several takes per description
 Writes DIR/<name>_s<seed>.wav (44.1 kHz mono 16-bit). A designed voice belongs to no real person,
 so it is safe to publish; keep the description + seed so the voice can be regenerated.
@@ -28,13 +28,18 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     model = Qwen3TTSModel.from_pretrained(MODEL, device_map="cuda:0", dtype=torch.bfloat16, attn_implementation="sdpa")
     for name, desc in spec["candidates"].items():
+        text = spec.get("text")
+        if isinstance(desc, dict):
+            desc, text = desc["desc"], desc.get("text", text)
         for seed in spec.get("seeds", [1]):
+            path = os.path.join(a.out, f"{name}_s{seed}.wav")
+            if os.path.exists(path):
+                continue
             torch.manual_seed(seed)
-            wavs, sr = model.generate_voice_design(text=spec["text"], instruct=desc, language="English")
+            wavs, sr = model.generate_voice_design(text=text, instruct=desc, language="English")
             w = torch.from_numpy(np.asarray(wavs[0], dtype=np.float32))
             w = AF.resample(w, sr, 44100)
             w = w * min(1.0, 0.89 / float(w.abs().max() or 1))
-            path = os.path.join(a.out, f"{name}_s{seed}.wav")
             sf.write(path, w.numpy(), 44100, subtype="PCM_16")
             print(f"[design_voice] {path}  {len(w) / 44100:.1f}s", flush=True)
 
