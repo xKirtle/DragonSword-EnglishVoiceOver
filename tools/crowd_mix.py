@@ -2,7 +2,7 @@
 
   python crowd_mix.py <out.wav> <part.wav> [<part.wav> ...]      (numpy, soundfile, librosa)
 
-A part named ..__p<N>.wav is phrase N of the line: each phrase is aligned on its own and the phrases are
+A part named ..__<voice>__p<N>[__t<K>].wav is take K of phrase N of the line: each phrase is aligned on its own and the phrases are
 joined with a GAP, so the voices stay together through the whole line, not just at its start and end.
 Parts without __p<N> are one phrase.
 Per phrase: each part is trimmed to its speech, a part far longer than the others (a runaway generation)
@@ -63,6 +63,12 @@ def warp_to(src, ref, sr):
     return librosa.istft(out, hop_length=HOP, n_fft=N_FFT, length=len(ref)).astype(np.float32)
 
 
+def cost(a, b, sr):
+    """How different two takes sound once their timing is lined up (mean DTW step cost)."""
+    D, path = librosa.sequence.dtw(X=feats(a, sr), Y=feats(b, sr), metric="cosine")
+    return D[-1, -1] / len(path)
+
+
 def layer(parts, rng):
     clips, sr = [], None
     for p in parts:
@@ -70,14 +76,26 @@ def layer(parts, rng):
         if sr is None: sr = s
         assert s == sr, f"{p}: sample rate {s} != {sr}"
         w = w.mean(1)
-        clips.append((p, speech(w / (np.abs(w).max() or 1), sr)))
-    med = float(np.median([len(c) for _, c in clips]))
+        clips.append((voice_of(p), p, speech(w / (np.abs(w).max() or 1), sr)))
+    med = float(np.median([len(c) for _, _, c in clips]))
     ok = lambda c: med / RUNAWAY <= len(c) <= RUNAWAY * med   # far longer: runaway; far shorter: rushed or cut off
-    keep = [c for p, c in clips if ok(c)]
-    for p, c in clips:
+    for _, p, c in clips:
         if not ok(c): print(f"crowd_mix: dropped {p} ({len(c) / sr:.1f}s, median {med / sr:.1f}s)")
-    target = float(np.median([len(c) for c in keep]))
-    lead = min(keep, key=lambda c: abs(len(c) - target))   # the voice with the most typical timing
+    clips = [x for x in clips if ok(x[2])]
+    # A slip (a dropped syllable, a misread word) is one take's quirk, so the lead is the take that sounds
+    # most like the other voices' takes, and each voice keeps its take closest to the lead.
+    C = {}
+    for i in range(len(clips)):
+        for j in range(i + 1, len(clips)):
+            C[i, j] = C[j, i] = cost(clips[i][2], clips[j][2], sr)
+    li = min(range(len(clips)), key=lambda i: np.median([C[i, j] for j in range(len(clips)) if clips[j][0] != clips[i][0]] or [0]))
+    lead = clips[li][2]
+    best = {}
+    for i, (v, p, c) in enumerate(clips):
+        d = 0 if i == li else C[i, li]
+        if v not in best or d < best[v][0]: best[v] = (d, p, c)
+    keep = [c for _, _, c in best.values()]
+    print(f"crowd_mix: lead {os.path.basename(clips[li][1])}; " + ", ".join(f"{v} {d:.2f}" for v, (d, _, _) in sorted(best.items())))
     tracks = []
     for c in keep:
         c = c if c is lead else warp_to(c, lead, sr)
@@ -87,11 +105,17 @@ def layer(parts, rng):
     return y, sr, len(keep)
 
 
+def voice_of(p):
+    """<line>__<voice>[__p<N>][__t<K>].wav -> <voice>"""
+    b = os.path.basename(p)[:-4].split("__")
+    return b[1] if len(b) > 1 else b[0]
+
+
 def mix(out, parts):
     rng = np.random.default_rng(int(hashlib.sha1(out.encode()).hexdigest()[:8], 16))
     phrases = {}
     for p in parts:
-        m = re.search(r"__p(\d+)\.wav$", p)
+        m = re.search(r"__p(\d+)(?:__t\d+)?\.wav$", p)
         phrases.setdefault(int(m.group(1)) if m else 0, []).append(p)
     ys, counts = [], []
     for i in sorted(phrases):
