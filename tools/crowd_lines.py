@@ -6,7 +6,7 @@ Each line is shouted by the CROWD people below, made fresh by the voice designer
 is anonymous, so no cast voice; the description is what makes them roar rather than speak). The text is
 split into phrases, each person shouts each phrase in TAKES takes, and crowd_mix.py lines them up syllable
 by syllable into work/wav/<asset>.wav, ready for vo_batch's encode step.
-voices/crowd_lines.json can give a line's spoken phrases (drawn-out vowels, respellings); else they come
+voices/crowd_lines.json can give a line's spoken phrases (drawn-out vowels, respellings) or "(keep Korean)"; else they come
 from the subtitle, with "live" respelled "liv" so it is not read as in "live music".
 """
 import argparse, csv, hashlib, json, os, re, shutil, subprocess, sys
@@ -40,9 +40,13 @@ def main():
     rows = [r for r in csv.DictReader(open(os.path.join(ROOT, "voiced_lines.csv"), encoding="utf-8-sig")) if r["speaker"] in crowd]
     for r in rows:
         voice = r["voice"].removeprefix("DS/Content/"); name = voice.split("/")[-1]
+        out = os.path.join(WORK, "wav", voice + ".wav"); side = out[:-4] + ".json"
+        if override.get(name) == "(keep Korean)":   # e.g. a wordless cheer the Korean crowd does best
+            for f in (out, side):
+                if os.path.exists(f): os.remove(f)
+            print(f"crowd_lines: {name} keeps the Korean audio"); continue
         ph = override.get(name) or phrases(r["en"])
         h = hashlib.sha1(json.dumps([ph, CROWD, MOOD, TAKES, crowd_mix.MAX_OFFSET]).encode()).hexdigest()[:16]
-        out = os.path.join(WORK, "wav", voice + ".wav"); side = out[:-4] + ".json"
         if not a.force and os.path.exists(out) and os.path.exists(side) and json.load(open(side)).get("hash") == h:
             print(f"crowd_lines: {name} up to date"); continue
         d = os.path.join(WORK, "crowd", name, h); spec = os.path.join(d, "spec.json")   # per hash: design_voice skips takes already there
