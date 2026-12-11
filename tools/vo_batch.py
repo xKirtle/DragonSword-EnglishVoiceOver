@@ -182,6 +182,9 @@ def load_extra():
             for r in csv.DictReader(open(f, encoding="utf-8"))]
 
 
+MISSING = set()   # voice paths the game has no clip for (filled by extract)
+
+
 def extract(lines):
     need = [l for l in lines if not l.get("extra") and not all(os.path.exists(p(WORK, "game", l["voice"] + e)) for e in EXTS)]
     if not need:
@@ -192,6 +195,10 @@ def extract(lines):
     sh(["pwsh", "-NoProfile", "-File", p(T, "paktool.ps1"), "extract", "-Pattern", pat,
         "-OutDir", p(WORK, "game_raw"), "-PakFilter", "pakchunk*"])
     for l in need:  # the paks mount at DS/Content/ -> flatten to work/game/<voice>
+        if not os.path.exists(p(WORK, "game_raw", "DS", "Content", l["voice"] + ".uasset")):
+            # the dialogue table names a clip the game never shipped (silent in Korean too): skip it
+            print(f"  not in the game, skipped: {l['voice']}", flush=True)
+            MISSING.add(l["voice"]); continue
         for e in EXTS:
             src = p(WORK, "game_raw", "DS", "Content", l["voice"] + e)
             if not os.path.exists(src):
@@ -384,7 +391,7 @@ def main():
     if not lines:
         return
     t0 = time.time()
-    extract(lines); decode(lines); generate(lines, voices, a.force); encode(lines, a.quality); graft(lines)
+    extract(lines); lines = [l for l in lines if l["voice"] not in MISSING]; decode(lines); generate(lines, voices, a.force); encode(lines, a.quality); graft(lines)
     if not a.no_pack: pack()
     print(f"done in {(time.time() - t0) / 60:.1f} min", flush=True)
 
