@@ -43,6 +43,8 @@ def main():
                      for r in csv.DictReader(open(os.path.join(ROOT, "voiced_lines.csv"), encoding="utf-8-sig"))}
     af = os.path.join(ROOT, "work", "asr.json")   # tools/asr_check.py: what Whisper heard in each English take
     asr = json.load(open(af, encoding="utf-8")) if os.path.exists(af) else {}
+    ff = os.path.join(ROOT, "work", "fixed_lines.json")   # tools/fix_lines.py: flagged lines regenerated since
+    fixed = json.load(open(ff, encoding="utf-8")) if os.path.exists(ff) else {}
     out, seen = [], set()
 
     def add(l, keep=False):
@@ -57,7 +59,8 @@ def main():
         meta = json.load(open(side)) if os.path.exists(side) else {}
         line_id = l.get("line") or l.get("dlg_id") or r.get("line") or "0"
         h = ["kept Korean"] if keep else hints(en, ko, l)
-        if meta.get("pinned"): h.append("pinned")
+        if v in fixed and meta.get("picked", "").startswith("fix_lines"): h.append("regenerated")
+        elif meta.get("pinned"): h.append("pinned")
         heard = asr.get(v) if asr.get(v, {}).get("hash") == meta.get("hash") else None
         if heard and heard["wer"] > WER_HINT and "crowd" not in h: h.append("words differ")
         out.append({

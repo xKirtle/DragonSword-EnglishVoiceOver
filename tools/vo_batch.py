@@ -145,6 +145,10 @@ def reaction_text(voice, en, picks):
 def select(a, voices):
     extra_voices = {r["voice"] for r in load_extra()}
     rows = list(csv.DictReader(open(os.path.join(ROOT, "voiced_lines.csv"), encoding="utf-8-sig")))
+    # a few clips are reused by a later scene under a longer subtitle (e.g. "Hahahaha!" then "Hahahaha! We're
+    # the ONLY crew..."); the clip was recorded for the first row, so that row's text is the one voiced
+    first = set()
+    rows = [r for r in rows if not (r["voice"] in first or first.add(r["voice"]))]
     # per-line speaker fixes, e.g. "???" lines whose Korean voice shows who is speaking
     lf = os.path.join(ROOT, "voices", "line_speakers.csv")
     real = {r["voice"]: r["speaker"] for r in csv.DictReader(open(lf, encoding="utf-8"))} if os.path.exists(lf) else {}
