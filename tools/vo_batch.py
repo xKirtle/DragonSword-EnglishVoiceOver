@@ -16,6 +16,8 @@ Stages (each skips work that is already up to date):
   pack      build/zz_EnglishVO-WindowsClient_P.pak from build/root/
 Approved takes are pinned ("pinned": true in work/wav/<voice>.json) and never regenerated, even with --force,
 unless their text changes:  python tools/vo_batch.py pin <wav file> --voice <voice path>
+They can't be remade by rerunning (generation is random), so back them up:
+  python tools/vo_batch.py export-picks [picked_takes.zip]     python tools/vo_batch.py import-picks <zip>
 Wordless lines ('.....') become short reactions ('Haah...', 'Hmm...', 'Uh...', 'Hm?') chosen per line in
 voices/reactions.csv (default by rule); a line with no text in either language keeps the Korean original.
 """
@@ -564,10 +566,52 @@ def pack():
     print(f"pack: {PAK}  ({n} voice lines, {os.path.getsize(PAK) / 1e6:.1f} MB)", flush=True)
 
 
+def export_picks(zf):
+    """Zip every take you picked (pinned: the studio's Use, fix_lines, pin) with its record: generation is random,
+    so these cannot be remade by rerunning; everything else can."""
+    import zipfile
+    root = p(WORK, "wav"); n = 0
+    with zipfile.ZipFile(zf, "w", zipfile.ZIP_DEFLATED) as z:
+        for d, _, fs in os.walk(root):
+            for fn in fs:
+                if not fn.endswith(".json") or fn.startswith("_"): continue
+                side = os.path.join(d, fn); wav = side[:-5] + ".wav"
+                try: meta = json.load(open(side))
+                except ValueError: continue
+                if meta.get("pinned") and os.path.exists(wav):
+                    rel = os.path.relpath(side, root)[:-5].replace(os.sep, "/")
+                    z.write(wav, rel + ".wav"); z.write(side, rel + ".json"); n += 1
+    print(f"export-picks: {n} picked takes -> {zf}")
+
+
+def import_picks(zf):
+    """Put picked takes from export_picks back into work/wav (a line's current take, if any, goes to
+    work/prev_takes). They stay in use until the line's text changes, as before."""
+    import zipfile
+    root, prev = p(WORK, "wav"), p(WORK, "prev_takes"); n = 0
+    os.makedirs(prev, exist_ok=True)
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    with zipfile.ZipFile(zf) as z:
+        names = set(z.namelist())
+        for name in names:
+            if not name.endswith(".json") or name[:-5] + ".wav" not in names: continue
+            rel = name[:-5]
+            if rel.startswith("/") or ".." in rel.split("/"): continue   # nothing outside work/wav
+            dst = p(root, rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            if os.path.exists(dst + ".wav"):
+                shutil.copyfile(dst + ".wav", p(prev, f"{os.path.basename(dst)}__{stamp}.wav"))
+            for ext in (".wav", ".json"):
+                with z.open(rel + ext) as src, open(dst + ext + ".part", "wb") as out: shutil.copyfileobj(src, out)
+                os.replace(dst + ext + ".part", dst + ext)
+            n += 1
+    print(f"import-picks: {n} picked takes restored into work/wav")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["run", "pack", "pin"])
-    ap.add_argument("wav", nargs="?", help="for pin: the approved take")
+    ap.add_argument("cmd", choices=["run", "pack", "pin", "export-picks", "import-picks"])
+    ap.add_argument("wav", nargs="?", help="for pin: the approved take; for export-picks / import-picks: the zip")
     ap.add_argument("--voice", help="for pin: game voice path, e.g. Sound/Voice/Quest_Voice/C1_MQ001/Dialog_voc_...")
     ap.add_argument("--quest"); ap.add_argument("--speaker")
     ap.add_argument("--quality", type=int, default=80)
@@ -579,6 +623,10 @@ def main():
     global ENGINE; ENGINE = a.engine
     if a.cmd == "pack":
         return pack()
+    if a.cmd == "export-picks":
+        return export_picks(a.wav or p(ROOT, "picked_takes.zip"))
+    if a.cmd == "import-picks":
+        return import_picks(a.wav)
     if a.cmd == "pin":
         side = p(WORK, "wav", a.voice + ".json")
         meta = json.load(open(side))

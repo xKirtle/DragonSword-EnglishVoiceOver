@@ -20,3 +20,4 @@ voiced_lines.csv
 *.log
 # rejected candidate takes (kept locally for reference)
 voices/_*/rejected/
+*.zip
