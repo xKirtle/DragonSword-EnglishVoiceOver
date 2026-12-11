@@ -49,6 +49,8 @@ def sha(*parts):
 
 
 def clean_text(t):
+    t = re.sub(r"※[^\n]*", "", t)                  # "※..." gameplay hints shown under a line: not spoken
+    t = re.sub(r"<[^>]*>", "", t)                       # <orange>, <big>, </> display tags
     t = t.replace("\ufffd", "...").replace("\n", " ")
     t = re.sub(r"[\u2026\u22ef]+", "...", t)          # "…" and "⋯" (used throughout the script) -> plain dots
     return re.sub(r"\s+", " ", t).strip()
@@ -257,7 +259,8 @@ def generate(lines, voices, force):
         if os.path.exists(flags): os.remove(flags)
         jf = p(WORK, "jobs.jsonl")
         open(jf, "w", encoding="utf-8").write("\n".join(json.dumps(j) for j in jobs))
-        sh(["python", "-m", "uv", "run", "python", p(T, "tts_line.py"), "--jobs", jf, "--out", p(WORK, "wav")], cwd=INDEXTTS)
+        sh(["python", "-m", "uv", "run", "python", p(T, "tts_line.py"), "--jobs", jf, "--out", p(WORK, "wav")], cwd=INDEXTTS,
+           env=dict(os.environ, PYTHONIOENCODING="utf-8"))
         byvoice = {l["voice"]: l for l in lines}
         for j in jobs:
             l = byvoice[j["voice"]]
