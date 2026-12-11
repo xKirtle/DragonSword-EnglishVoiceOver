@@ -1,0 +1,14 @@
+{
+ "text": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately.",
+ "seeds": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "candidates": {
+  "M_young_full": "A young man about 25, a soldier. Full, warm, clearly adult baritone, deeper than a teenager, steady and friendly, confident. General American accent. Clean studio recording.",
+  "M_young_brash": "A brash young mercenary in his mid-20s. Strong, loud, slightly rough adult male voice, low-mid baritone, cocky and energetic. Light Irish accent. Clean studio recording.",
+  "M_young_plain": "An ordinary young townsman about 26. Plain, solid, mid-low adult male voice with a manly resonance, earnest and a bit nervous, quick. Light English regional accent. Clean studio recording."
+ }
+}

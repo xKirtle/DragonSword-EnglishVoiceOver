@@ -1,0 +1,30 @@
+{
+ "M_young_s5": {
+  "candidate": "M_young_full",
+  "seed": 4,
+  "desc": "A young man about 25, a soldier. Full, warm, clearly adult baritone, deeper than a teenager, steady and friendly, confident. General American accent. Clean studio recording.",
+  "pitch_hz": 222,
+  "vs_lute": 0.61
+ },
+ "M_young_s6": {
+  "candidate": "M_young_plain",
+  "seed": 4,
+  "desc": "An ordinary young townsman about 26. Plain, solid, mid-low adult male voice with a manly resonance, earnest and a bit nervous, quick. Light English regional accent. Clean studio recording.",
+  "pitch_hz": 170,
+  "vs_lute": 0.62
+ },
+ "M_young_s7": {
+  "candidate": "M_young_brash",
+  "seed": 2,
+  "desc": "A brash young mercenary in his mid-20s. Strong, loud, slightly rough adult male voice, low-mid baritone, cocky and energetic. Light Irish accent. Clean studio recording.",
+  "pitch_hz": 210,
+  "vs_lute": 0.67
+ },
+ "M_young_s8": {
+  "candidate": "M_young_full",
+  "seed": 2,
+  "desc": "A young man about 25, a soldier. Full, warm, clearly adult baritone, deeper than a teenager, steady and friendly, confident. General American accent. Clean studio recording.",
+  "pitch_hz": 215,
+  "vs_lute": 0.66
+ }
+}
