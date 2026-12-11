@@ -34,12 +34,24 @@ def take_cell(path, g, radio, checked):
     if x:
         band = "distinct" if x["sim"] <= 0.55 else "similar" if x["sim"] <= TOO_CLOSE else "too close"
         cls = {"distinct": "ok", "similar": "warn", "too close": "bad"}[band]
-        info = f'{band} to {E(x["near"])} ({x["sim"]:.2f}) &middot; clarity {x["hnr"]:.1f} dB{" (airy)" if x["hnr"] < 6 else ""}'
+        info = f'{band} &middot; nearest: {E(x["near"])} {x["sim"]:.2f} &middot; clarity {x["hnr"]:.1f} dB{" (airy)" if x["hnr"] < 6 else ""}'
     return (f'<label class="take {cls}"><input type=radio name="{E(radio)}" value="{E(name)}"{" checked" if checked else ""}>'
             f'<audio controls preload=none src="audio/{E(name)}"></audio><span class=dim>take {name.rsplit("_s", 1)[1][:-4]} &middot; {info}</span></label>')
 
 
 g_main, g_pool = gate("gate_cast2.txt"), gate("gate_pool.txt")
+
+# the voices already settled, to compare against (sticky header)
+settled = []
+for f in sorted(glob.glob(vb.p(vb.ROOT, "voices", "*", "voice.json"))):
+    v = json.load(open(f, encoding="utf-8"))
+    name = "cast_" + v["character"] + ".wav"
+    shutil.copyfile(os.path.join(os.path.dirname(f), v["generation"]["speaker"]), vb.p(AUD, name))
+    settled.append((v["character"], name))
+for f in sorted(glob.glob(vb.p(vb.ROOT, "voices", "_reserve", "*.wav"))):
+    name = "cast_reserve_" + os.path.basename(f); shutil.copyfile(f, vb.p(AUD, name))
+    settled.append(("Reserved (first Aria)", name))
+settled_html = "".join(f'<span class=cv><b>{E(n)}</b><audio controls preload=none src="audio/{E(a)}"></audio></span>' for n, a in settled)
 cast = json.load(open(vb.p(vb.ROOT, "voices", "cast.json"), encoding="utf-8"))
 spec = json.load(open(vb.p(vb.ROOT, "voices", "_cast2_spec.json"), encoding="utf-8"))["candidates"]
 pspec = json.load(open(vb.p(vb.ROOT, "voices", "_pool_spec.json"), encoding="utf-8"))["candidates"]
@@ -112,11 +124,13 @@ table{{border-collapse:collapse;width:100%;background:#fff}} td{{border-bottom:1
 .por{{width:130px}} .por img{{width:110px;border-radius:6px;display:block;margin-bottom:4px}} .noimg{{width:110px;height:60px;background:#eee;color:#999;font-size:12px;display:flex;align-items:center;justify-content:center;border-radius:6px}}
 .desc{{max-width:420px}} .dim{{color:#777;font-size:12.5px}} .take{{display:flex;align-items:center;gap:8px;margin:3px 0}}
 audio{{width:230px;height:32px}} .ok .dim{{color:#1a7f37}} .warn .dim{{color:#9a6700}} .bad .dim{{color:#c62828}} .note{{width:280px;margin-top:6px}}
+.settled{{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:8px}} .cv{{display:inline-flex;align-items:center;gap:4px}} .cv audio{{width:150px;height:28px}}
 </style></head><body><header><h1>Casting review</h1>
 <p>Pick a take per character. The first take is my suggestion. Takes are sorted best-first: <span style=color:#1a7f37>distinct</span> from everyone cast
 (similarity under 0.55), <span style=color:#9a6700>similar</span> (0.55&ndash;0.75; you judged Castella vs the reserved voice at 0.73 as fine),
 <span style=color:#c62828>too close</span> (over 0.75), then clearest first (airy = clarity under 6 dB). The checks are a guard, your ear decides. Each candidate speaks one of their own lines.
-Choices save automatically to this PC and reload when you reopen the page:<span id=status></span></p></header>
+Choices save automatically to this PC and reload when you reopen the page:<span id=status></span></p>
+<div class=settled><span class=dim>Already cast:</span>{settled_html}</div></header>
 <h2>Main characters ({len(main_rows)})</h2><table>{"".join(main_rows)}</table>
 <h2>Minor characters with their own voice</h2><table>{"".join(own_rows)}</table>
 <h2>Minor-NPC voice pool</h2><table>{"".join(pool_rows)}</table>
