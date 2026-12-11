@@ -49,6 +49,7 @@ def sha(*parts):
 
 def clean_text(t):
     t = t.replace("\ufffd", "...").replace("\n", " ")
+    t = re.sub(r"[\u2026\u22ef]+", "...", t)          # "…" and "⋯" (used throughout the script) -> plain dots
     return re.sub(r"\s+", " ", t).strip()
 
 
@@ -85,10 +86,23 @@ def load_voices():
     return voices
 
 
+SILENT, KEEP_KOREAN = "(silent)", "(keep Korean)"   # reaction choices that are not spoken text
+
+
+def write_silence(out, like):
+    """A silent WAV as long as the clip `like` (the Korean line), so the dialogue keeps its timing."""
+    import wave
+    with wave.open(like) as w:
+        sr, n = w.getframerate(), w.getnframes()
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with wave.open(out, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(b"\0\0" * n)
+
+
 def reaction_text(voice, en, picks):
     """Wordless lines ('.....') become short English reactions; voices/reactions.csv holds per-line choices."""
     if voice in picks:
-        return picks[voice]
+        return None if picks[voice] == KEEP_KOREAN else picks[voice]
     if not en.strip():
         return None                      # no text in either language: real speech, keep Korean
     if "?" in en:
@@ -189,6 +203,11 @@ def generate(lines, voices, force):
             l["hash"] = meta["hash"]; continue   # a take the user approved: keep it until its text changes
         if not force and meta.get("hash") == l["hash"] \
                 and os.path.exists(p(WORK, "wav", l["voice"] + ".wav")):
+            continue
+        if l["text"] == SILENT:
+            write_silence(p(WORK, "wav", l["voice"] + ".wav"), ko)
+            json.dump({"hash": l["hash"], "text": l["text"], "speaker": l["speaker"], "time": time.strftime("%Y-%m-%d %H:%M")},
+                      open(p(WORK, "wav", l["voice"] + ".json"), "w"))
             continue
         j = {"voice": l["voice"], "text": l["text"], "speaker": v["ref_path"],
              "duration_factor": g.get("duration_factor", 1.0)}

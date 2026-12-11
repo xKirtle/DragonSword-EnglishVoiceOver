@@ -50,7 +50,7 @@ select{{margin-left:8px}}
 </style></head><body><header><h1>Wordless lines &mdash; {len(rows)} lines</h1>
 <p>Pick what each "......" becomes in English. <b>(silent)</b> plays nothing; <b>(keep Korean)</b> keeps the original clip.
 Defaults are the current rules (Lute's are the takes you already reviewed). "short" = under 0.25 s of sound in Korean.
-Choices save automatically.<span id=status></span></p>
+Choices save automatically to this PC and reload when you reopen the page:<span id=status></span></p>
 <p>Speaker: <select id=flt><option value="">all</option>{"".join(f"<option>{html.escape(s)}</option>" for s in speakers)}</select></p></header>
 <table>{"".join(rows)}</table>
 <script>
@@ -59,10 +59,15 @@ function collect(){{const o={{}};document.querySelectorAll('tr[data-voice]').for
   const c=tr.querySelector('.custom').value.trim(); const r=tr.querySelector('input[type=radio]:checked');
   o[tr.dataset.voice]=c||(r?r.value:'');}});return o;}}
 function save(){{clearTimeout(t);st.textContent=' saving…';t=setTimeout(()=>fetch('/save/wordless',{{method:'POST',
-  headers:{{'Content-Type':'application/json'}},body:JSON.stringify(collect())}}).then(r=>{{st.textContent=r.ok?' saved':' SAVE FAILED'}})
+  headers:{{'Content-Type':'application/json'}},body:JSON.stringify(collect())}}).then(r=>{{st.textContent=r.ok?' saved '+new Date().toLocaleTimeString():' SAVE FAILED'}})
   .catch(()=>st.textContent=' SAVE FAILED (server not reachable)'),400);}}
-document.addEventListener('change',e=>{{if(e.target.type==='radio'){{e.target.closest('tr').querySelector('.custom').value='';}}save();}});
+document.addEventListener('change',e=>{{if(e.target.id==='flt')return;if(e.target.type==='radio'){{e.target.closest('tr').querySelector('.custom').value='';}}save();}});
 document.addEventListener('input',e=>{{if(e.target.classList.contains('custom'))save();}});
+function apply(ch){{document.querySelectorAll('tr[data-voice]').forEach(tr=>{{const v=ch[tr.dataset.voice];if(v===undefined)return;
+  const r=[...tr.querySelectorAll('input[type=radio]')].find(x=>x.value===v);
+  tr.querySelectorAll('input[type=radio]').forEach(x=>x.checked=(x===r)); tr.querySelector('.custom').value=r?'':v;}});}}
+fetch('/choices/wordless.json',{{cache:'no-store'}}).then(r=>r.ok?r.json():null).then(j=>{{if(j){{apply(j.choices);
+  st.textContent=' last saved '+j.saved;}}}}).catch(()=>{{}});
 document.getElementById('flt').onchange=e=>{{const v=e.target.value;document.querySelectorAll('tr[data-voice]').forEach(tr=>
   tr.style.display=!v||tr.dataset.speaker===v?'':'none');}};
 </script></body></html>"""
