@@ -127,6 +127,7 @@ def reaction_text(voice, en, picks):
 
 
 def select(a, voices):
+    extra_voices = {r["voice"] for r in load_extra()}
     rows = list(csv.DictReader(open(os.path.join(ROOT, "voiced_lines.csv"), encoding="utf-8-sig")))
     # per-line speaker fixes, e.g. "???" lines whose Korean voice shows who is speaking
     lf = os.path.join(ROOT, "voices", "line_speakers.csv")
@@ -147,6 +148,8 @@ def select(a, voices):
     lines, keep_ko, uncast = [], [], {}
     for r in rows:
         voice = r["voice"].removeprefix("DS/Content/")
+        if voice in extra_voices:   # built as a new clip from voices/extra_lines.csv instead
+            continue
         if r["speaker"] in keep or (r["speaker"] in crowd and crowd_text.get(voice.split("/")[-1]) == KEEP_KOREAN):
             keep_ko.append(voice); continue
         if r["speaker"] in crowd:   # made by crowd_lines.py, not by a single voice

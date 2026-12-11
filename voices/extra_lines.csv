@@ -6,3 +6,4 @@ dlg_id,voice,speaker,text,emo_vector,note
 100010407,Sound/Voice/Quest_Voice/C1_MQ001/Dialog_voc_1000104_070_Ropie,Ropie,"With your talents, you should have no trouble staying there, so there's no need to worry.",0.1 0 0.1 0 0 0.25 0 0.45,"Grandpa's letter, unvoiced in Korean"
 100010408,Sound/Voice/Quest_Voice/C1_MQ001/Dialog_voc_1000104_080_Ropie,Ropie,I'll come find you at the Organa Order once the work is done. Remember my words until then.,0.1 0 0.1 0 0 0.25 0 0.45,"Grandpa's letter, unvoiced in Korean"
 100010409,Sound/Voice/Quest_Voice/C1_MQ001/Dialog_voc_1000104_090_Ropie,Ropie,P. S. Don't trust strangers easily. And don't follow them.,0 0 0 0.1 0 0.15 0 0.55,"Grandpa's letter, unvoiced in Korean"
+100090908,Sound/Voice/Quest_Voice/C1_MQ009/Dialog_voc_1000903_01_Guild_Clerk_Anne,Anne,"G-Guildmaster, you can't let them take it. That's clearly cheating!",0 0.35 0 0.3 0 0 0.2 0.15,table names this clip but the game never shipped it
