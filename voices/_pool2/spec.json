@@ -1,0 +1,17 @@
+{
+ "text": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately.",
+ "seeds": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "candidates": {
+  "W_old_creaky": "A very old woman, about 80. Thin, creaky, papery voice with a slight tremble, unmistakably elderly; slow, kindly and amused, chuckling. Soft English accent. Clean studio recording.",
+  "W_old_granny": "An old grandmother in her late 70s. Aged, slightly shaky, crackly voice with a gentle quaver, warm and gossipy, a little breathless with age but clear. Soft rural English accent. Clean studio recording.",
+  "W_old_sharp": "A spry, sharp-tongued old woman around 75. Dry, thin, wavering elderly voice, quick-witted and teasing, cackling laugh. Light Scottish accent. Clean studio recording.",
+  "Child_boy": "A village boy about 10. A boy's voice, not girlish: mid-pitched, slightly rough and scratchy, playful and cheeky, loud and energetic. General American accent. Clean studio recording.",
+  "Child_scamp": "A scrappy little boy about 9, a mischievous troublemaker. Boyish, a bit husky and gravelly for his age, lower than a girl's voice, fast and excited. Light English accent. Clean studio recording.",
+  "Child_earnest": "A serious, earnest village boy about 11. Clear boyish voice, lower and plainer than a girl's, curious and eager, speaks quickly. General American accent. Clean studio recording."
+ }
+}

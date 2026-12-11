@@ -30,11 +30,11 @@
    "text": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
   },
   "W_old": {
-   "desc": "An elderly woman in her 70s, warm, slightly shaky, gentle and amused voice, unhurried. Soft English accent. Clean studio recording.",
+   "desc": "Redesigned to sound elderly. Take 5: grandmother, shaky and warm, 154 Hz. Take 6: thin and creaky, 207 Hz. Take 7: creaky, 177 Hz. Take 8: grandmother, very low (127 Hz). Take 9: creaky, very low (131 Hz). Lower pitch with a wobble is typical of aged women's voices; your ear decides.",
    "text": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
   },
   "Child": {
-   "desc": "A village boy about 9 years old, high, bright, curious child's voice, excited and quick. General American accent. Clean studio recording.",
+   "desc": "Redesigned as a boy, between Lute (220 Hz) and the girls (Tarte 277, Dana 339, Ninian 406; the old take was 410). Take 5: scrappy, husky, 249 Hz. Take 6: rough, cheeky, 268 Hz. Take 7: rough, 226 Hz (close to Lute's pitch). Take 8: scrappy, 316 Hz.",
    "text": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
   },
   "Sinister": {

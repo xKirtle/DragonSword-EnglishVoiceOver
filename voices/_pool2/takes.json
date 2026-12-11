@@ -1,0 +1,56 @@
+{
+ "W_old_s5": {
+  "candidate": "W_old_granny",
+  "seed": 4,
+  "desc": "An old grandmother in her late 70s. Aged, slightly shaky, crackly voice with a gentle quaver, warm and gossipy, a little breathless with age but clear. Soft rural English accent. Clean studio recording.",
+  "pitch_hz": 154
+ },
+ "W_old_s6": {
+  "candidate": "W_old_creaky",
+  "seed": 2,
+  "desc": "A very old woman, about 80. Thin, creaky, papery voice with a slight tremble, unmistakably elderly; slow, kindly and amused, chuckling. Soft English accent. Clean studio recording.",
+  "pitch_hz": 207
+ },
+ "W_old_s7": {
+  "candidate": "W_old_creaky",
+  "seed": 4,
+  "desc": "A very old woman, about 80. Thin, creaky, papery voice with a slight tremble, unmistakably elderly; slow, kindly and amused, chuckling. Soft English accent. Clean studio recording.",
+  "pitch_hz": 177
+ },
+ "W_old_s8": {
+  "candidate": "W_old_granny",
+  "seed": 1,
+  "desc": "An old grandmother in her late 70s. Aged, slightly shaky, crackly voice with a gentle quaver, warm and gossipy, a little breathless with age but clear. Soft rural English accent. Clean studio recording.",
+  "pitch_hz": 127
+ },
+ "W_old_s9": {
+  "candidate": "W_old_creaky",
+  "seed": 1,
+  "desc": "A very old woman, about 80. Thin, creaky, papery voice with a slight tremble, unmistakably elderly; slow, kindly and amused, chuckling. Soft English accent. Clean studio recording.",
+  "pitch_hz": 131
+ },
+ "Child_s5": {
+  "candidate": "Child_scamp",
+  "seed": 1,
+  "desc": "A scrappy little boy about 9, a mischievous troublemaker. Boyish, a bit husky and gravelly for his age, lower than a girl's voice, fast and excited. Light English accent. Clean studio recording.",
+  "pitch_hz": 249
+ },
+ "Child_s6": {
+  "candidate": "Child_boy",
+  "seed": 4,
+  "desc": "A village boy about 10. A boy's voice, not girlish: mid-pitched, slightly rough and scratchy, playful and cheeky, loud and energetic. General American accent. Clean studio recording.",
+  "pitch_hz": 268
+ },
+ "Child_s7": {
+  "candidate": "Child_boy",
+  "seed": 1,
+  "desc": "A village boy about 10. A boy's voice, not girlish: mid-pitched, slightly rough and scratchy, playful and cheeky, loud and energetic. General American accent. Clean studio recording.",
+  "pitch_hz": 226
+ },
+ "Child_s8": {
+  "candidate": "Child_scamp",
+  "seed": 4,
+  "desc": "A scrappy little boy about 9, a mischievous troublemaker. Boyish, a bit husky and gravelly for his age, lower than a girl's voice, fast and excited. Light English accent. Clean studio recording.",
+  "pitch_hz": 316
+ }
+}
