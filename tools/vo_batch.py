@@ -182,7 +182,7 @@ def generate(lines, voices, force):
         use_emo = not l.get("extra") and g.get("emotion") == "korean_line" and active_seconds(ko) >= MIN_EMO_ACTIVE
         l["hash"] = sha(g["engine"], l["text"], v["ref_hash"], g.get("emo_alpha"), g.get("duration_factor"),
                         g.get("emotion") if use_emo else "none", "react_check v1" if l["reaction"] else "",
-                        l.get("emo_vector") or "")
+                        *([l["emo_vector"]] if l.get("emo_vector") else []))   # only new lines: keeps older hashes valid
         side = p(WORK, "wav", l["voice"] + ".json")
         meta = json.load(open(side)) if os.path.exists(side) else {}
         if meta.get("pinned") and meta.get("text") == l["text"] and os.path.exists(p(WORK, "wav", l["voice"] + ".wav")):
