@@ -242,7 +242,8 @@ def generate(lines, voices, force):
                       open(p(WORK, "wav", l["voice"] + ".json"), "w"))
             continue
         j = {"voice": l["voice"], "text": l["text"], "speaker": v["ref_path"],
-             "duration_factor": g.get("duration_factor", 1.0)}
+             "duration_factor": g.get("duration_factor", 1.0),
+             "sidecar": {"hash": l["hash"], "text": l["text"], "speaker": l["speaker"]}}   # tts_line marks each line done
         if l["reaction"]:
             j["takes"] = REACTION_TAKES
         if l.get("emo_vector"):
@@ -362,6 +363,7 @@ def main():
     ap.add_argument("--quality", type=int, default=80)
     ap.add_argument("--force", action="store_true", help="regenerate even if up to date")
     ap.add_argument("--wordless-only", action="store_true", help="only the '.....' reaction lines")
+    ap.add_argument("--no-pack", action="store_true", help="stop after graft (run_all.py packs once at the end)")
     a = ap.parse_args()
     if a.cmd == "pack":
         return pack()
@@ -379,7 +381,8 @@ def main():
     if not lines:
         return
     t0 = time.time()
-    extract(lines); decode(lines); generate(lines, voices, a.force); encode(lines, a.quality); graft(lines); pack()
+    extract(lines); decode(lines); generate(lines, voices, a.force); encode(lines, a.quality); graft(lines)
+    if not a.no_pack: pack()
     print(f"done in {(time.time() - t0) / 60:.1f} min", flush=True)
 
 

@@ -11,7 +11,8 @@ jobs.jsonl: one JSON object per line:
    "emotion": "path/to/ko_clip.wav",        # optional: emotion reference (e.g. the Korean line)
    "emo_alpha": 0.6, "duration_factor": 1.0,
    "emo_vector": [happy, angry, sad, afraid, disgusted, melancholic, surprised, calm],  # optional, for lines with no Korean clip
-   "takes": 4}                               # optional: retry until react_check passes (reaction lines)
+   "takes": 4,                               # optional: retry until react_check passes (reaction lines)
+   "sidecar": {...}}                         # optional: written as <voice>.json once the WAV is in place
 WAVs land at <wav root>/<voice>.wav, the layout tools/VOEncoder/encode.ps1 expects.
 """
 import argparse, json, os, sys, time
@@ -87,7 +88,10 @@ def main():
         wav = wav * min(1.0, 0.89 / peak)  # about -1 dBFS peak, never boost
         dst = os.path.join(a.out, j["voice"] + ".wav")
         os.makedirs(os.path.dirname(dst), exist_ok=True)
-        sf.write(dst, wav.numpy(), GAME_RATE, subtype="PCM_16")
+        sf.write(dst + ".part.wav", wav.numpy(), GAME_RATE, subtype="PCM_16")
+        os.replace(dst + ".part.wav", dst)   # never a half-written file, even on power loss
+        if j.get("sidecar"):                 # mark the line done right away, so an interrupted batch resumes here
+            json.dump(j["sidecar"], open(dst[:-4] + ".json.part", "w")); os.replace(dst[:-4] + ".json.part", dst[:-4] + ".json")
         print(f"[tts_line] {j['voice']}  {len(wav) / GAME_RATE:.2f}s  ({time.time() - t0:.1f}s to generate)", flush=True)
     if os.path.exists(tmp):
         os.remove(tmp)
