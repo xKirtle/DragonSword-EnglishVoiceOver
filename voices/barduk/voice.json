@@ -1,0 +1,16 @@
+{
+  "character": "Barduk",
+  "chosen": "Barduk_s2",
+  "seed": 2,
+  "description": "A legendary old warrior in his 70s, one of a band of heroes, deep, weathered, commanding bass voice, calm and gravely serious. Clear diction. Clean studio recording.",
+  "reference_text": "Well... I just thought it was cute watching you all squirm while you waited for me to tell you.",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "reference_wav": "reference.wav",
+  "generation": {
+    "engine": "IndexTTS-2.5",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0
+  }
+}

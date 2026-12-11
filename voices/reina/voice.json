@@ -1,0 +1,16 @@
+{
+  "character": "Reina",
+  "chosen": "Reina_s1",
+  "seed": 1,
+  "description": "A young female knight commander in her mid-20s. Firm, clipped, strong mid-low voice with a crisp, posh British accent; disciplined and resolute. Clean studio recording.",
+  "reference_text": "It's nothing serious, so don't worry about it. More importantly, it looks like the enemy will attack the fortress sooner than expected.",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "reference_wav": "reference.wav",
+  "generation": {
+    "engine": "IndexTTS-2.5",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0
+  }
+}

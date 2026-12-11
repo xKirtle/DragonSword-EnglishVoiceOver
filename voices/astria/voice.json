@@ -1,0 +1,16 @@
+{
+  "character": "Astria",
+  "chosen": "Astria_s1",
+  "seed": 1,
+  "description": "A cheerful garrison captain, young woman. Warm, bright, chatty voice with a light Yorkshire (northern English) accent; fast and friendly. Clean studio recording.",
+  "reference_text": "I was actually gonna ask the castle for backup and put in a job request at the Mercenary office, but you showing up like this? That's gotta be fate!",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "reference_wav": "reference.wav",
+  "generation": {
+    "engine": "IndexTTS-2.5",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0
+  }
+}

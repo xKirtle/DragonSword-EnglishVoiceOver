@@ -1,0 +1,16 @@
+{
+  "character": "Alvwyn",
+  "chosen": "Alvwyn_s2",
+  "seed": 2,
+  "description": "An eccentric, wild-haired male inventor-scholar with goggles. Quick, excitable, slightly nasal tenor with a light Welsh accent; talks fast and enthusiastically. Clean studio recording.",
+  "reference_text": "It'll be quicker to show you than explain it! Now that we've got everything sorted out, let's head out right away!",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "reference_wav": "reference.wav",
+  "generation": {
+    "engine": "IndexTTS-2.5",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0
+  }
+}

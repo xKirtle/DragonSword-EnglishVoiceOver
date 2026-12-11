@@ -1,0 +1,16 @@
+{
+  "character": "Theresia",
+  "chosen": "Theresia_s4",
+  "seed": 4,
+  "description": "A masked inquisitor. Cold, crisp, low, precise female voice with a clipped British accent; severe and controlled, no warmth. Clean studio recording.",
+  "reference_text": "She's investigating the Order's internal members, but there haven't been any major breakthroughs yet.",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "reference_wav": "reference.wav",
+  "generation": {
+    "engine": "IndexTTS-2.5",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "character": "Dana",
+  "chosen": "Dana_s3",
+  "seed": 3,
+  "description": "The youngest mercenary, a girl about 12. Soft, dreamy, slightly sleepy high voice, slow and spacey. General American accent. Clean studio recording.",
+  "reference_text": "A story with no ending... This is why they lock writers in the basement...",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "reference_wav": "reference.wav",
+  "generation": {
+    "engine": "IndexTTS-2.5",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0
+  }
+}

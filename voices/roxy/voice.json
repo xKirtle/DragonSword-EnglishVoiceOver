@@ -1,0 +1,16 @@
+{
+  "character": "Roxy",
+  "chosen": "Roxy_s2",
+  "seed": 2,
+  "description": "A red-haired young woman around 20, a leader and archer. Sharp, bright, slightly nasal voice with a light New York edge; fast, punchy and proud. Clean studio recording.",
+  "reference_text": "You don't seriously think that just because there are a few more people, I couldn't break through a single orc village, do you?",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "reference_wav": "reference.wav",
+  "generation": {
+    "engine": "IndexTTS-2.5",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "character": "Modan",
+  "chosen": "Modan_s2",
+  "seed": 2,
+  "description": "A grumpy, stubborn dwarf-like blacksmith in his 50s, deep, gruff, booming barrel-chested voice, short-tempered but good-hearted. Light Scottish burr. Clean studio recording.",
+  "reference_text": "Oh, r-right. Well then, I guess you can come in. Make yourself at home... As if I'd say that! Put it down and get lost!",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "reference_wav": "reference.wav",
+  "generation": {
+    "engine": "IndexTTS-2.5",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0
+  }
+}

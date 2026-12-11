@@ -1,0 +1,16 @@
+{
+  "character": "Gauron",
+  "chosen": "Gauron_s3",
+  "seed": 3,
+  "description": "An ancient, arrogant Origin Dragon in human form. Deep, booming, resonant bass voice full of contempt and wrath, commanding and slow. Clear diction, refined British accent. Clean studio recording.",
+  "reference_text": "Rubens. You've shown up in that disgusting state again. I can't stand watching humans run amok on this continent any longer!",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "reference_wav": "reference.wav",
+  "generation": {
+    "engine": "IndexTTS-2.5",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0
+  }
+}

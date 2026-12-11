@@ -1,0 +1,16 @@
+{
+  "character": "Ursula",
+  "chosen": "Ursula_s3",
+  "seed": 3,
+  "description": "An Origin Dragon in the form of a young woman, giddy and unhinged. Bright, playful, sing-song voice that turns cold and menacing in an instant; childish, cruel, giggling. General American accent. Clean studio recording.",
+  "reference_text": "Ahahaha! Ugh, I'm seriously losing it! My head is pounding, my heart is racing... and I'm SO hungry. Didn't anyone tell you not to use that kind of power?",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "reference_wav": "reference.wav",
+  "generation": {
+    "engine": "IndexTTS-2.5",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "character": "Noden",
+  "chosen": "Noden_s1",
+  "seed": 1,
+  "description": "The head of the Adventurers' Guild, a shrewd man in his 50s. Deep, rich, smooth bass-baritone, amused and theatrical, sly, with a hearty laugh. Clear diction, Mid-Atlantic accent. Clean studio recording.",
+  "reference_text": "Since you're still apprentice mercenaries, why don't you come back after you've built up a solid reputation?",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "reference_wav": "reference.wav",
+  "generation": {
+    "engine": "IndexTTS-2.5",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0
+  }
+}

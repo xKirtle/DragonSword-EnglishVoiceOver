@@ -1,0 +1,16 @@
+{
+  "character": "Tarte",
+  "chosen": "Tarte_s5",
+  "seed": 1,
+  "description": "An apprentice priest, a girl about 13. Slightly husky, lower-pitched, a little raspy girl's voice; cheeky, indignant and talkative. Crisp British accent. Clean studio recording.",
+  "reference_text": "That's a lie! Tarte knows everything! That you subject Ninian to cruel treatment every single day!",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "reference_wav": "reference.wav",
+  "generation": {
+    "engine": "IndexTTS-2.5",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0
+  }
+}

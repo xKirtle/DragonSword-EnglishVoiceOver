@@ -1,0 +1,16 @@
+{
+  "character": "Ewald",
+  "chosen": "Ewald_s1",
+  "seed": 1,
+  "description": "An elderly swordmaster around 70. Deep, gravelly, unhurried voice with a light Scottish accent; wise, wry and calm. Clean studio recording.",
+  "reference_text": "Now, let's get down to business. I assume you've come here about finding the remaining Six Heroes, haven't you?",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "reference_wav": "reference.wav",
+  "generation": {
+    "engine": "IndexTTS-2.5",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0
+  }
+}

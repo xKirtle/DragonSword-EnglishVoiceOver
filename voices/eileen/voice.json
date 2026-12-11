@@ -1,0 +1,16 @@
+{
+  "character": "Eileen",
+  "chosen": "Eileen_s1",
+  "seed": 1,
+  "description": "A noble teenage girl about 16, an apprentice knight. Bright, quick, slightly breathless voice with a light, posh British accent; eager and flustered. Clean studio recording.",
+  "reference_text": "Ah, yes! Most of the monsters on the outskirts of the Skyridge Uplands have been taken care of.",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "reference_wav": "reference.wav",
+  "generation": {
+    "engine": "IndexTTS-2.5",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "character": "Kalien",
+  "chosen": "Kalien_s5",
+  "seed": 1,
+  "description": "A white-haired, red-eyed spirit summoner, queenly young woman. Smooth, velvety, polished voice, poised and haughty, deliberate and very formal, a little awkward underneath; clean, no rasp. Mid-Atlantic accent. Clean studio recording.",
+  "reference_text": "Have you forgotten that we're just partners? Just how much do you plan to take advantage of me?",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "reference_wav": "reference.wav",
+  "generation": {
+    "engine": "IndexTTS-2.5",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0
+  }
+}

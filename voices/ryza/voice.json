@@ -1,0 +1,16 @@
+{
+  "character": "Ryza",
+  "chosen": "Ryza_s1",
+  "seed": 1,
+  "description": "A proud, ageless elven warrior. Cool, elegant, smooth mid-low female voice with a refined light Irish lilt; dignified and unhurried. Clean studio recording.",
+  "reference_text": "But now that I've come this far, I think I know where it is, so I won't follow you any further.",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "reference_wav": "reference.wav",
+  "generation": {
+    "engine": "IndexTTS-2.5",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0
+  }
+}

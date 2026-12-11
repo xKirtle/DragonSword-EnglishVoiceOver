@@ -1,0 +1,16 @@
+{
+  "character": "Ellie",
+  "chosen": "Ellie_s2",
+  "seed": 2,
+  "description": "A young shepherd girl about 16, sweet but a little sly and opportunistic. Bright, clear, cute voice, wheedling and playful. Light rural English accent. Clean studio recording.",
+  "reference_text": "Since you mercenaries are so strong, that huge boulder blocking the entrance shouldn't be a problem, right?",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "reference_wav": "reference.wav",
+  "generation": {
+    "engine": "IndexTTS-2.5",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0
+  }
+}

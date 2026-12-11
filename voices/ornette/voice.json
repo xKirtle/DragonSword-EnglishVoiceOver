@@ -1,0 +1,16 @@
+{
+  "character": "Ornette",
+  "chosen": "Ornette_s1",
+  "seed": 1,
+  "description": "A serene young saintess. Soft, gentle, clear and pure soprano with a light British accent; slow, warm and reverent, never breathy. Clean studio recording.",
+  "reference_text": "Heh heh, if you can't do it, perhaps only someone like Sir Ewald could manage it, don't you think?",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "reference_wav": "reference.wav",
+  "generation": {
+    "engine": "IndexTTS-2.5",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0
+  }
+}

@@ -24,6 +24,7 @@ WORK = os.path.join(ROOT, "work")
 BUILD = os.path.join(ROOT, "build")
 PAK = os.path.join(BUILD, "zz_EnglishVO-WindowsClient_P.pak")
 INDEXTTS = r"C:\Users\User\index-tts"
+VOICEDESIGN_PY = r"C:\Users\User\voice-design\.venv\Scripts\python.exe"
 COOKED = os.path.join(os.environ["TEMP"], "VOEnc", "Saved", "Cooked", "Windows", "VOEnc", "Content")
 EXTS = (".uasset", ".uexp", ".ubulk")
 
@@ -86,10 +87,16 @@ def load_voices():
             v["ref_path"] = os.path.join(dd, v["generation"]["speaker"])
             v["ref_hash"] = sha(open(v["ref_path"], "rb").read())
             voices[v["character"]] = v
+    npc = os.path.join(vdir, "npc_pool.json")   # minor speakers who are a named character (disguises, "own" voices)
+    for spk, x in (json.load(open(npc, encoding="utf-8")).items() if os.path.exists(npc) else []):
+        kind, _, who = x.get("voice", "").partition(":")
+        if kind in ("own", "cast") and who in voices and spk not in voices:
+            voices[spk] = voices[who]
     return voices
 
 
 SILENT, KEEP_KOREAN = "(silent)", "(keep Korean)"   # reaction choices that are not spoken text
+WORDLESS_MUTE = True   # until the wordless review is done, every "....." line is silent (keep-Korean picks still apply)
 
 
 def write_silence(out, like):
@@ -104,10 +111,12 @@ def write_silence(out, like):
 
 def reaction_text(voice, en, picks):
     """Wordless lines ('.....') become short English reactions; voices/reactions.csv holds per-line choices."""
-    if voice in picks:
+    if voice in picks and (picks[voice] == KEEP_KOREAN or not WORDLESS_MUTE):
         return None if picks[voice] == KEEP_KOREAN else picks[voice]
     if not en.strip():
         return None                      # no text in either language: real speech, keep Korean
+    if WORDLESS_MUTE:
+        return SILENT
     if "?" in en:
         return "Hm?"
     if "!" in en:
@@ -128,9 +137,18 @@ def select(a, voices):
         rows = [r for r in rows if f"/{a.quest}/" in r["voice"]]
     if a.speaker:
         rows = [r for r in rows if r["speaker"] == a.speaker]
+    npc = json.load(open(os.path.join(ROOT, "voices", "npc_pool.json"), encoding="utf-8"))
+    crowd = {k for k, v in npc.items() if v.get("voice") == "crowd"}
+    keep = {k for k, v in npc.items() if v.get("voice") == "keep"}   # monsters etc.: Korean on purpose
+    cf = os.path.join(ROOT, "voices", "crowd_lines.json")
+    crowd_text = json.load(open(cf, encoding="utf-8")) if os.path.exists(cf) else {}
     lines, keep_ko, uncast = [], [], {}
     for r in rows:
         voice = r["voice"].removeprefix("DS/Content/")
+        if r["speaker"] in keep or (r["speaker"] in crowd and crowd_text.get(voice.split("/")[-1]) == KEEP_KOREAN):
+            keep_ko.append(voice); continue
+        if r["speaker"] in crowd:   # made by crowd_lines.py, not by a single voice
+            lines.append(dict(r, text=clean_text(r["en"]), voice=voice, reaction=False, crowd=True)); continue
         text = clean_text(r["en"])
         wordless = not has_words(text)
         if wordless:
@@ -197,8 +215,14 @@ def decode(lines):
 
 
 def generate(lines, voices, force):
+    crowd = [l for l in lines if l.get("crowd")]
+    if crowd:   # several designed voices layered (crowd_lines.py runs on the voice-design venv)
+        sh([VOICEDESIGN_PY, "-I", p(T, "crowd_lines.py")] + (["--force"] if force else []))
+        for l in crowd:
+            l["hash"] = json.load(open(p(WORK, "wav", l["voice"] + ".json")))["hash"]
     jobs = []
     for l in lines:
+        if l.get("crowd"): continue
         v = voices[l["speaker"]]; g = v["generation"]
         ko = p(WORK, "ko", l["voice"] + ".wav")
         use_emo = not l.get("extra") and g.get("emotion") == "korean_line" and active_seconds(ko) >= MIN_EMO_ACTIVE

@@ -1,0 +1,16 @@
+{
+  "character": "Lyn",
+  "chosen": "Lyn_s4",
+  "seed": 4,
+  "description": "(guess, no profile) An elegant young woman with silver hair and a fur collar. Poised, smooth, slightly sly voice. American English, natural and expressive, clean studio recording.",
+  "reference_text": "Sixty years have passed since the barrier was raised after the Origin Dragon Arugal fell. With the late Saintess gone too, who can trust it holds?",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "reference_wav": "reference.wav",
+  "generation": {
+    "engine": "IndexTTS-2.5",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0
+  }
+}
