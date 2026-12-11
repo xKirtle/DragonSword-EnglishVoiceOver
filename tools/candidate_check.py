@@ -1,6 +1,6 @@
 """Check redesign candidates for one character against everyone picked so far, scene partners first.
 
-  uv run python candidate_check.py <character> <candidates folder> [--like <wav>]   (run in C:\\Users\\User\\index-tts)
+  uv run python candidate_check.py <character> <candidates folder> [--like <wav>]   (run in <indextts_dir>)
 Picked = settled voices/<name>/reference.wav + the reserve + the takes chosen on the casting page.
 Partners = speakers sharing at least 3 dialogues with <character>. --like: also report similarity to a
 take the user liked, to keep its character.

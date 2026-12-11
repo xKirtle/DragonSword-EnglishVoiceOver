@@ -6,9 +6,13 @@ param(
   [int]$Max = 0
 )
 $ErrorActionPreference = 'Stop'
-$PakDir = 'C:\Program Files (x86)\Steam\steamapps\common\DragonSword  Awakening\DS\Content\Paks'
+$cfgFile = Join-Path $PSScriptRoot '..\config.local.json'
+if (-not (Test-Path $cfgFile)) { throw 'config.local.json not found: copy config.example.json and fill it in (see README.md)' }
+$cfg = Get-Content $cfgFile -Raw | ConvertFrom-Json
+$PakDir = Join-Path ([Environment]::ExpandEnvironmentVariables($cfg.game_dir)) 'DS\Content\Paks'
 if (-not ('PakTool' -as [type])) { Add-Type -Path (Join-Path $PSScriptRoot 'PakTool.cs') }
-[PakTool]::OodlePath = 'C:\Program Files (x86)\Steam\steamapps\common\Warhammer 40,000 DARKTIDE\binaries\oo2core_9_win64.dll'
+[PakTool]::OodlePath = [Environment]::ExpandEnvironmentVariables($cfg.oodle_dll)
+[PakTool]::Key = [Convert]::FromHexString(($cfg.aes_key -replace '^0x', ''))
 $rx = [regex]::new($Pattern, 'IgnoreCase')
 $n = 0
 foreach ($pak in Get-ChildItem $PakDir -Filter $PakFilter) {

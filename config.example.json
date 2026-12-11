@@ -1,0 +1,9 @@
+{
+  "game_dir": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\DragonSword  Awakening",
+  "aes_key": "0x<64 hex digits: the game's pak AES key, see README>",
+  "oodle_dll": "C:\\path\\to\\oo2core_9_win64.dll",
+  "indextts_dir": "%USERPROFILE%\\index-tts",
+  "voicedesign_dir": "%USERPROFILE%\\voice-design",
+  "whisper_model": "%USERPROFILE%\\models\\whisper-large-v3-turbo",
+  "review_host": "127.0.0.1"
+}

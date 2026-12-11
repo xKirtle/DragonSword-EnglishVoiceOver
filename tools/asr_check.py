@@ -1,6 +1,6 @@
 """Listen to every generated English line with Whisper and compare what it hears with the script.
 
-  C:\\Users\\User\\voice-design\\.venv\\Scripts\\python.exe -I tools/asr_check.py
+  <voicedesign_dir>\\.venv\\Scripts\\python.exe -I tools/asr_check.py
   (fix_lines.py also uses it as: asr_check.py --score <takes.json> <scores.json>)
 
 Writes work/asr.json: {voice: {"hash", "heard", "wer"}}, where wer is the share of script words missing,
@@ -10,11 +10,13 @@ the last check are skipped, so reruns only check new takes. build_line_review.py
 import json, os, re, sys, difflib
 import numpy as np, soundfile as sf, torch, librosa
 from transformers import pipeline
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import config  # noqa: E402  (config.local.json)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WAV = os.path.join(ROOT, "work", "wav")
 OUT = os.path.join(ROOT, "work", "asr.json")
-MODEL = r"C:\Users\User\models\whisper-large-v3-turbo"
+MODEL = config.get("whisper_model")
 NUM = {"0": "zero", "1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven",
        "8": "eight", "9": "nine", "10": "ten"}
 

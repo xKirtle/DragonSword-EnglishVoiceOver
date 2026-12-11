@@ -1,7 +1,7 @@
 """Generate English voice lines with IndexTTS-2.5 and write game-ready WAVs (44.1 kHz, mono, 16-bit).
 
 Run inside the IndexTTS environment:
-  cd C:\\Users\\User\\index-tts
+  cd <indextts_dir>
   uv run python <this file> --jobs jobs.jsonl --out <wav root>
 
 jobs.jsonl: one JSON object per line:

@@ -1,7 +1,7 @@
 """Design synthetic character voices with Qwen3-TTS VoiceDesign, to use as IndexTTS reference clips.
 
 Run with the voice-design environment:
-  C:\\Users\\User\\voice-design\\.venv\\Scripts\\python.exe design_voice.py --spec spec.json --out DIR
+  <voicedesign_dir>\\.venv\\Scripts\\python.exe design_voice.py --spec spec.json --out DIR
 
 spec.json: {"text": "line every candidate speaks",
             "candidates": {"name": "voice description", ...},   # or {"name": {"desc": "...", "text": "own line"}}
@@ -9,14 +9,16 @@ spec.json: {"text": "line every candidate speaks",
 Writes DIR/<name>_s<seed>.wav (44.1 kHz mono 16-bit). A designed voice belongs to no real person,
 so it is safe to publish; keep the description + seed so the voice can be regenerated.
 """
-import argparse, json, os
+import argparse, json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import config  # noqa: E402  (config.local.json)
 import numpy as np
 import soundfile as sf
 import torch
 import torchaudio.functional as AF
 from qwen_tts import Qwen3TTSModel
 
-MODEL = r"C:\Users\User\voice-design\models\VoiceDesign"
+MODEL = os.path.join(config.get("voicedesign_dir"), "models", "VoiceDesign")
 
 
 def main():

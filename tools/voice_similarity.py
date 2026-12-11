@@ -2,7 +2,7 @@
 model inside IndexTTS-2.5), averaged over several clips per voice. Pitch alone barely moves it; timbre does.
 
 Run inside the IndexTTS environment:
-  cd C:\\Users\\User\\index-tts
+  cd <indextts_dir>
   uv run python <this file> --group "Lute=dir_or_glob" --group "Ropie=..." [...]
   uv run python <this file> --gate <candidates folder> [--cast <voices folder>] [--max 0.55]
       scores every candidate WAV against every cast voice (voices/*/reference.wav) and marks

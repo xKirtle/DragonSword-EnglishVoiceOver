@@ -16,9 +16,11 @@ Format, as reverse-engineered from the shipped paks:
     the game crashes with "Corrupt pak index" if they're wrong).
 """
 import hashlib, os, struct, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import config  # noqa: E402  (config.local.json)
 from ctypes import byref, c_ulong, c_void_p, c_wchar_p, create_string_buffer, windll
 
-KEY = bytes.fromhex("<AES key: set in config.local.json>")
+KEY = config.aes_key()
 MOUNT = "../../../DS/Content/"
 GLOBAL_XOR = 0x1D
 VERSION = 101

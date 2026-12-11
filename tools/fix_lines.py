@@ -24,7 +24,7 @@ from run_all import DONE, log
 NOTES = os.path.join(ROOT, "review", "choices", "line_notes.json")
 FIXED = os.path.join(ROOT, "work", "fixed_lines.json")
 FIX = os.path.join(ROOT, "work", "fix")
-VD_PY = r"C:\Users\User\voice-design\.venv\Scripts\python.exe"
+VD_PY = vb.VOICEDESIGN_PY
 
 
 def breaks(t):

@@ -17,14 +17,16 @@ Wordless lines ('.....') become short reactions ('Haah...', 'Hmm...', 'Uh...', '
 voices/reactions.csv (default by rule); a line with no text in either language keeps the Korean original.
 """
 import argparse, csv, hashlib, json, os, re, shutil, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import config  # noqa: E402  (config.local.json)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 T = os.path.join(ROOT, "tools")
 WORK = os.path.join(ROOT, "work")
 BUILD = os.path.join(ROOT, "build")
 PAK = os.path.join(BUILD, "zz_EnglishVO-WindowsClient_P.pak")
-INDEXTTS = r"C:\Users\User\index-tts"
-VOICEDESIGN_PY = r"C:\Users\User\voice-design\.venv\Scripts\python.exe"
+INDEXTTS = config.get("indextts_dir")
+VOICEDESIGN_PY = config.voicedesign_python()
 COOKED = os.path.join(os.environ["TEMP"], "VOEnc", "Saved", "Cooked", "Windows", "VOEnc", "Content")
 EXTS = (".uasset", ".uexp", ".ubulk")
 

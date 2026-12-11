@@ -10,7 +10,7 @@ using System.Text.RegularExpressions;
 // Index: AES-256-ECB, then whole buffer XOR 0x1D, then each FString's bytes XOR'd with its own last (null) byte.
 public static class PakTool
 {
-    public static byte[] Key = Convert.FromHexString("<AES key: set in config.local.json>");
+    public static byte[] Key = Array.Empty<byte>();   // set by paktool.ps1 from config.local.json
     public static string OodlePath = "";
 
     [UnmanagedFunctionPointer(CallingConvention.StdCall)]

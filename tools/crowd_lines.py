@@ -1,6 +1,6 @@
 """Voice the crowd lines: speakers set to "crowd" in voices/npc_pool.json (e.g. "Everyone").
 
-  C:\\Users\\User\\voice-design\\.venv\\Scripts\\python.exe crowd_lines.py [--force]
+  <voicedesign_dir>\\.venv\\Scripts\\python.exe crowd_lines.py [--force]
 
 Each line is shouted by the CROWD people below, made fresh by the voice designer from a description (a crowd
 is anonymous, so no cast voice; the description is what makes them roar rather than speak). The text is
@@ -14,8 +14,9 @@ import argparse, csv, hashlib, json, os, re, shutil, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import crowd_mix
+import config  # noqa: E402  (config.local.json)
 
-VD = r"C:\Users\User\voice-design"
+VD = config.get("voicedesign_dir")
 WORK = os.path.join(ROOT, "work")
 TAKES = [1, 2]
 CROWD = {"manA": "A young man in his 20s", "manB": "A burly, deep-voiced man in his 40s",

@@ -5,3 +5,8 @@ Sound/Voice/Quest_Voice/C1_MQ003/Dialog_voc_1000302_040_Lute,Huh?,,,"review: ""H
 Sound/Voice/Quest_Voice/C1_MQ003/Dialog_voc_1000304_030_Johnny,"There you are! ... If we take that one down, our mission is complete!",,,review: no pause after the exclamation
 Sound/Voice/Quest_Voice/C1_MQ003/Dialog_voc_1000304_051_Johnny,Heh... We're almost at the royal castle! ... CHARGE!,,0.45 0.45 0 0 0 0 0.25 0,"review: CHARGE should be a shout (pace was fixed)"
 Sound/Voice/Quest_Voice/C1_MQ004/Dialog_voc_1000402_300_Lute,"Ah, alright...",,0.15 0 0.1 0 0 0 0.1 0.55,"review: sounded bothered/annoyed; reluctant but agreeable"
+Sound/Voice/Quest_Voice/C1_MQ004/Dialog_voc_1000402_111_Johnny,You... Join my crew.,,,"auto (fix_lines): pauses at sentence breaks, flagged Pace"
+Sound/Voice/Quest_Voice/C1_MQ004/Dialog_voc_1000402_121_Lute,Huh? ... What are you talking about all of a sudden?,,,"auto (fix_lines): pauses at sentence breaks, flagged Pace"
+Sound/Voice/Quest_Voice/C1_MQ004/Dialog_voc_1000402_151_Johnny,Fine then... One month! ... Just try being a mercenary for one month.,,,"auto (fix_lines): pauses at sentence breaks, flagged Pace"
+Sound/Voice/Quest_Voice/C1_MQ004/Dialog_voc_1000402_211_Johnny,"Hehe! ... Wise choice, Lute! ... Now then, how about signing right here?",,,"auto (fix_lines): pauses at sentence breaks, flagged Pace"
+Sound/Voice/Quest_Voice/C1_MQ004/Dialog_voc_1000402_350_Johnny,"Heh heh, good! ... Well then, it's time to introduce you to the others!",,,"auto (fix_lines): pauses at sentence breaks, flagged Pace"

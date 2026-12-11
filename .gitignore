@@ -12,3 +12,11 @@ voices/_clear/
 __pycache__/
 tools/vgmstream/
 voices/_npc/
+# machine-specific settings (game folder, AES key, model paths): copy config.example.json
+config.local.json
+# built from your own game install by tools/build_lines.py
+voiced_lines.csv
+# Unreal encoder logs
+*.log
+# rejected candidate takes (kept locally for reference)
+voices/_*/rejected/

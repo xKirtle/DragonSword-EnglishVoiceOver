@@ -3,7 +3,7 @@ semantic-to-mel stage: the source clip's speech features keep its exact timing a
 clip supplies the voice. Used for wordless lines, which have no text to synthesise.
 
 Run inside the IndexTTS environment:
-  cd C:\\Users\\User\\index-tts
+  cd <indextts_dir>
   uv run python <this file> --jobs vc_jobs.jsonl --out <wav root>
 vc_jobs.jsonl: {"voice": "Sound/Voice/.../Dialog_voc_..._Lute", "source": "ko clip.wav", "speaker": "voices/lute/reference.wav",
                 "pitch_shift": 0}     # optional semitones applied to the source before conversion
