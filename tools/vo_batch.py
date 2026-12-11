@@ -259,7 +259,8 @@ def graft(lines):
     print(f"graft: {len(lines)} lines placed in build/root", flush=True)
 
 
-VOC_TABLE = "Design/GameData/NPCDialogVocData.table"   # in the paks at Design/GameData//<name> (doubled slash)
+VOC_TABLE = "Design/GameData/NPCDialogVocData.table"
+VOC_XML = "__GeneratedGameData__/Server/XML/GameData/NPCDialogVocData.xml"   # in the paks at Design/GameData//<name> (doubled slash)
 
 
 def patch_table():
@@ -268,7 +269,7 @@ def patch_table():
     out = p(BUILD, "root", VOC_TABLE)
     aliases = p(BUILD, "root", "_pakaliases.txt")
     if not extra:
-        for f in (out, aliases):
+        for f in (out, aliases, p(BUILD, "root", VOC_XML)):
             if os.path.exists(f): os.remove(f)
         return
     src = p(WORK, "game", VOC_TABLE)
@@ -290,7 +291,27 @@ def patch_table():
         text = text[:m.start()] + m.group(1) + json.dumps(ref) + text[m.end():]
     os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, "w", encoding="utf-8-sig", newline="").write(text)
-    open(aliases, "w", encoding="utf-8").write(f"{VOC_TABLE}\tDesign/GameData//NPCDialogVocData.table\n")
+    # the game's own copy sits at Design/GameData//<name>; ship it at both spellings of the path
+    open(aliases, "w", encoding="utf-8").write(f"{VOC_TABLE}\tDesign/GameData//NPCDialogVocData.table\n"
+                                               f"{VOC_XML}\t{VOC_XML.replace('GameData/', 'GameData//')}\n")
+    # the server-side XML export of the same table, patched the same way
+    xsrc = p(WORK, "game", VOC_XML)
+    if not os.path.exists(xsrc):
+        sh(["pwsh", "-NoProfile", "-File", p(T, "paktool.ps1"), "extract", "-Pattern", r"XML/GameData//NPCDialogVocData\.xml$",
+            "-OutDir", p(WORK, "game_raw"), "-PakFilter", "pakchunk109*"])
+        os.makedirs(os.path.dirname(xsrc), exist_ok=True)
+        shutil.copyfile(p(WORK, "game_raw", "DS", "Content", VOC_XML), xsrc)
+    xml = open(xsrc, encoding="utf-8", newline="").read()
+    for l in extra:
+        name = l["voice"].split("/")[-1]
+        ref = f"/Script/Engine.SoundWave&apos;/Game/{l['voice']}.{name}&apos;".replace("&apos;", "'")
+        row = re.compile(r'(ns3:ID="%s"[^>]*?ns3:NpcDlgVoc=)"([^"]*)"' % l["dlg_id"])
+        m = row.search(xml)
+        if not m or m.group(2) not in ("", ref):
+            sys.exit(f"xml: cannot set {l['dlg_id']}")
+        xml = xml[:m.start()] + m.group(1) + '"' + ref + '"' + xml[m.end():]
+    os.makedirs(os.path.dirname(p(BUILD, "root", VOC_XML)), exist_ok=True)
+    open(p(BUILD, "root", VOC_XML), "w", encoding="utf-8", newline="").write(xml)
     print(f"table: {len(extra)} new lines added to NPCDialogVocData", flush=True)
 
 

@@ -75,12 +75,11 @@ def main(root: str, out: str):
     # "Design/GameData//" (doubled slash): <root>/_pakaliases.txt lines "disk path<TAB>pak path"
     alias_file = os.path.join(root, ALIASES)
     if os.path.exists(alias_file):
-        data_of = dict(files); data_of_all = dict(files)
+        data_of = dict(files)
         for line in open(alias_file, encoding="utf-8").read().splitlines():
             if line.strip():
                 src, dst = line.split("\t")
-                files.append((dst, data_of.pop(src)))
-                files.remove((src, data_of_all[src]))   # moved, not copied
+                files.append((dst, data_of[src]))   # copied: the file stays at its own path too
     files.sort()
     seed = 0x5EED1234
     body = bytearray(); encoded = bytearray(); locs = {}
