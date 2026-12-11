@@ -7,7 +7,8 @@ Each folder runs through vo_batch (generate, encode, graft) and is then listed i
 A rerun skips listed folders, and inside a folder vo_batch skips every line already generated (tts_line
 marks each line done as soon as its WAV is written), so an interruption costs at most the line in progress
 and the folder's encode. A folder that fails is retried once, then skipped and reported at the end.
-The pak is built once, after the last folder. Progress goes to work/run_all.log.
+The pak is built once, after the last folder. Progress goes to work/run_all.log. While it runs, Windows
+is asked not to idle-sleep (no setting is changed; the request ends with the process).
 """
 import argparse, collections, os, subprocess, sys, time
 
@@ -41,6 +42,8 @@ def main():
     if a.status:
         return print(f"{len(todo) - len(left)} of {len(todo)} folders done; {total - rest} of {total} lines; {rest} to go")
     log(f"start: {len(left)} of {len(todo)} folders to go ({rest} of {total} lines)")
+    # Ask Windows not to idle-sleep while this runs (ES_CONTINUOUS | ES_SYSTEM_REQUIRED); it ends with the process.
+    import ctypes; ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | 0x00000001)
     t0, voiced, failed = time.time(), 0, []
     for i, (f, n) in enumerate(sorted(left.items()), 1):
         for attempt in (1, 2):
