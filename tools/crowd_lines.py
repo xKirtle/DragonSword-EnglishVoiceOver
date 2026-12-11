@@ -45,7 +45,7 @@ def main():
         out = os.path.join(WORK, "wav", voice + ".wav"); side = out[:-4] + ".json"
         if not a.force and os.path.exists(out) and os.path.exists(side) and json.load(open(side)).get("hash") == h:
             print(f"crowd_lines: {name} up to date"); continue
-        d = os.path.join(WORK, "crowd", name); spec = os.path.join(d, "spec.json")
+        d = os.path.join(WORK, "crowd", name, h); spec = os.path.join(d, "spec.json")   # per hash: design_voice skips takes already there
         os.makedirs(d, exist_ok=True)
         json.dump({"seeds": TAKES, "candidates": {f"{k}__p{i}": {"desc": who + MOOD, "text": t}
                    for k, who in CROWD.items() for i, t in enumerate(ph)}}, open(spec, "w", encoding="utf-8"), indent=1)
