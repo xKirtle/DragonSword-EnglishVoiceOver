@@ -188,8 +188,9 @@ def select(a, voices):
             lines.append(dict(r, text=clean_text(r["en"]), voice=voice, reaction=False, crowd=True)); continue
         text = clean_text(r["en"])
         if voice in spoken:   # wording the model says more cleanly; the subtitle is unchanged
-            text, r = spoken[voice]["text"], dict(r, emo_alpha=spoken[voice].get("emo_alpha") or "",
-                                                  emo_vector=spoken[voice].get("emo_vector") or "")
+            sp = spoken[voice]
+            text, r = sp["text"], dict(r, emo_alpha=sp.get("emo_alpha") or "", emo_vector=sp.get("emo_vector") or "",
+                                       seg_emo=sp.get("segment_emo") or "", gap=sp.get("gap") or "")
         wordless = not has_words(text)
         if wordless:
             text = reaction_text(voice, r["en"], picks)
@@ -285,7 +286,8 @@ def plan(lines, voices, force):
         alpha = float(l["emo_alpha"]) if l.get("emo_alpha") else g.get("emo_alpha")   # spoken_text.csv may raise it
         l["hash"] = sha(g["engine"], l["text"], v["ref_hash"], alpha, g.get("duration_factor"),
                         g.get("emotion") if use_emo else "none", "react_check v1" if l["reaction"] else "",
-                        *([l["emo_vector"]] if l.get("emo_vector") else []))   # only new lines: keeps older hashes valid
+                        *([l["emo_vector"]] if l.get("emo_vector") else []),   # only new lines: keeps older hashes valid
+                        *([l.get("seg_emo"), l.get("gap")] if "|" in l["text"] else []))
         side = p(WORK, "wav", l["voice"] + ".json")
         meta = json.load(open(side)) if os.path.exists(side) else {}
         if meta.get("pinned") and meta.get("text") == l["text"] and os.path.exists(p(WORK, "wav", l["voice"] + ".wav")):
@@ -301,6 +303,12 @@ def plan(lines, voices, force):
         j = {"voice": l["voice"], "text": l["text"], "speaker": v["ref_path"],
              "duration_factor": g.get("duration_factor", 1.0),
              "sidecar": {"hash": l["hash"], "text": l["text"], "speaker": l["speaker"]}}   # tts_line marks each line done
+        if "|" in l["text"]:   # spoken_text.csv: "first part | second part" -> generated apart, joined with a pause
+            texts = [t.strip() for t in l["text"].split("|")]
+            vecs = [x.strip() for x in (l.get("seg_emo") or "").split("|")] + [""] * len(texts)
+            j["segments"] = [dict(text=t, **({"emo_vector": [float(n) for n in e.split()]} if e else {}))
+                             for t, e in zip(texts, vecs)]
+            j["text"] = " ".join(texts); j["gap"] = float(l.get("gap") or 0.3)
         j["max_seconds"] = max_seconds(l["text"], ko)
         if l["reaction"]:
             j["takes"] = REACTION_TAKES

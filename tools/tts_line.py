@@ -13,6 +13,7 @@ jobs.jsonl: one JSON object per line:
    "emo_vector": [happy, angry, sad, afraid, disgusted, melancholic, surprised, calm],  # optional, for lines with no Korean clip
    "takes": 4,                               # optional: retry until react_check passes (reaction lines)
    "max_seconds": 12.0,                      # optional: retry a take longer than this (runaway generation)
+   "segments": [{"text": "...", "emo_vector": [...]}], "gap": 0.3,   # optional: speak in pieces, see synth()
    "sidecar": {...}}                         # optional: written as <voice>.json once the WAV is in place
 WAVs land at <wav root>/<voice>.wav, the layout tools/VOEncoder/encode.ps1 expects.
 """
@@ -41,6 +42,39 @@ def active_seconds(path):
     return float((e > 0.25 * e.max()).sum() * 0.02) if len(e) and e.max() > 0 else 0.0
 
 
+def trim(w, sr, margin=0.03):
+    """Cut leading/trailing silence (below 1/50 of the peak, 20 ms frames), keeping a small margin."""
+    hop = int(sr * 0.02); n = len(w) // hop
+    if n == 0: return w
+    e = np.sqrt((w[:n * hop].reshape(n, hop) ** 2).mean(axis=1)); on = np.flatnonzero(e > 0.02 * e.max())
+    if not len(on): return w
+    a, b = max(0, on[0] * hop - int(margin * sr)), min(len(w), (on[-1] + 1) * hop + int(margin * sr))
+    return w[a:b]
+
+
+def synth(tts, j, emo, out):
+    """One take of the job into out. A job with "segments" ([{"text", "emo_vector"?}, ...]) is spoken piece
+    by piece (each with its own emotion if given, else the job's) and joined with "gap" seconds of silence:
+    the reliable way to get a real pause between sentences, or a shout on one word only."""
+    def one(text, vec, path):
+        use_emo = emo if vec is None else None
+        tts.infer(spk_audio_prompt=j["speaker"], text=text, lang="EN", output_path=path,
+                  emo_audio_prompt=use_emo, emo_alpha=j.get("emo_alpha", 1.0) if use_emo else 1.0,
+                  emo_vector=vec if vec is not None else j.get("emo_vector"),
+                  duration_factor=j.get("duration_factor", 1.0), verbose=False)
+    segs = j.get("segments")
+    if not segs:
+        return one(j["text"], None, out)
+    parts, sr = [], None
+    for i, sg in enumerate(segs):
+        p = f"{out}.seg{i}.wav"; one(sg["text"], sg.get("emo_vector"), p)
+        w, sr = sf.read(p, dtype="float32", always_2d=True); os.remove(p)
+        parts.append(trim(w.mean(axis=1), sr))
+    gap = np.zeros(int(sr * j.get("gap", 0.3)), dtype="float32")
+    joined = [x for k, w in enumerate(parts) for x in ((gap, w) if k else (w,))]
+    sf.write(out, np.concatenate(joined), sr)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--jobs", required=True)
@@ -65,10 +99,7 @@ def main():
         max_s, tries, longest = j.get("max_seconds"), 0, None
         while True:   # a runaway take (the model keeps talking past the text) is retried, see max_seconds
           for take in range(takes):
-              tts.infer(spk_audio_prompt=j["speaker"], text=j["text"], lang="EN", output_path=tmp,
-                        emo_audio_prompt=emo, emo_alpha=j.get("emo_alpha", 1.0) if emo else 1.0,
-                        emo_vector=j.get("emo_vector"),
-                        duration_factor=j.get("duration_factor", 1.0), verbose=False)
+              synth(tts, j, emo, tmp)
               if takes == 1:
                   break
               m = react_check.analyse(tmp); score = (m["bursts"] != 1, m["dur"])

@@ -29,7 +29,7 @@ VD_PY = vb.VOICEDESIGN_PY
 
 def breaks(t):
     """Sentence breaks inside a line: '!', '?' or '.' followed by more words."""
-    return len(re.findall(r"[.!?]+\s+(?=\S*[A-Za-z])", t.strip()))
+    return len(re.findall(r"[.!?]+\s+(?=\S*[A-Za-z])", t.replace("|", " ").strip()))
 
 
 def pauses(t):
@@ -59,7 +59,7 @@ def main():
     if pace:
         with open(sp_file, "a", encoding="utf-8", newline="") as f:
             for l in pace:
-                csv.writer(f).writerow([l["voice"], pauses(l["text"]), "", "", "auto (fix_lines): pauses at sentence breaks, flagged Pace"])
+                csv.writer(f).writerow([l["voice"], pauses(l["text"]), "", "", "auto (fix_lines): pauses at sentence breaks, flagged Pace", "", ""])
         log(f"fix_lines: pauses written into the spoken text of {len(pace)} Pace lines")
     lines = [l for l in vb.select(A, voices)[0] if l["voice"] in want and not l.get("crowd")]
     if not lines:
