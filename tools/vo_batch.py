@@ -55,6 +55,9 @@ def clean_text(t):
     t = re.sub(r"[\u2026\u22ef]+", "...", t)          # "…" and "⋯" (used throughout the script) -> plain dots
     t = re.sub(r"-{2,}", "", t)                         # "decided---!!!": trailing dashes made the model add junk
     t = re.sub(r"([!?])[!?]{2,}", r"\1", t)             # "!!!!!!!!!" -> "!"
+    t = re.sub(r"\.\.\.([!?]+)", r"\1", t)            # "finally...!" -> "finally!": "...!" made the model add a junk
+                                                         # word ("intact, Isma!"); tested: errors 19% -> 1%
+    t = re.sub(r"\b([A-Za-z]{1,2})-(?=\1)", "", t, flags=re.I)   # stutters ("R-Really", "I-I"): the model garbles them
     return re.sub(r"\s+", " ", t).strip()
 
 
@@ -183,7 +186,8 @@ def select(a, voices):
             lines.append(dict(r, text=clean_text(r["en"]), voice=voice, reaction=False, crowd=True)); continue
         text = clean_text(r["en"])
         if voice in spoken:   # wording the model says more cleanly; the subtitle is unchanged
-            text, r = spoken[voice]["text"], dict(r, emo_alpha=spoken[voice].get("emo_alpha") or "")
+            text, r = spoken[voice]["text"], dict(r, emo_alpha=spoken[voice].get("emo_alpha") or "",
+                                                  emo_vector=spoken[voice].get("emo_vector") or "")
         wordless = not has_words(text)
         if wordless:
             text = reaction_text(voice, r["en"], picks)
@@ -272,7 +276,10 @@ def plan(lines, voices, force):
         if l.get("crowd"): continue
         v = voices[l["speaker"]]; g = v["generation"]
         ko = p(WORK, "ko", l["voice"] + ".wav")
-        use_emo = not l.get("extra") and g.get("emotion") == "korean_line" and active_seconds(ko) >= MIN_EMO_ACTIVE
+        if isinstance(l.get("emo_vector"), str):   # from spoken_text.csv: "happy angry sad afraid disgusted melancholic surprised calm"
+            l["emo_vector"] = [float(x) for x in l["emo_vector"].split()] or None
+        use_emo = not l.get("extra") and not l.get("emo_vector") and g.get("emotion") == "korean_line" \
+            and active_seconds(ko) >= MIN_EMO_ACTIVE
         alpha = float(l["emo_alpha"]) if l.get("emo_alpha") else g.get("emo_alpha")   # spoken_text.csv may raise it
         l["hash"] = sha(g["engine"], l["text"], v["ref_hash"], alpha, g.get("duration_factor"),
                         g.get("emotion") if use_emo else "none", "react_check v1" if l["reaction"] else "",
