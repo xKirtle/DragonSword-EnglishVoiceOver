@@ -13,6 +13,9 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import vo_batch as vb
 
 
+WER_HINT = 0.25   # Whisper heard over a quarter of the words differently: worth a listen
+
+
 def seconds(path):
     try:
         with wave.open(path) as w:
@@ -38,6 +41,8 @@ def main():
     lines, keep_ko, _ = vb.select(A, vb.load_voices())
     rows_by_voice = {r["voice"].removeprefix("DS/Content/"): r
                      for r in csv.DictReader(open(os.path.join(ROOT, "voiced_lines.csv"), encoding="utf-8-sig"))}
+    af = os.path.join(ROOT, "work", "asr.json")   # tools/asr_check.py: what Whisper heard in each English take
+    asr = json.load(open(af, encoding="utf-8")) if os.path.exists(af) else {}
     out, seen = [], set()
 
     def add(l, keep=False):
@@ -53,12 +58,14 @@ def main():
         line_id = l.get("line") or l.get("dlg_id") or r.get("line") or "0"
         h = ["kept Korean"] if keep else hints(en, ko, l)
         if meta.get("pinned"): h.append("pinned")
+        heard = asr.get(v) if asr.get(v, {}).get("hash") == meta.get("hash") else None
+        if heard and heard["wer"] > WER_HINT and "crowd" not in h: h.append("words differ")
         out.append({
             "v": v, "f": v.split("/")[-2], "d": (l.get("dialog") or r.get("dialog") or line_id[:7]), "n": int(line_id),
             "sp": l.get("speaker") or r.get("speaker", ""), "as": l.get("shown_as", ""),
             "en": re.sub(r"<[^>]*>", "", l.get("en") or r.get("en") or l.get("text", "")),
             "t": l.get("text", ""), "ko": r.get("ko", ""), "es": en, "ks": ko, "h": h,
-            "note": l.get("note", "")})
+            "note": l.get("note", ""), **({"heard": heard["heard"], "wer": heard["wer"]} if heard else {})})
 
     for l in lines: add(l)
     for v in keep_ko: add(dict(rows_by_voice.get(v, {"voice": v}), voice=v), keep=True)
@@ -67,7 +74,7 @@ def main():
     dst = os.path.join(ROOT, "review", "lines", "data.json")
     json.dump({"lines": out}, open(dst + ".tmp", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     os.replace(dst + ".tmp", dst)
-    n_h = sum(1 for x in out if set(x["h"]) & {"long", "short", "very long"})
+    n_h = sum(1 for x in out if set(x["h"]) & {"long", "short", "very long", "words differ"})
     print(f"{len(out)} lines in {len({x['f'] for x in out})} folders; {n_h} with length hints -> {dst}")
 
 

@@ -18,11 +18,20 @@ NUM = {"0": "zero", "1": "one", "2": "two", "3": "three", "4": "four", "5": "fiv
        "8": "eight", "9": "nine", "10": "ten"}
 
 
+CONTRACT = [(r"\bcan't\b", "can not"), (r"\bwon't\b", "will not"), (r"n't\b", " not"), (r"'re\b", " are"),
+            (r"'m\b", " am"), (r"'ll\b", " will"), (r"'ve\b", " have"), (r"'d\b", " would"), (r"'s\b", " is"),
+            (r"\balright\b", "all right"), (r"\bokay\b", "ok")]
+# sounds Whisper writes inconsistently or leaves out (laughs, sighs, fillers): not words to check
+FILLER = re.compile(r"^(a+h+|u+h+|o+h+|h+m+|hu+h+|e+h+|u+m+|(ha)+h?|(he)+h?|(hu)+h?|phew|ugh|whoa|wow|tsk|hah|heh|huh|mm+|ooh|aah|ah|eh|oh|uh)$")
+
+
 def words(t):
     t = t.lower().replace("’", "'")
     t = re.sub(r"\b(\w)-(?=\1)", "", t)              # stammers: "g-guildmaster" -> "guildmaster"
-    ws = re.findall(r"[a-z0-9']+", t)
-    return [NUM.get(w, w).strip("'") for w in ws if w.strip("'")]
+    for a, b in CONTRACT:
+        t = re.sub(a, b, t)
+    ws = [NUM.get(w, w).strip("'") for w in re.findall(r"[a-z0-9']+", t)]
+    return [w for w in ws if w and not FILLER.match(w)]
 
 
 def wer(ref, hyp):
@@ -52,9 +61,13 @@ def main():
                 continue
             if done.get(v, {}).get("hash") != meta.get("hash"):
                 todo.append((v, meta))
+            else:   # rescore with the current comparison rules
+                done[v]["wer"] = wer(meta["text"], done[v]["heard"])
     print(f"asr: {len(todo)} lines to check ({len(done)} already checked)", flush=True)
     if not todo:
-        return
+        json.dump(done, open(OUT + ".tmp", "w", encoding="utf-8"), ensure_ascii=False); os.replace(OUT + ".tmp", OUT)
+        return print(f"asr: rescored; {sum(1 for x in done.values() if x['wer'] > 0.25)} lines where Whisper heard "
+                     f"noticeably different words")
     asr = pipeline("automatic-speech-recognition", model=MODEL, torch_dtype=torch.float16, device="cuda")
     B = 16
     for i in range(0, len(todo), B):
