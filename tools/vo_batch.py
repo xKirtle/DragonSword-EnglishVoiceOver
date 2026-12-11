@@ -148,6 +148,11 @@ def select(a, voices):
     real = {r["voice"]: r["speaker"] for r in csv.DictReader(open(lf, encoding="utf-8"))} if os.path.exists(lf) else {}
     rows = [dict(r, speaker=real[v], shown_as=r["speaker"]) if (v := r["voice"].removeprefix("DS/Content/")) in real else r
             for r in rows]
+    # per-line text for clips whose row has no subtitle (transcribed from the Korean clip)
+    tf = os.path.join(ROOT, "voices", "line_text.csv")
+    said = {r["voice"]: r for r in csv.DictReader(open(tf, encoding="utf-8"))} if os.path.exists(tf) else {}
+    rows = [dict(r, en=said[v]["en"], ko=said[v]["ko"]) if (v := r["voice"].removeprefix("DS/Content/")) in said
+            and not r["en"].strip() else r for r in rows]
     rf = os.path.join(ROOT, "voices", "reactions.csv")
     picks = {r["voice"]: r["text"] for r in csv.DictReader(open(rf, encoding="utf-8"))} if os.path.exists(rf) else {}
     if a.quest:

@@ -1,0 +1,77 @@
+"""Listen to every generated English line with Whisper and compare what it hears with the script.
+
+  C:\\Users\\User\\voice-design\\.venv\\Scripts\\python.exe -I tools/asr_check.py
+
+Writes work/asr.json: {voice: {"hash", "heard", "wer"}}, where wer is the share of script words missing,
+added or changed in what Whisper heard (0 = perfect). Lines whose generation hash has not changed since
+the last check are skipped, so reruns only check new takes. build_line_review.py shows the results.
+"""
+import json, os, re, sys, difflib
+import numpy as np, soundfile as sf, torch, librosa
+from transformers import pipeline
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WAV = os.path.join(ROOT, "work", "wav")
+OUT = os.path.join(ROOT, "work", "asr.json")
+MODEL = r"C:\Users\User\models\whisper-large-v3-turbo"
+NUM = {"0": "zero", "1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six", "7": "seven",
+       "8": "eight", "9": "nine", "10": "ten"}
+
+
+def words(t):
+    t = t.lower().replace("’", "'")
+    t = re.sub(r"\b(\w)-(?=\1)", "", t)              # stammers: "g-guildmaster" -> "guildmaster"
+    ws = re.findall(r"[a-z0-9']+", t)
+    return [NUM.get(w, w).strip("'") for w in ws if w.strip("'")]
+
+
+def wer(ref, hyp):
+    r, h = words(ref), words(hyp)
+    if not r:
+        return 0.0
+    sm = difflib.SequenceMatcher(a=r, b=h, autojunk=False)
+    same = sum(b.size for b in sm.get_matching_blocks())
+    return round((max(len(r), len(h)) - same) / len(r), 2)
+
+
+def main():
+    done = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else {}
+    todo = []
+    for d, _, fs in os.walk(WAV):
+        for f in fs:
+            if not f.endswith(".json") or f.startswith("_"):
+                continue
+            side = os.path.join(d, f)
+            try:
+                meta = json.load(open(side, encoding="utf-8"))
+            except ValueError:
+                continue
+            v = os.path.relpath(side, WAV)[:-5].replace(os.sep, "/")
+            if not os.path.exists(side[:-5] + ".wav") or not re.search(r"[A-Za-z]", meta.get("text", "")) \
+                    or meta.get("text") == "(silent)":
+                continue
+            if done.get(v, {}).get("hash") != meta.get("hash"):
+                todo.append((v, meta))
+    print(f"asr: {len(todo)} lines to check ({len(done)} already checked)", flush=True)
+    if not todo:
+        return
+    asr = pipeline("automatic-speech-recognition", model=MODEL, torch_dtype=torch.float16, device="cuda")
+    B = 16
+    for i in range(0, len(todo), B):
+        chunk = todo[i:i + B]
+        audio = [{"raw": librosa.load(os.path.join(WAV, *v.split("/")) + ".wav", sr=16000)[0], "sampling_rate": 16000}
+                 for v, _ in chunk]
+        res = asr(audio, batch_size=B, generate_kwargs={"language": "english", "task": "transcribe"})
+        for (v, meta), r in zip(chunk, res):
+            heard = r["text"].strip()
+            done[v] = {"hash": meta.get("hash"), "heard": heard, "wer": wer(meta["text"], heard)}
+        if (i // B) % 20 == 0 or i + B >= len(todo):
+            json.dump(done, open(OUT + ".tmp", "w", encoding="utf-8"), ensure_ascii=False)
+            os.replace(OUT + ".tmp", OUT)   # saved as it goes: an interrupted check resumes
+            print(f"asr: {min(i + B, len(todo))} of {len(todo)}", flush=True)
+    bad = sum(1 for x in done.values() if x["wer"] > 0.25)
+    print(f"asr: done; {bad} lines where Whisper heard noticeably different words", flush=True)
+
+
+if __name__ == "__main__":
+    main()
