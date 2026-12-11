@@ -40,12 +40,12 @@
   "lines": 26
  },
  "Suspicious Person": {
-  "voice": "pool:M_adult",
+  "voice": "pool:W_young",
   "why": "female in Ninian quest, mercenary model elsewhere: check",
   "lines": 24
  },
  "Merchant": {
-  "voice": "pool:M_adult",
+  "voice": "pool:M_young",
   "why": "DsNPC_Villager_Male_Traveler / Amber guard",
   "lines": 23
  },
@@ -70,7 +70,7 @@
   "lines": 13
  },
  "Rubens": {
-  "voice": "pool:Sinister",
+  "voice": "pool:M_adult",
   "why": "Calagon cult leader (DsNPC_Rubens)",
   "lines": 13
  },
@@ -80,7 +80,7 @@
   "lines": 13
  },
  "Organa Acolyte": {
-  "voice": "pool:M_young",
+  "voice": "pool:Sinister",
   "why": "Order soldier, low pitch",
   "lines": 12
  },
@@ -100,7 +100,7 @@
   "lines": 11
  },
  "Merchant Bodyguard": {
-  "voice": "pool:M_gruff",
+  "voice": "pool:M_adult",
   "why": "DsNPC_Amber_Guard",
   "lines": 10
  },
@@ -120,7 +120,7 @@
   "lines": 10
  },
  "A cynical mercenary": {
-  "voice": "pool:M_gruff",
+  "voice": "pool:M_adult",
   "why": "DsNPC_Mercenary",
   "lines": 9
  },
@@ -160,7 +160,7 @@
   "lines": 7
  },
  "Strange Elf": {
-  "voice": "pool:W_young",
+  "voice": "pool:M_young",
   "why": "no model found: check",
   "lines": 6
  },
@@ -185,12 +185,12 @@
   "lines": 6
  },
  "Guard Bart": {
-  "voice": "pool:M_young",
+  "voice": "pool:M_adult",
   "why": "name",
   "lines": 5
  },
  "Alex": {
-  "voice": "pool:M_gruff",
+  "voice": "pool:M_adult",
   "why": "Red Fox mercenary (DsNPC_Alex)",
   "lines": 5
  },
@@ -210,12 +210,12 @@
   "lines": 4
  },
  "Flustered Mercenary": {
-  "voice": "pool:M_young",
+  "voice": "pool:M_adult",
   "why": "mercenary",
   "lines": 4
  },
  "Lively Mercenary": {
-  "voice": "pool:M_young",
+  "voice": "pool:M_adult",
   "why": "mercenary",
   "lines": 4
  },
@@ -245,7 +245,7 @@
   "lines": 3
  },
  "Promoting Man": {
-  "voice": "pool:M_young",
+  "voice": "pool:M_adult",
   "why": "DsNPC_Villager_Male_Noble",
   "lines": 3
  },
@@ -255,12 +255,12 @@
   "lines": 3
  },
  "A mercenary waiting for his chance": {
-  "voice": "pool:M_young",
+  "voice": "pool:M_gruff",
   "why": "DsNPC_Mercenary",
   "lines": 3
  },
  "An anxious mercenary": {
-  "voice": "pool:M_young",
+  "voice": "pool:M_adult",
   "why": "DsNPC_Mercenary",
   "lines": 3
  },
@@ -270,7 +270,7 @@
   "lines": 3
  },
  "Young Port Merchant": {
-  "voice": "pool:M_young",
+  "voice": "pool:W_young",
   "why": "name",
   "lines": 3
  },
@@ -305,7 +305,7 @@
   "lines": 2
  },
  "Passerby": {
-  "voice": "pool:M_adult",
+  "voice": "pool:W_adult",
   "why": "DsNPC_Villager_Male_Noble",
   "lines": 2
  },
@@ -335,7 +335,7 @@
   "lines": 1
  },
  "Startled Survivor": {
-  "voice": "pool:W_young",
+  "voice": "pool:M_young",
   "why": "high pitch: check",
   "lines": 1
  },

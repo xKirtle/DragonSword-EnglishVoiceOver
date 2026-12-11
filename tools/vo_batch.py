@@ -76,11 +76,14 @@ MIN_EMO_ACTIVE = 0.25  # a Korean clip with less audible sound than this (a tiny
 def load_voices():
     voices = {}
     vdir = os.path.join(ROOT, "voices")
-    for d in os.listdir(vdir):
-        f = os.path.join(vdir, d, "voice.json")
+    npc = os.path.join(vdir, "_npc")   # minor NPCs: a pitch/pace variant of a pool voice each (npc_voices.py)
+    dirs = [os.path.join(vdir, d) for d in os.listdir(vdir)] + \
+           ([os.path.join(npc, d) for d in os.listdir(npc)] if os.path.isdir(npc) else [])
+    for dd in dirs:
+        f = os.path.join(dd, "voice.json")
         if os.path.exists(f):
             v = json.load(open(f, encoding="utf-8"))
-            v["ref_path"] = os.path.join(vdir, d, v["generation"]["speaker"])
+            v["ref_path"] = os.path.join(dd, v["generation"]["speaker"])
             v["ref_hash"] = sha(open(v["ref_path"], "rb").read())
             voices[v["character"]] = v
     return voices

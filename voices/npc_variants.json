@@ -1,0 +1,356 @@
+{
+ "Merchant Official": {
+  "pool": "M_adult",
+  "slot": 0,
+  "semitones": 0,
+  "pace": 1.0
+ },
+ "Barbecue vendor": {
+  "pool": "M_adult",
+  "slot": 1,
+  "semitones": 2,
+  "pace": 0.95
+ },
+ "Rubens": {
+  "pool": "M_adult",
+  "slot": 2,
+  "semitones": -2,
+  "pace": 1.05
+ },
+ "Carter": {
+  "pool": "M_adult",
+  "slot": 3,
+  "semitones": 1,
+  "pace": 0.92
+ },
+ "Merchant Bodyguard": {
+  "pool": "M_adult",
+  "slot": 4,
+  "semitones": -1,
+  "pace": 1.08
+ },
+ "A cynical mercenary": {
+  "pool": "M_adult",
+  "slot": 5,
+  "semitones": 1.5,
+  "pace": 1.0
+ },
+ "Port Merchant": {
+  "pool": "M_adult",
+  "slot": 6,
+  "semitones": -1.5,
+  "pace": 0.95
+ },
+ "Busy Man": {
+  "pool": "M_adult",
+  "slot": 7,
+  "semitones": 0.5,
+  "pace": 1.05
+ },
+ "The calm mercenary": {
+  "pool": "M_adult",
+  "slot": 8,
+  "semitones": -0.5,
+  "pace": 0.92
+ },
+ "Serious Man": {
+  "pool": "M_adult",
+  "slot": 9,
+  "semitones": 0,
+  "pace": 1.08
+ },
+ "Guard Bart": {
+  "pool": "M_adult",
+  "slot": 10,
+  "semitones": 2,
+  "pace": 1.0
+ },
+ "Alex": {
+  "pool": "M_adult",
+  "slot": 11,
+  "semitones": -2,
+  "pace": 0.95
+ },
+ "Orbis Guard": {
+  "pool": "M_adult",
+  "slot": 12,
+  "semitones": 1,
+  "pace": 1.05
+ },
+ "Flustered Mercenary": {
+  "pool": "M_adult",
+  "slot": 13,
+  "semitones": -1,
+  "pace": 0.92
+ },
+ "Lively Mercenary": {
+  "pool": "M_adult",
+  "slot": 14,
+  "semitones": 1.5,
+  "pace": 1.08
+ },
+ "Unknown Swordsman": {
+  "pool": "M_adult",
+  "slot": 15,
+  "semitones": -1.5,
+  "pace": 1.0
+ },
+ "Ordinary citizen": {
+  "pool": "M_adult",
+  "slot": 16,
+  "semitones": 0.5,
+  "pace": 0.95
+ },
+ "Promoting Man": {
+  "pool": "M_adult",
+  "slot": 17,
+  "semitones": -0.5,
+  "pace": 1.05
+ },
+ "Injured Survivor": {
+  "pool": "M_adult",
+  "slot": 18,
+  "semitones": 0,
+  "pace": 0.92
+ },
+ "An anxious mercenary": {
+  "pool": "M_adult",
+  "slot": 19,
+  "semitones": 2,
+  "pace": 1.08
+ },
+ "Visiting Citizen": {
+  "pool": "M_adult",
+  "slot": 20,
+  "semitones": -2,
+  "pace": 1.0
+ },
+ "A man looking around": {
+  "pool": "M_adult",
+  "slot": 21,
+  "semitones": 1,
+  "pace": 0.95
+ },
+ "Port Resident": {
+  "pool": "M_adult",
+  "slot": 22,
+  "semitones": -1,
+  "pace": 1.05
+ },
+ "Orbis Citizen": {
+  "pool": "M_adult",
+  "slot": 23,
+  "semitones": 1.5,
+  "pace": 0.92
+ },
+ "Merchant": {
+  "pool": "M_young",
+  "slot": 0,
+  "semitones": 0,
+  "pace": 1.0
+ },
+ "Wounded Soldier": {
+  "pool": "M_young",
+  "slot": 1,
+  "semitones": 2,
+  "pace": 0.95
+ },
+ "Excited Mercenary": {
+  "pool": "M_young",
+  "slot": 2,
+  "semitones": -2,
+  "pace": 1.05
+ },
+ "Strange Elf": {
+  "pool": "M_young",
+  "slot": 3,
+  "semitones": 1,
+  "pace": 0.92
+ },
+ "???": {
+  "pool": "M_young",
+  "slot": 4,
+  "semitones": -1,
+  "pace": 1.08
+ },
+ "A man looking pleased": {
+  "pool": "M_young",
+  "slot": 5,
+  "semitones": 1.5,
+  "pace": 1.0
+ },
+ "The Shouting Orbis Soldier": {
+  "pool": "M_young",
+  "slot": 6,
+  "semitones": -1.5,
+  "pace": 0.95
+ },
+ "Startled Survivor": {
+  "pool": "M_young",
+  "slot": 7,
+  "semitones": 0.5,
+  "pace": 1.05
+ },
+ "Survivor": {
+  "pool": "W_adult",
+  "slot": 0,
+  "semitones": 0,
+  "pace": 1.0
+ },
+ "Seafood Chef": {
+  "pool": "W_adult",
+  "slot": 1,
+  "semitones": 2,
+  "pace": 0.95
+ },
+ "Orbis Resident": {
+  "pool": "W_adult",
+  "slot": 2,
+  "semitones": -2,
+  "pace": 1.05
+ },
+ "Fruit Vendor": {
+  "pool": "W_adult",
+  "slot": 3,
+  "semitones": 1,
+  "pace": 0.92
+ },
+ "Passerby": {
+  "pool": "W_adult",
+  "slot": 4,
+  "semitones": -1,
+  "pace": 1.08
+ },
+ "Saintess Ysera": {
+  "pool": "W_adult",
+  "slot": 5,
+  "semitones": 1.5,
+  "pace": 1.0
+ },
+ "Drunk Mercenary": {
+  "pool": "M_gruff",
+  "slot": 0,
+  "semitones": 0,
+  "pace": 1.0
+ },
+ "Cautious Mercenary": {
+  "pool": "M_gruff",
+  "slot": 1,
+  "semitones": 2,
+  "pace": 0.95
+ },
+ "Ordinary Mercenary": {
+  "pool": "M_gruff",
+  "slot": 2,
+  "semitones": -2,
+  "pace": 1.05
+ },
+ "The Indifferent Mercenary": {
+  "pool": "M_gruff",
+  "slot": 3,
+  "semitones": 1,
+  "pace": 0.92
+ },
+ "A Mercenary with Nothing to Do": {
+  "pool": "M_gruff",
+  "slot": 4,
+  "semitones": -1,
+  "pace": 1.08
+ },
+ "Orbis Mercenary": {
+  "pool": "M_gruff",
+  "slot": 5,
+  "semitones": 1.5,
+  "pace": 1.0
+ },
+ "A mercenary waiting for his chance": {
+  "pool": "M_gruff",
+  "slot": 6,
+  "semitones": -1.5,
+  "pace": 0.95
+ },
+ "An annoyed mercenary": {
+  "pool": "M_gruff",
+  "slot": 7,
+  "semitones": 0.5,
+  "pace": 1.05
+ },
+ "Veteran Mercenary": {
+  "pool": "M_gruff",
+  "slot": 8,
+  "semitones": -0.5,
+  "pace": 0.92
+ },
+ "Suspicious Person": {
+  "pool": "W_young",
+  "slot": 0,
+  "semitones": 0,
+  "pace": 1.0
+ },
+ "Shanoa": {
+  "pool": "W_young",
+  "slot": 1,
+  "semitones": 2,
+  "pace": 0.95
+ },
+ "Informant": {
+  "pool": "W_young",
+  "slot": 2,
+  "semitones": -2,
+  "pace": 1.05
+ },
+ "A young woman": {
+  "pool": "W_young",
+  "slot": 3,
+  "semitones": 1,
+  "pace": 0.92
+ },
+ "Young Port Merchant": {
+  "pool": "W_young",
+  "slot": 4,
+  "semitones": -1,
+  "pace": 1.08
+ },
+ "Eira": {
+  "pool": "W_young",
+  "slot": 5,
+  "semitones": 1.5,
+  "pace": 1.0
+ },
+ "Trembling Survivor": {
+  "pool": "W_young",
+  "slot": 6,
+  "semitones": -1.5,
+  "pace": 0.95
+ },
+ "Leisurely Old Woman": {
+  "pool": "W_old",
+  "slot": 0,
+  "semitones": 0,
+  "pace": 1.0
+ },
+ "Organa Acolyte": {
+  "pool": "Sinister",
+  "slot": 0,
+  "semitones": 0,
+  "pace": 1.0
+ },
+ "Dragon Worshipper": {
+  "pool": "Sinister",
+  "slot": 1,
+  "semitones": 2,
+  "pace": 0.95
+ },
+ "The Old Man at the Port": {
+  "pool": "M_old",
+  "slot": 0,
+  "semitones": 0,
+  "pace": 1.0
+ },
+ "Village Child": {
+  "pool": "Child",
+  "slot": 0,
+  "semitones": 0,
+  "pace": 1.0
+ }
+}

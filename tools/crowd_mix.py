@@ -1,30 +1,51 @@
 """Layer several voices saying the same line into one crowd clip.
 
-  python crowd_mix.py <out.wav> <part.wav> [<part.wav> ...]      (numpy + soundfile)
-Each part starts up to MAX_OFFSET late and gets a random level, so the result sounds like a crowd
-shouting together, not a choir in sync. Seeded by the output name, so a rebuild gives the same mix.
+  python crowd_mix.py <out.wav> <part.wav> [<part.wav> ...]      (numpy, soundfile, librosa)
+Each part is trimmed to its speech, and a part far longer than the others (a runaway generation) is
+dropped. The rest are time-stretched to a common length so the words line up. Each then starts up to
+MAX_OFFSET late at a random level, so it sounds like a crowd and not a choir. Seeded by the output name,
+so a rebuild gives the same mix.
 """
 import hashlib, sys
-import numpy as np, soundfile as sf
+import numpy as np, soundfile as sf, librosa
 
-MAX_OFFSET = 0.15      # seconds
-LEVELS = (0.55, 1.0)   # random gain range per voice
+MAX_OFFSET = 0.05      # seconds
+LEVELS = (0.6, 1.0)    # random gain range per voice
+RUNAWAY = 1.5          # a part longer than this x the median is dropped
 PEAK = 0.89
+
+
+def speech(w, sr):
+    """Cut leading and trailing silence."""
+    a = np.abs(w); n = int(sr * .05)
+    env = np.convolve(a, np.ones(n) / n, "same")
+    on = np.where(env > 0.02 * a.max())[0]
+    return w[max(on[0] - n, 0):on[-1] + n] if len(on) else w
 
 
 def mix(out, parts):
     rng = np.random.default_rng(int(hashlib.sha1(out.encode()).hexdigest()[:8], 16))
-    tracks, sr = [], None
+    clips, sr = [], None
     for p in parts:
         w, s = sf.read(p, dtype="float32", always_2d=True)
         if sr is None: sr = s
         assert s == sr, f"{p}: sample rate {s} != {sr}"
-        w = w.mean(1) / (np.abs(w).max() or 1)
-        tracks.append(np.concatenate([np.zeros(int(rng.uniform(0, MAX_OFFSET) * sr), np.float32), w * rng.uniform(*LEVELS)]))
+        w = w.mean(1)
+        clips.append((p, speech(w / (np.abs(w).max() or 1), sr)))
+    med = float(np.median([len(c) for _, c in clips]))
+    keep = [(p, c) for p, c in clips if len(c) <= RUNAWAY * med]
+    for p, c in clips:
+        if len(c) > RUNAWAY * med: print(f"crowd_mix: dropped {p} ({len(c) / sr:.1f}s, median {med / sr:.1f}s)")
+    target = float(np.median([len(c) for _, c in keep]))
+    tracks = []
+    for _, c in keep:
+        c = librosa.effects.time_stretch(c, rate=len(c) / target)
+        tracks.append(np.concatenate([np.zeros(int(rng.uniform(0, MAX_OFFSET) * sr), np.float32), c * rng.uniform(*LEVELS)]))
     y = np.zeros(max(map(len, tracks)), np.float32)
     for t in tracks: y[:len(t)] += t
     sf.write(out, y * (PEAK / (np.abs(y).max() or 1)), sr, subtype="PCM_16")
+    return len(keep)
 
 
 if __name__ == "__main__":
-    mix(sys.argv[1], sys.argv[2:])
+    print(f"crowd_mix: {mix(sys.argv[1], sys.argv[2:])} voices -> {sys.argv[1]}")

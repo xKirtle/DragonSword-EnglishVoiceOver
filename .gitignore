@@ -11,3 +11,4 @@ voices/*/candidates/
 voices/_clear/
 __pycache__/
 tools/vgmstream/
+voices/_npc/
