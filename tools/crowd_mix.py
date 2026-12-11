@@ -9,7 +9,7 @@ so a rebuild gives the same mix.
 import hashlib, sys
 import numpy as np, soundfile as sf, librosa
 
-MAX_OFFSET = 0.05      # seconds
+MAX_OFFSET = float(__import__("os").environ.get("CROWD_MAX_OFFSET", 0.05))   # seconds
 LEVELS = (0.6, 1.0)    # random gain range per voice
 RUNAWAY = 1.5          # a part longer than this x the median is dropped
 PEAK = 0.89
