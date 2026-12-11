@@ -1,19 +1,37 @@
 """Serve the review pages on the LAN and save the choices made in them.
 
   python -I tools/review_server.py [--host 192.168.1.22] [--port 8765]
-Serves only the review/ folder (read-only). A page saves its choices with
+Serves the review/ folder and, read-only, the generated audio for the line browser:
+  GET /audio/en/<game path>.wav  ->  work/wav/...     GET /audio/ko/<game path>.wav  ->  work/ko/...
+A page saves its choices with
   POST /save/<name>   (JSON body)  ->  review/choices/<name>.json
 where <name> must be one of SAVE_NAMES; nothing else can be written.
 """
-import argparse, functools, http.server, json, os, time
+import argparse, functools, http.server, json, os, time, urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REVIEW = os.path.join(ROOT, "review")
-SAVE_NAMES = {"wordless", "casting", "npc_pool"}
+SAVE_NAMES = {"wordless", "casting", "npc_pool", "line_notes"}
+AUDIO = {"en": os.path.join(ROOT, "work", "wav"), "ko": os.path.join(ROOT, "work", "ko")}
 MAX_BODY = 2_000_000
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if not self.path.startswith("/audio/"):
+            return super().do_GET()
+        kind, _, rel = self.path[len("/audio/"):].partition("/")
+        rel = urllib.parse.unquote(rel.split("?")[0])
+        base = AUDIO.get(kind)
+        path = os.path.realpath(os.path.join(base, rel)) if base else ""
+        if not base or not path.endswith(".wav") or not path.startswith(os.path.realpath(base) + os.sep) \
+                or not os.path.isfile(path):
+            return self.send_error(404)
+        data = open(path, "rb").read()
+        self.send_response(200); self.send_header("Content-Type", "audio/wav")
+        self.send_header("Content-Length", str(len(data))); self.end_headers()
+        self.wfile.write(data)
+
     def do_POST(self):
         name = self.path.removeprefix("/save/")
         n = int(self.headers.get("Content-Length") or 0)
