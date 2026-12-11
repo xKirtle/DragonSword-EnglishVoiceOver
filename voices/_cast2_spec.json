@@ -1,0 +1,94 @@
+{
+ "seeds": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "candidates": {
+  "Anne": {
+   "desc": "The mercenary guild's quest receptionist, a friendly, efficient woman in her mid-20s. Bright, clear, polished mezzo-soprano, warm and professional, quick and cheerful. General American accent. Clean studio recording.",
+   "text": "Ah, yes! As soon as the Order tells us you've completed the quest, we'll process it right away."
+  },
+  "Ellie": {
+   "desc": "A young shepherd girl about 16, sweet but a little sly and opportunistic. Bright, clear, cute voice, wheedling and playful. Light rural English accent. Clean studio recording.",
+   "text": "Since you mercenaries are so strong, that huge boulder blocking the entrance shouldn't be a problem, right?"
+  },
+  "Alvwyn": {
+   "desc": "An eccentric, wild-haired male inventor-scholar with goggles. Quick, excitable, slightly nasal tenor with a light Welsh accent; talks fast and enthusiastically. Clean studio recording.",
+   "text": "It'll be quicker to show you than explain it! Now that we've got everything sorted out, let's head out right away!"
+  },
+  "Noden": {
+   "desc": "The head of the Adventurers' Guild, a shrewd man in his 50s. Deep, rich, smooth bass-baritone, amused and theatrical, sly, with a hearty laugh. Clear diction, Mid-Atlantic accent. Clean studio recording.",
+   "text": "Since you're still apprentice mercenaries, why don't you come back after you've built up a solid reputation?"
+  },
+  "Ornette": {
+   "desc": "A serene young saintess. Soft, gentle, clear and pure soprano with a light British accent; slow, warm and reverent, never breathy. Clean studio recording.",
+   "text": "Heh heh, if you can't do it, perhaps only someone like Sir Ewald could manage it, don't you think?"
+  },
+  "Roxy": {
+   "desc": "A red-haired young woman around 20, a leader and archer. Sharp, bright, slightly nasal voice with a light New York edge; fast, punchy and proud. Clean studio recording.",
+   "text": "You don't seriously think that just because there are a few more people, I couldn't break through a single orc village, do you?"
+  },
+  "Theresia": {
+   "desc": "A masked inquisitor. Cold, crisp, low, precise female voice with a clipped British accent; severe and controlled, no warmth. Clean studio recording.",
+   "text": "She's investigating the Order's internal members, but there haven't been any major breakthroughs yet."
+  },
+  "Orbis_Soldier": {
+   "desc": "A generic adult male soldier in a full helmet. Plain, sturdy mid-range voice, dutiful. American English, natural and expressive, clean studio recording.",
+   "text": "Wait, you're not reinforcements? I naturally assumed Astria had requested reinforcements..."
+  },
+  "Reina": {
+   "desc": "A young female knight commander in her mid-20s. Firm, clipped, strong mid-low voice with a crisp, posh British accent; disciplined and resolute. Clean studio recording.",
+   "text": "It's nothing serious, so don't worry about it. More importantly, it looks like the enemy will attack the fortress sooner than expected."
+  },
+  "Kalsion": {
+   "desc": "A young king in his late 20s. Smooth, resonant, measured baritone with a refined, posh British (Received Pronunciation) accent; formal, solemn, slightly archaic. Clean studio recording.",
+   "text": "That's why I could take the field. Isn't it wasteful to keep such strength confined to one place?"
+  },
+  "Lyn": {
+   "desc": "(guess, no profile) An elegant young woman with silver hair and a fur collar. Poised, smooth, slightly sly voice. American English, natural and expressive, clean studio recording.",
+   "text": "Sixty years have passed since the barrier was raised after the Origin Dragon Arugal fell. With the late Saintess gone too, who can trust it holds?"
+  },
+  "Ewald": {
+   "desc": "An elderly swordmaster around 70. Deep, gravelly, unhurried voice with a light Scottish accent; wise, wry and calm. Clean studio recording.",
+   "text": "Now, let's get down to business. I assume you've come here about finding the remaining Six Heroes, haven't you?"
+  },
+  "Cerese": {
+   "desc": "A silver-haired young ice mage. Very quiet, cool, thin voice with a crisp British accent; flat, sparse and emotionally distant. Clean studio recording.",
+   "text": "I hear the Guard Captain entrusted you with a task while I was occupied elsewhere."
+  },
+  "Karina": {
+   "desc": "A pirate captain in her late 20s. Husky, playful, teasing voice with a light West Country English accent; confident and flirtatious. Clean studio recording.",
+   "text": "Well, that's perfect! It just so happens there's a chance for you to help me out a little more."
+  },
+  "Astria": {
+   "desc": "A cheerful garrison captain, young woman. Warm, bright, chatty voice with a light Yorkshire (northern English) accent; fast and friendly. Clean studio recording.",
+   "text": "I was actually gonna ask the castle for backup and put in a job request at the Mercenary office, but you showing up like this? That's gotta be fate!"
+  },
+  "Eileen": {
+   "desc": "A noble teenage girl about 16, an apprentice knight. Bright, quick, slightly breathless voice with a light, posh British accent; eager and flustered. Clean studio recording.",
+   "text": "Ah, yes! Most of the monsters on the outskirts of the Skyridge Uplands have been taken care of."
+  },
+  "Ryza": {
+   "desc": "A proud, ageless elven warrior. Cool, elegant, smooth mid-low female voice with a refined light Irish lilt; dignified and unhurried. Clean studio recording.",
+   "text": "But now that I've come this far, I think I know where it is, so I won't follow you any further."
+  },
+  "Kalien": {
+   "desc": "A white-haired, red-eyed spirit summoner, queenly. Low, cool, precise, measured voice, very formal; imperious but a little awkward. Mid-Atlantic accent. Clean studio recording.",
+   "text": "Have you forgotten that we're just partners? Just how much do you plan to take advantage of me?"
+  },
+  "Dana": {
+   "desc": "The youngest mercenary, a girl about 12. Soft, dreamy, slightly sleepy high voice, slow and spacey. General American accent. Clean studio recording.",
+   "text": "A story with no ending... This is why they lock writers in the basement..."
+  },
+  "Tarte": {
+   "desc": "An apprentice priest, a girl about 13. Bright, bouncy, high voice with a light British accent; chatty, innocent and lively. Clean studio recording.",
+   "text": "That's a lie! Tarte knows everything! That you subject Ninian to cruel treatment every single day!"
+  },
+  "Ninian": {
+   "desc": "A small girl about 6 who calls Lute 'Dad'. Sweet, high, energetic child's voice, sincere and affectionate. General American accent. Clean studio recording.",
+   "text": "Something amazing happened earlier. I was just standing there, and a rift opened right in front of me!"
+  }
+ }
+}

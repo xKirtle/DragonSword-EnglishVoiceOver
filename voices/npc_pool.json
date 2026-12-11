@@ -1,0 +1,352 @@
+{
+ "Modan": {
+  "voice": "own:Modan",
+  "why": "blacksmith (DsNPC_Modan)",
+  "lines": 93
+ },
+ "Barduk": {
+  "voice": "own:Barduk",
+  "why": "'Sage of the Abyss', old man (DsNPC_Barduk_human)",
+  "lines": 57
+ },
+ "Merchant Official": {
+  "voice": "pool:M_adult",
+  "why": "DsNPC_Villager_Male_Noble",
+  "lines": 56
+ },
+ "???": {
+  "voice": "keep",
+  "why": "hidden identity: an English voice could give it away",
+  "lines": 49
+ },
+ "Survivor": {
+  "voice": "pool:W_adult",
+  "why": "models include female and male survivors; mostly one speaker",
+  "lines": 42
+ },
+ "Hooded Person": {
+  "voice": "cast:Ryza",
+  "why": "is Ryza in a robe (DsNPC_Ryza_Robe)",
+  "lines": 33
+ },
+ "Seafood Chef": {
+  "voice": "pool:W_adult",
+  "why": "DsNPC_Villager_Female_Citizen",
+  "lines": 30
+ },
+ "Drunk Mercenary": {
+  "voice": "pool:M_gruff",
+  "why": "DsNPC_Mercenary",
+  "lines": 26
+ },
+ "Suspicious Person": {
+  "voice": "pool:M_adult",
+  "why": "female in Ninian quest, mercenary model elsewhere: check",
+  "lines": 24
+ },
+ "Merchant": {
+  "voice": "pool:M_adult",
+  "why": "DsNPC_Villager_Male_Traveler / Amber guard",
+  "lines": 23
+ },
+ "Shanoa": {
+  "voice": "pool:W_young",
+  "why": "alchemist (own model, name reads female): check",
+  "lines": 21
+ },
+ "Barbecue vendor": {
+  "voice": "pool:M_adult",
+  "why": "no model found: check",
+  "lines": 19
+ },
+ "Cautious Mercenary": {
+  "voice": "pool:M_gruff",
+  "why": "mercenary, low pitch",
+  "lines": 17
+ },
+ "Leisurely Old Woman": {
+  "voice": "pool:W_old",
+  "why": "name",
+  "lines": 13
+ },
+ "Rubens": {
+  "voice": "pool:Sinister",
+  "why": "Calagon cult leader (DsNPC_Rubens)",
+  "lines": 13
+ },
+ "Carter": {
+  "voice": "pool:M_adult",
+  "why": "DsNPC_Mercenary",
+  "lines": 13
+ },
+ "Organa Acolyte": {
+  "voice": "pool:M_young",
+  "why": "Order soldier, low pitch",
+  "lines": 12
+ },
+ "Dragon Worshipper": {
+  "voice": "pool:Sinister",
+  "why": "DsNPC_DragonFanatic",
+  "lines": 11
+ },
+ "Gauron": {
+  "voice": "keep",
+  "why": "an Origin Dragon (spoiler-sensitive; appears using another character's model)",
+  "lines": 11
+ },
+ "The Old Man at the Port": {
+  "voice": "pool:M_old",
+  "why": "name",
+  "lines": 11
+ },
+ "Merchant Bodyguard": {
+  "voice": "pool:M_gruff",
+  "why": "DsNPC_Amber_Guard",
+  "lines": 10
+ },
+ "Suspicious Old Man": {
+  "voice": "own:Barduk",
+  "why": "is Barduk in disguise (same model)",
+  "lines": 10
+ },
+ "Ursula": {
+  "voice": "keep",
+  "why": "an Origin Dragon, late-game antagonist: deserves her own voice later",
+  "lines": 10
+ },
+ "Village Child": {
+  "voice": "pool:Child",
+  "why": "DsNPC_Villager_Child_Male",
+  "lines": 10
+ },
+ "A cynical mercenary": {
+  "voice": "pool:M_gruff",
+  "why": "DsNPC_Mercenary",
+  "lines": 9
+ },
+ "Ordinary Mercenary": {
+  "voice": "pool:M_gruff",
+  "why": "mercenary",
+  "lines": 9
+ },
+ "Port Merchant": {
+  "voice": "pool:M_adult",
+  "why": "DsNPC_Villager_Male_Noble",
+  "lines": 9
+ },
+ "Informant": {
+  "voice": "pool:W_young",
+  "why": "is Charlotte at first meeting (DsNPC_Charlotte)",
+  "lines": 8
+ },
+ "Orbis Resident": {
+  "voice": "pool:W_adult",
+  "why": "no model found, mid pitch: check",
+  "lines": 8
+ },
+ "Busy Man": {
+  "voice": "pool:M_adult",
+  "why": "name",
+  "lines": 7
+ },
+ "Wounded Soldier": {
+  "voice": "pool:M_young",
+  "why": "DsNPC_Orbis_soldier",
+  "lines": 7
+ },
+ "Excited Mercenary": {
+  "voice": "pool:M_young",
+  "why": "DsNPC_Mercenary",
+  "lines": 7
+ },
+ "Strange Elf": {
+  "voice": "pool:W_young",
+  "why": "no model found: check",
+  "lines": 6
+ },
+ "The calm mercenary": {
+  "voice": "pool:M_adult",
+  "why": "DsNPC_Mercenary",
+  "lines": 6
+ },
+ "The Indifferent Mercenary": {
+  "voice": "pool:M_gruff",
+  "why": "DsNPC_Mercenary",
+  "lines": 6
+ },
+ "Serious Man": {
+  "voice": "pool:M_adult",
+  "why": "DsNPC_Villager_Male_Noble",
+  "lines": 6
+ },
+ "Gnoll": {
+  "voice": "keep",
+  "why": "monster",
+  "lines": 6
+ },
+ "Guard Bart": {
+  "voice": "pool:M_young",
+  "why": "name",
+  "lines": 5
+ },
+ "Alex": {
+  "voice": "pool:M_gruff",
+  "why": "Red Fox mercenary (DsNPC_Alex)",
+  "lines": 5
+ },
+ "Orbis Guard": {
+  "voice": "pool:M_adult",
+  "why": "DsNPC_Orbis_soldier",
+  "lines": 5
+ },
+ "A young woman": {
+  "voice": "pool:W_young",
+  "why": "DsNPC_Villager_Female_Citizen",
+  "lines": 5
+ },
+ "Goblin": {
+  "voice": "keep",
+  "why": "monster",
+  "lines": 4
+ },
+ "Flustered Mercenary": {
+  "voice": "pool:M_young",
+  "why": "mercenary",
+  "lines": 4
+ },
+ "Lively Mercenary": {
+  "voice": "pool:M_young",
+  "why": "mercenary",
+  "lines": 4
+ },
+ "A Mercenary with Nothing to Do": {
+  "voice": "pool:M_gruff",
+  "why": "DsNPC_Mercenary",
+  "lines": 4
+ },
+ "Orbis Mercenary": {
+  "voice": "pool:M_gruff",
+  "why": "DsNPC_Mercenary",
+  "lines": 4
+ },
+ "Fruit Vendor": {
+  "voice": "pool:W_adult",
+  "why": "DsNPC_Villager_Female_Vendor",
+  "lines": 4
+ },
+ "Unknown Swordsman": {
+  "voice": "pool:M_adult",
+  "why": "low pitch, mysterious: check",
+  "lines": 3
+ },
+ "Ordinary citizen": {
+  "voice": "pool:M_adult",
+  "why": "low pitch",
+  "lines": 3
+ },
+ "Promoting Man": {
+  "voice": "pool:M_young",
+  "why": "DsNPC_Villager_Male_Noble",
+  "lines": 3
+ },
+ "Injured Survivor": {
+  "voice": "pool:M_adult",
+  "why": "mid pitch: check",
+  "lines": 3
+ },
+ "A mercenary waiting for his chance": {
+  "voice": "pool:M_young",
+  "why": "DsNPC_Mercenary",
+  "lines": 3
+ },
+ "An anxious mercenary": {
+  "voice": "pool:M_young",
+  "why": "DsNPC_Mercenary",
+  "lines": 3
+ },
+ "An annoyed mercenary": {
+  "voice": "pool:M_gruff",
+  "why": "DsNPC_Mercenary",
+  "lines": 3
+ },
+ "Young Port Merchant": {
+  "voice": "pool:M_young",
+  "why": "name",
+  "lines": 3
+ },
+ "Orc Warrior": {
+  "voice": "keep",
+  "why": "monster",
+  "lines": 2
+ },
+ "Visiting Citizen": {
+  "voice": "pool:M_adult",
+  "why": "low pitch",
+  "lines": 2
+ },
+ "A man looking around": {
+  "voice": "pool:M_adult",
+  "why": "name",
+  "lines": 2
+ },
+ "Eira": {
+  "voice": "pool:W_young",
+  "why": "no model found, female name: check",
+  "lines": 2
+ },
+ "Port Resident": {
+  "voice": "pool:M_adult",
+  "why": "low pitch",
+  "lines": 2
+ },
+ "Everyone": {
+  "voice": "keep",
+  "why": "several people at once",
+  "lines": 2
+ },
+ "Passerby": {
+  "voice": "pool:M_adult",
+  "why": "DsNPC_Villager_Male_Noble",
+  "lines": 2
+ },
+ "Saintess Ysera": {
+  "voice": "pool:W_adult",
+  "why": "1 line",
+  "lines": 1
+ },
+ "A man looking pleased": {
+  "voice": "pool:M_young",
+  "why": "name",
+  "lines": 1
+ },
+ "The Shouting Orbis Soldier": {
+  "voice": "pool:M_young",
+  "why": "soldier",
+  "lines": 1
+ },
+ "Orbis Citizen": {
+  "voice": "pool:M_adult",
+  "why": "low pitch",
+  "lines": 1
+ },
+ "Trembling Survivor": {
+  "voice": "pool:W_young",
+  "why": "high pitch: check",
+  "lines": 1
+ },
+ "Startled Survivor": {
+  "voice": "pool:W_young",
+  "why": "high pitch: check",
+  "lines": 1
+ },
+ "Veteran Mercenary": {
+  "voice": "pool:M_gruff",
+  "why": "DsNPC_Mercenary",
+  "lines": 1
+ },
+ "The Goblin Who Was Stoned": {
+  "voice": "keep",
+  "why": "monster",
+  "lines": 1
+ }
+}

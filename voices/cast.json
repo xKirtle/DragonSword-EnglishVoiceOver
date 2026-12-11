@@ -57,7 +57,7 @@
   ],
   "portrait": "",
   "profile": "",
-  "voice_description": "(no portrait) The mercenary guild's lady who hands out quests. Candidate: reserved mature_dry_alto voice (or Lyn)."
+  "voice_description": "The mercenary guild's quest receptionist, a friendly, efficient woman in her mid-20s. Bright, clear, polished mezzo-soprano, warm and professional, quick and cheerful. General American accent. Clean studio recording."
  },
  {
   "name": "Ellie",
@@ -69,7 +69,7 @@
   ],
   "portrait": "",
   "profile": "",
-  "voice_description": "(no portrait found) "
+  "voice_description": "A young shepherd girl about 16, sweet but a little sly and opportunistic. Bright, clear, cute voice, wheedling and playful. Light rural English accent. Clean studio recording."
  },
  {
   "name": "Alvwyn",
@@ -93,7 +93,7 @@
   ],
   "portrait": "",
   "profile": "",
-  "voice_description": "(no portrait found) "
+  "voice_description": "The head of the Adventurers' Guild, a shrewd man in his 50s. Deep, rich, smooth bass-baritone, amused and theatrical, sly, with a hearty laugh. Clear diction, Mid-Atlantic accent. Clean studio recording."
  },
  {
   "name": "Ornette",
@@ -105,7 +105,7 @@
   ],
   "portrait": "Icon_Character_Onette",
   "profile": "\"The Goddess is always watching over us. So please rest assured.\"  The Saintess representing the Organa Order. She earned the epithet \"Saintess of the Dawn\" for possessing radiant Sacred Energy that shatters the darkness.  Her compassionate nature and deep faith have earned her great respect both within and outside the Order, but her worries are just as deep. Amidst her prayers of repentance, her shadow stretches long once again today.",
-  "voice_description": "A serene young saintess. Very soft, breathy, airy soprano with a gentle, light British accent; slow, warm and reverent. Clean studio recording."
+  "voice_description": "A serene young saintess. Soft, gentle, clear and pure soprano with a light British accent; slow, warm and reverent, never breathy. Clean studio recording."
  },
  {
   "name": "Roxy",

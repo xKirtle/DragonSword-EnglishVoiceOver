@@ -1,0 +1,53 @@
+{
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "candidates": {
+  "M_young": {
+   "desc": "A young man in his early 20s, friendly and eager, clear light tenor voice, quick and lively. General American accent. Clean studio recording.",
+   "text": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
+  },
+  "M_adult": {
+   "desc": "An ordinary townsman in his late 30s, plain warm baritone, practical and matter-of-fact. General American accent. Clean studio recording.",
+   "text": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
+  },
+  "M_gruff": {
+   "desc": "A rough mercenary in his 40s, gravelly, rough baritone, blunt and tough, slightly weary. Clear diction. Neutral British regional accent. Clean studio recording.",
+   "text": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
+  },
+  "M_old": {
+   "desc": "An old man in his 70s, thin, slightly creaky voice, slow and kindly, a little wheezy but clear. Mild rural English accent. Clean studio recording.",
+   "text": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
+  },
+  "W_young": {
+   "desc": "A young woman about 20, bright, clear soprano voice, friendly and energetic. General American accent. Clean studio recording.",
+   "text": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
+  },
+  "W_adult": {
+   "desc": "A woman in her 40s, a busy merchant, confident clear mezzo voice, brisk and businesslike. Light Scottish accent. Clean studio recording.",
+   "text": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
+  },
+  "W_old": {
+   "desc": "An elderly woman in her 70s, warm, slightly shaky, gentle and amused voice, unhurried. Soft English accent. Clean studio recording.",
+   "text": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
+  },
+  "Child": {
+   "desc": "A village boy about 9 years old, high, bright, curious child's voice, excited and quick. General American accent. Clean studio recording.",
+   "text": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
+  },
+  "Sinister": {
+   "desc": "A hooded cultist man, low, hushed, smooth and menacing voice, slow and deliberate, almost whispering but clear. Clean studio recording.",
+   "text": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
+  },
+  "Modan": {
+   "desc": "A grumpy, stubborn dwarf-like blacksmith in his 50s, deep, gruff, booming barrel-chested voice, short-tempered but good-hearted. Light Scottish burr. Clean studio recording.",
+   "text": "Oh, r-right. Well then, I guess you can come in. Make yourself at home... As if I'd say that! Put it down and get lost!"
+  },
+  "Barduk": {
+   "desc": "A legendary old warrior in his 70s, one of a band of heroes, deep, weathered, commanding bass voice, calm and gravely serious. Clear diction. Clean studio recording.",
+   "text": "Well... I just thought it was cute watching you all squirm while you waited for me to tell you."
+  }
+ }
+}
