@@ -1,0 +1,18 @@
+{
+ "seeds": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "candidates": {
+  "Gauron_growl": {
+   "desc": "An ancient Origin Dragon in human form, wrathful and arrogant. Huge, deep, growling, gravelly bass voice with an inhuman rumble, harsh and contemptuous, loud. General American accent. Clean studio recording.",
+   "text": "Rubens. You've shown up in that disgusting state again. I can't stand watching humans run amok on this continent any longer!"
+  },
+  "Gauron_cold": {
+   "desc": "An ancient, arrogant Origin Dragon in human form. Very low, dark, rough, menacing voice, slow and heavy, sneering, with a raspy edge. Neutral accent. Clean studio recording.",
+   "text": "Rubens. You've shown up in that disgusting state again. I can't stand watching humans run amok on this continent any longer!"
+  }
+ }
+}

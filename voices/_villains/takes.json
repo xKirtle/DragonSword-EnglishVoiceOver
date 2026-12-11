@@ -1,0 +1,22 @@
+{
+ "Gauron_s5": {
+  "candidate": "Gauron_growl",
+  "seed": 1,
+  "desc": "An ancient Origin Dragon in human form, wrathful and arrogant. Huge, deep, growling, gravelly bass voice with an inhuman rumble, harsh and contemptuous, loud. General American accent. Clean studio recording."
+ },
+ "Gauron_s6": {
+  "candidate": "Gauron_growl",
+  "seed": 4,
+  "desc": "An ancient Origin Dragon in human form, wrathful and arrogant. Huge, deep, growling, gravelly bass voice with an inhuman rumble, harsh and contemptuous, loud. General American accent. Clean studio recording."
+ },
+ "Gauron_s7": {
+  "candidate": "Gauron_growl",
+  "seed": 2,
+  "desc": "An ancient Origin Dragon in human form, wrathful and arrogant. Huge, deep, growling, gravelly bass voice with an inhuman rumble, harsh and contemptuous, loud. General American accent. Clean studio recording."
+ },
+ "Gauron_s8": {
+  "candidate": "Gauron_cold",
+  "seed": 1,
+  "desc": "An ancient, arrogant Origin Dragon in human form. Very low, dark, rough, menacing voice, slow and heavy, sneering, with a raspy edge. Neutral accent. Clean studio recording."
+ }
+}

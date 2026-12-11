@@ -15,9 +15,9 @@
   "lines": 56
  },
  "???": {
-  "voice": "keep",
-  "why": "hidden identity: an English voice could give it away",
-  "lines": 49
+  "voice": "pool:M_young",
+  "why": "48 of 49 lines reassigned to the real speaker by matching the Korean voice; this one is unknown",
+  "lines": 1
  },
  "Survivor": {
   "voice": "pool:W_adult",
@@ -90,8 +90,8 @@
   "lines": 11
  },
  "Gauron": {
-  "voice": "keep",
-  "why": "an Origin Dragon (spoiler-sensitive; appears using another character's model)",
+  "voice": "own:Gauron",
+  "why": "Origin Dragon; male, deep Korean voice; his own voice",
   "lines": 11
  },
  "The Old Man at the Port": {
@@ -110,8 +110,8 @@
   "lines": 10
  },
  "Ursula": {
-  "voice": "keep",
-  "why": "an Origin Dragon, late-game antagonist: deserves her own voice later",
+  "voice": "own:Ursula",
+  "why": "Origin Dragon, late-game antagonist; her own voice (also speaks the '???' lines before her reveal)",
   "lines": 10
  },
  "Village Child": {
@@ -300,8 +300,8 @@
   "lines": 2
  },
  "Everyone": {
-  "voice": "keep",
-  "why": "several people at once",
+  "voice": "crowd",
+  "why": "several voices layered (see the variants test page)",
   "lines": 2
  },
  "Passerby": {

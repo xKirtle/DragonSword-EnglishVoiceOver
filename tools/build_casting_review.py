@@ -40,6 +40,7 @@ def take_cell(path, g, radio, checked):
 
 
 g_main, g_pool = gate("gate_cast2.txt"), gate("gate_pool.txt")
+g_pool.update(gate("gate_villains.txt"))
 
 # the voices already settled, to compare against (sticky header)
 settled = []
@@ -82,8 +83,11 @@ for c in sorted((c for c in cast if c["name"] not in DONE), key=lambda c: tuple(
 
 # own voices for the two big minor characters + the pool
 own_rows, pool_rows = [], []
-for key in ("Modan", "Barduk"):
-    takes = sorted(glob.glob(vb.p(vb.ROOT, "voices", "_pool", "c", key + "_s*.wav")), key=lambda f: rank(f, g_pool))
+vspec = json.load(open(vb.p(vb.ROOT, "voices", "_villains", "spec.json"), encoding="utf-8"))["candidates"]
+OWN = {"Modan": "_pool", "Barduk": "_pool", "Ursula": "_villains", "Gauron": "_villains"}
+pspec.update({k: v for k, v in vspec.items()})
+for key, folder in OWN.items():
+    takes = sorted(glob.glob(vb.p(vb.ROOT, "voices", folder, "c", key + "_s*.wav")), key=lambda f: rank(f, g_pool))
     cells = "".join(take_cell(f, g_pool, "c:" + key, i == 0) for i, f in enumerate(takes))
     own_rows.append(f'<tr class=char data-name="{key}"><td class=por><b>{key}</b></td><td class=desc><div>{E(pspec[key]["desc"])}</div>'
                     f'<div class=dim>&ldquo;{E(pspec[key]["text"])}&rdquo;</div></td><td class=takes>{cells}'
@@ -103,7 +107,7 @@ for r in csv.DictReader(open(vb.p(vb.ROOT, "voiced_lines.csv"), encoding="utf-8-
     if r["speaker"] in npc and r["speaker"] not in ko_of and vb.has_words(vb.clean_text(r["en"])) \
             and os.path.exists(vb.p(vb.WORK, "ko", v + ".wav")):
         ko_of[r["speaker"]] = (v, vb.clean_text(r["en"]))
-choices = ["pool:" + k for k in POOL] + ["own:Modan", "own:Barduk"] + \
+choices = ["pool:" + k for k in POOL] + ["own:" + k for k in OWN] + ["crowd"] + \
           ["cast:" + c["name"] for c in cast] + ["keep"]
 spk_rows = []
 for s, x in npc.items():

@@ -114,6 +114,11 @@ def reaction_text(voice, en, picks):
 
 def select(a, voices):
     rows = list(csv.DictReader(open(os.path.join(ROOT, "voiced_lines.csv"), encoding="utf-8-sig")))
+    # per-line speaker fixes, e.g. "???" lines whose Korean voice shows who is speaking
+    lf = os.path.join(ROOT, "voices", "line_speakers.csv")
+    real = {r["voice"]: r["speaker"] for r in csv.DictReader(open(lf, encoding="utf-8"))} if os.path.exists(lf) else {}
+    rows = [dict(r, speaker=real[v], shown_as=r["speaker"]) if (v := r["voice"].removeprefix("DS/Content/")) in real else r
+            for r in rows]
     rf = os.path.join(ROOT, "voices", "reactions.csv")
     picks = {r["voice"]: r["text"] for r in csv.DictReader(open(rf, encoding="utf-8"))} if os.path.exists(rf) else {}
     if a.quest:

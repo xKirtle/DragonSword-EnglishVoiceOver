@@ -1,0 +1,18 @@
+{
+ "seeds": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "candidates": {
+  "Ursula": {
+   "desc": "An Origin Dragon in the form of a young woman, giddy and unhinged. Bright, playful, sing-song voice that turns cold and menacing in an instant; childish, cruel, giggling. General American accent. Clean studio recording. (45 lines incl. the giddy '???' lines before her reveal.)",
+   "text": "Ahahaha! Ugh, I'm seriously losing it! My head is pounding, my heart is racing... and I'm SO hungry. Didn't anyone tell you not to use that kind of power?"
+  },
+  "Gauron": {
+   "desc": "An ancient, arrogant Origin Dragon (male; his Korean voice is deep, near Johnny/Ropie/Ewald). Take 3: deep, booming, refined British. Takes 5, 6: huge, growling, gravelly. Take 7: growling. Take 8: very low and rough, the most distinct but airy. Only scene: with Rubens.",
+   "text": "Rubens. You've shown up in that disgusting state again. I can't stand watching humans run amok on this continent any longer!"
+  }
+ }
+}
