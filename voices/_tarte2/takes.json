@@ -1,0 +1,27 @@
+{
+ "Tarte_s5": {
+  "candidate": "Tarte_husky",
+  "seed": 1,
+  "desc": "An apprentice priest, a girl about 13. Slightly husky, lower-pitched, a little raspy girl's voice; cheeky, indignant and talkative. Crisp British accent. Clean studio recording."
+ },
+ "Tarte_s6": {
+  "candidate": "Tarte_prim",
+  "seed": 2,
+  "desc": "An apprentice priest, a bossy little know-it-all girl about 13. Sharp, bright, slightly nasal voice, prim and precise, quick and self-important. Crisp Received Pronunciation. Clean studio recording."
+ },
+ "Tarte_s7": {
+  "candidate": "Tarte_tomboy",
+  "seed": 3,
+  "desc": "An apprentice priest, a scrappy tomboyish girl about 13. Lower, rough, energetic voice, loud and blunt, never sweet. Light northern English accent. Clean studio recording."
+ },
+ "Tarte_s8": {
+  "candidate": "Tarte_tomboy",
+  "seed": 4,
+  "desc": "An apprentice priest, a scrappy tomboyish girl about 13. Lower, rough, energetic voice, loud and blunt, never sweet. Light northern English accent. Clean studio recording."
+ },
+ "Tarte_s9": {
+  "candidate": "Tarte_husky",
+  "seed": 4,
+  "desc": "An apprentice priest, a girl about 13. Slightly husky, lower-pitched, a little raspy girl's voice; cheeky, indignant and talkative. Crisp British accent. Clean studio recording."
+ }
+}

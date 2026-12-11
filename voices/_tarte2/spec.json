@@ -1,0 +1,14 @@
+{
+ "text": "That's a lie! Tarte knows everything! That you subject Ninian to cruel treatment every single day!",
+ "seeds": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "candidates": {
+  "Tarte_husky": "An apprentice priest, a girl about 13. Slightly husky, lower-pitched, a little raspy girl's voice; cheeky, indignant and talkative. Crisp British accent. Clean studio recording.",
+  "Tarte_prim": "An apprentice priest, a bossy little know-it-all girl about 13. Sharp, bright, slightly nasal voice, prim and precise, quick and self-important. Crisp Received Pronunciation. Clean studio recording.",
+  "Tarte_tomboy": "An apprentice priest, a scrappy tomboyish girl about 13. Lower, rough, energetic voice, loud and blunt, never sweet. Light northern English accent. Clean studio recording."
+ }
+}
