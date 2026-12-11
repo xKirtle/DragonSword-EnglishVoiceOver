@@ -13,7 +13,7 @@ same mix.
 import hashlib, os, re, sys
 import numpy as np, soundfile as sf, librosa
 
-MAX_OFFSET = float(os.environ.get("CROWD_MAX_OFFSET", 0.05))   # seconds
+MAX_OFFSET = float(os.environ.get("CROWD_MAX_OFFSET", 0.4))   # seconds: people join in a moment apart
 LEVELS = (0.6, 1.0)    # random gain range per voice
 RUNAWAY = 1.5          # a part longer than this x the median, or shorter than median / this, is dropped
 GAP = 0.25             # seconds between phrases
