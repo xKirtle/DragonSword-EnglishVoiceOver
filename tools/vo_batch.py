@@ -101,6 +101,20 @@ SILENT, KEEP_KOREAN = "(silent)", "(keep Korean)"   # reaction choices that are 
 WORDLESS_MUTE = True   # until the wordless review is done, every "....." line is silent (keep-Korean picks still apply)
 
 
+def max_seconds(text, ko):
+    """Longest a take may run before tts_line retries it as a runaway (the model talking on past the
+    text): twice the Korean line plus 3 s, and never less than a slow read of the English words."""
+    words = len(re.findall(r"[A-Za-z0-9']+", text))
+    slow_read = words / 1.6 + 2.5
+    return round(max(2.0 * wav_seconds(ko) + 3.0, slow_read) if os.path.exists(ko) else slow_read, 1)
+
+
+def wav_seconds(path):
+    import wave
+    with wave.open(path) as w:
+        return w.getnframes() / w.getframerate()
+
+
 def write_silence(out, like):
     """A silent WAV as long as the clip `like` (the Korean line), so the dialogue keeps its timing."""
     import wave
@@ -262,6 +276,7 @@ def plan(lines, voices, force):
         j = {"voice": l["voice"], "text": l["text"], "speaker": v["ref_path"],
              "duration_factor": g.get("duration_factor", 1.0),
              "sidecar": {"hash": l["hash"], "text": l["text"], "speaker": l["speaker"]}}   # tts_line marks each line done
+        j["max_seconds"] = max_seconds(l["text"], ko)
         if l["reaction"]:
             j["takes"] = REACTION_TAKES
         if l.get("emo_vector"):
