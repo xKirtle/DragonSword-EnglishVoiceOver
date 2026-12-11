@@ -15,7 +15,7 @@ import numpy as np, soundfile as sf, librosa
 
 MAX_OFFSET = float(os.environ.get("CROWD_MAX_OFFSET", 0.05))   # seconds
 LEVELS = (0.6, 1.0)    # random gain range per voice
-RUNAWAY = 1.5          # a part longer than this x the median is dropped
+RUNAWAY = 1.5          # a part longer than this x the median, or shorter than median / this, is dropped
 GAP = 0.25             # seconds between phrases
 PEAK = 0.89
 
@@ -28,6 +28,41 @@ def speech(w, sr):
     return w[max(on[0] - n, 0):on[-1] + n] if len(on) else w
 
 
+N_FFT, HOP = 2048, 256
+MAX_RATE = 3.0         # the warp may not speed up or slow down a stretch of speech more than this
+
+
+def feats(w, sr):
+    m = librosa.feature.mfcc(y=w, sr=sr, n_mfcc=20, n_fft=N_FFT, hop_length=HOP)[1:]   # drop loudness (c0)
+    return (m - m.mean(1, keepdims=True)) / (m.std(1, keepdims=True) + 1e-6)          # normalise away the voice
+
+
+def warp_to(src, ref, sr):
+    """Time-warp src so each of its sounds lands where the same sound is in ref (DTW on MFCCs), keeping pitch."""
+    _, path = librosa.sequence.dtw(X=feats(ref, sr), Y=feats(src, sr), metric="cosine")
+    path = path[::-1]                                     # (ref frame, src frame), in time order
+    n_ref = 1 + len(ref) // HOP
+    t = np.zeros(n_ref)
+    for i in range(n_ref):                                # src position for every ref frame: mean of its matches
+        m = path[path[:, 0] == min(i, path[-1, 0]), 1]
+        t[i] = m.mean() if len(m) else t[i - 1]
+    k = 9; t = np.convolve(np.pad(t, k // 2, mode="edge"), np.ones(k) / k, "valid")   # smooth over ~0.1 s
+    for i in range(1, len(t)):                            # monotone, with a bounded rate
+        t[i] = np.clip(t[i], t[i - 1] + 1 / MAX_RATE, t[i - 1] + MAX_RATE)
+    S = librosa.stft(src, n_fft=N_FFT, hop_length=HOP)
+    t = np.clip(t, 0, S.shape[1] - 2)
+    # phase vocoder with a variable read position (librosa's own only takes a fixed rate)
+    phi = np.linspace(0, np.pi * HOP, S.shape[0])
+    acc = np.angle(S[:, 0]); out = np.empty((S.shape[0], len(t)), complex)
+    for j, s in enumerate(t):
+        a, f = int(s), s - int(s)
+        mag = (1 - f) * np.abs(S[:, a]) + f * np.abs(S[:, a + 1])
+        out[:, j] = mag * np.exp(1j * acc)
+        dp = np.angle(S[:, a + 1]) - np.angle(S[:, a]) - phi
+        acc += phi + (dp - 2 * np.pi * np.round(dp / (2 * np.pi)))
+    return librosa.istft(out, hop_length=HOP, n_fft=N_FFT, length=len(ref)).astype(np.float32)
+
+
 def layer(parts, rng):
     clips, sr = [], None
     for p in parts:
@@ -37,13 +72,15 @@ def layer(parts, rng):
         w = w.mean(1)
         clips.append((p, speech(w / (np.abs(w).max() or 1), sr)))
     med = float(np.median([len(c) for _, c in clips]))
-    keep = [c for p, c in clips if len(c) <= RUNAWAY * med]
+    ok = lambda c: med / RUNAWAY <= len(c) <= RUNAWAY * med   # far longer: runaway; far shorter: rushed or cut off
+    keep = [c for p, c in clips if ok(c)]
     for p, c in clips:
-        if len(c) > RUNAWAY * med: print(f"crowd_mix: dropped {p} ({len(c) / sr:.1f}s, median {med / sr:.1f}s)")
+        if not ok(c): print(f"crowd_mix: dropped {p} ({len(c) / sr:.1f}s, median {med / sr:.1f}s)")
     target = float(np.median([len(c) for c in keep]))
+    lead = min(keep, key=lambda c: abs(len(c) - target))   # the voice with the most typical timing
     tracks = []
     for c in keep:
-        c = librosa.effects.time_stretch(c, rate=len(c) / target)
+        c = c if c is lead else warp_to(c, lead, sr)
         tracks.append(np.concatenate([np.zeros(int(rng.uniform(0, MAX_OFFSET) * sr), np.float32), c * rng.uniform(*LEVELS)]))
     y = np.zeros(max(map(len, tracks)), np.float32)
     for t in tracks: y[:len(t)] += t
