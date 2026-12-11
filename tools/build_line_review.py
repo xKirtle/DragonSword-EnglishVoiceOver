@@ -16,12 +16,35 @@ import vo_batch as vb
 WER_HINT = 0.25   # Whisper heard over a quarter of the words differently: worth a listen
 
 
+CACHE = os.path.join(ROOT, "work", "line_seconds_cache.json")   # path -> [mtime_ns, size, seconds]
+_cache = None
+
+
 def seconds(path):
+    """Length of a wav, cached by its timestamp and size: opening 16k files takes half a minute on Windows."""
+    global _cache
+    if _cache is None:
+        try: _cache = json.load(open(CACHE, encoding="utf-8"))
+        except (OSError, ValueError): _cache = {}
+    try:
+        st = os.stat(path)
+    except OSError:
+        return None
+    hit = _cache.get(path)
+    if hit and hit[0] == st.st_mtime_ns and hit[1] == st.st_size:
+        return hit[2]
     try:
         with wave.open(path) as w:
-            return round(w.getnframes() / w.getframerate(), 2)
+            s = round(w.getnframes() / w.getframerate(), 2)
     except (OSError, wave.Error, EOFError):
-        return None
+        s = None
+    _cache[path] = [st.st_mtime_ns, st.st_size, s]
+    return s
+
+
+def save_cache():
+    if _cache is not None:
+        json.dump(_cache, open(CACHE + ".tmp", "w", encoding="utf-8")); os.replace(CACHE + ".tmp", CACHE)
 
 
 def hints(en, ko, row):
@@ -36,9 +59,10 @@ def hints(en, ko, row):
     return h
 
 
-def main():
+def build(voices=None, selected=None):
+    """Every line's browser entry, sorted by folder and line number. selected: vb.select()'s result, if at hand."""
     class A: quest = None; speaker = None; wordless_only = False
-    lines, keep_ko, _ = vb.select(A, vb.load_voices())
+    lines, keep_ko, _ = selected or vb.select(A, voices or vb.load_voices())
     rows_by_voice = {r["voice"].removeprefix("DS/Content/"): r
                      for r in csv.DictReader(open(os.path.join(ROOT, "voiced_lines.csv"), encoding="utf-8-sig"))}
     af = os.path.join(ROOT, "work", "asr.json")   # tools/asr_check.py: what Whisper heard in each English take
@@ -73,6 +97,12 @@ def main():
     for l in lines: add(l)
     for v in keep_ko: add(dict(rows_by_voice.get(v, {"voice": v}), voice=v), keep=True)
     out.sort(key=lambda x: (x["f"], x["n"], x["v"]))
+    save_cache()
+    return out
+
+
+def main():
+    out = build()
     os.makedirs(os.path.join(ROOT, "review", "lines"), exist_ok=True)
     dst = os.path.join(ROOT, "review", "lines", "data.json")
     json.dump({"lines": out}, open(dst + ".tmp", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

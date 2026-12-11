@@ -62,6 +62,8 @@ def main():
                 n += 1
     save(var, vf)
 
+    # what each pool reference says (its design text; Whisper-checked 2026-12-11): CosyVoice clones from it
+    said = {k: c["text"] for k, c in json.load(open(os.path.join(V, "_pool_spec.json"), encoding="utf-8"))["candidates"].items()}
     out = os.path.join(V, "_npc")
     if os.path.isdir(out): shutil.rmtree(out)
     for s, x in var.items():
@@ -72,8 +74,8 @@ def main():
             w = librosa.resample(w, orig_sr=int(round(sr * 2 ** (x["semitones"] / 12))), target_sr=sr)
         d = os.path.join(out, slug(s)); os.makedirs(d)
         sf.write(os.path.join(d, "reference.wav"), w, sr, subtype="PCM_16")
-        save({"character": s, "variant_of": x["pool"], "semitones": x["semitones"],
-              "generation": {"engine": "IndexTTS-2.5", "speaker": "reference.wav", "emotion": "korean_line",
+        save({"character": s, "variant_of": x["pool"], "semitones": x["semitones"], "reference_text": said.get(x["pool"]),
+              "generation": {"engine": "CosyVoice-3", "speaker": "reference.wav", "emotion": "korean_line",
                              "emo_alpha": 0.6, "duration_factor": x["pace"]}}, os.path.join(d, "voice.json"))
     print(f"npc_voices: {sum(len(v) for v in byp.values())} pool speakers on {len(byp)} pool voices -> voices/_npc/")
 

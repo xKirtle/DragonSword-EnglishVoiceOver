@@ -3,6 +3,7 @@
   python -I tools/review_server.py [--host 0.0.0.0] [--port 8765]   (default host: review_host in config.local.json)
 Serves the review/ folder and, read-only, the generated audio for the line browser:
   GET /audio/en/<game path>.wav  ->  work/wav/...     GET /audio/ko/<game path>.wav  ->  work/ko/...
+  GET /audio/cand/<id>.wav  ->  work/cands/... (line_candidates.py)
 A page saves its choices with
   POST /save/<name>   (JSON body)  ->  review/choices/<name>.json
 where <name> must be one of SAVE_NAMES; nothing else can be written.
@@ -13,8 +14,9 @@ import config  # noqa: E402  (config.local.json)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REVIEW = os.path.join(ROOT, "review")
-SAVE_NAMES = {"wordless", "casting", "npc_pool", "line_notes"}
-AUDIO = {"en": os.path.join(ROOT, "work", "wav"), "ko": os.path.join(ROOT, "work", "ko")}
+SAVE_NAMES = {"wordless", "casting", "npc_pool", "line_notes", "line_picks"}
+AUDIO = {"en": os.path.join(ROOT, "work", "wav"), "ko": os.path.join(ROOT, "work", "ko"),
+         "cand": os.path.join(ROOT, "work", "cands")}
 MAX_BODY = 2_000_000
 
 

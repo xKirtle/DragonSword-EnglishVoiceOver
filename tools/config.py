@@ -12,7 +12,12 @@ DEFAULTS = {
     "indextts_dir": r"%USERPROFILE%\index-tts",
     "voicedesign_dir": r"%USERPROFILE%\voice-design",
     "whisper_model": r"%USERPROFILE%\models\whisper-large-v3-turbo",
+    "aligner_model": r"%USERPROFILE%\models\wav2vec2-base-960h",   # facebook/wav2vec2-base-960h: tools/insert_pauses.py
     "review_host": "127.0.0.1",
+    "cosyvoice_dir": r"%USERPROFILE%\cosyvoice",                          # github.com/FunAudioLLM/CosyVoice, own .venv
+    "cosyvoice_model": r"%USERPROFILE%\models\Fun-CosyVoice3-0.5B-2512",  # tools/cosy_line.py
+    "wetext_dir": r"%USERPROFILE%\models\wetext",                          # its number normalisation data
+    "cosyvoice_llm": "rl",
 }
 _cfg = None
 

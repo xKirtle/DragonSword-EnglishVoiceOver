@@ -10,8 +10,9 @@ into work/run_all_done.txt once it is encoded and grafted, so either runner can 
   1. prep (CPU): extract and decode the Korean clips, work out which lines need generating
   2. N tts_line workers, each with its share of the jobs (folders in order, dealt out round-robin)
   3. meanwhile, a loop encodes + grafts every folder whose lines are all generated, a batch at a time
-  4. pack once at the end
-Progress goes to work/run_all.log; each worker's own output to work/run_fast_w<N>.log.
+  4. pack once at the end   (--generate-only: just step 2, for reviewing in the line browser)
+Progress goes to work/run_all.log; each worker's own output to work/run_fast_<engine>_w<N>.log.
+Each voice uses its voice.json engine (IndexTTS or CosyVoice 3), or every voice --engine's.
 """
 import argparse, collections, json, os, subprocess, sys, time
 
@@ -42,7 +43,12 @@ def main():
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--quality", type=int, default=80)
     ap.add_argument("--rescan", action="store_true", help="recheck folders marked done (after text or voice changes)")
+    ap.add_argument("--engine", choices=["cosyvoice", "indextts"], help="voice every line with this engine (default: each voice.json's)")
+    ap.add_argument("--quest", help="only this quest folder, e.g. C2_MQ012 (a test run)")
+    ap.add_argument("--generate-only", action="store_true",
+                    help="regenerate changed lines for review, no encoding or packing (a later --rescan does that)")
     a = ap.parse_args()
+    vb.ENGINE = a.engine; A.quest = a.quest
     if a.status:
         return subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "run_all.py"), "--status"])
     import ctypes; ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | 0x00000001)  # no idle sleep while running
@@ -75,17 +81,10 @@ def main():
 
         # 2. generators: deal the jobs out round-robin so every worker moves through the folders in order
         jobs.sort(key=lambda j: j["voice"])
-        procs = []
-        for w in range(min(a.workers, len(jobs))):
-            jf = vb.p(vb.WORK, f"jobs_w{w}.jsonl")
-            open(jf, "w", encoding="utf-8").write("\n".join(json.dumps(j) for j in jobs[w::a.workers]))
-            out = open(vb.p(vb.WORK, f"run_fast_w{w}.log"), "a", encoding="utf-8")
-            procs.append(subprocess.Popen(
-                ["python", "-m", "uv", "run", "python", vb.p(vb.T, "tts_line.py"), "--jobs", jf, "--out", vb.p(vb.WORK, "wav")],
-                cwd=vb.INDEXTTS, stdout=out, stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONIOENCODING="utf-8")))
+        procs = vb.start_workers(jobs, vb.p(vb.WORK, "wav"), a.workers, "run_fast")
 
         # 3. encode + graft folders as they become complete
-        pending, failed, n_done = dict(sorted(bydir.items())), [], 0
+        pending, failed, n_done = ({} if a.generate_only else dict(sorted(bydir.items()))), [], 0
         while pending:
             running = any(pr.poll() is None for pr in procs)
             batch = {f: ls for f, ls in pending.items() if all(ready(l) for l in ls)}
@@ -114,7 +113,10 @@ def main():
             with open(FLAGS, "a", encoding="utf-8") as out: out.write(open(fl, encoding="utf-8").read())
             os.remove(fl)
         if failed:
-            log(f"FAILED folders (rerun run_fast.py to retry; worker logs in work/run_fast_w*.log): {' '.join(failed)}")
+            log(f"FAILED folders (rerun run_fast.py to retry; worker logs in work/run_fast_*_w*.log): {' '.join(failed)}")
+    if a.generate_only:
+        log(f"run_fast: generated only, not packed ({(time.time() - t0) / 60:.0f} min); run --rescan before installing")
+        return
     log("packing the mod")
     r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "vo_batch.py"), "pack"],
                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")

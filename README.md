@@ -22,6 +22,12 @@ dialogue, Korean audio and game assets are read from your own install at build t
 - [IndexTTS](https://github.com/index-tts/index-tts) (speech generation) in its own `uv` environment
 - [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) VoiceDesign in a separate venv (designing voices, crowd lines),
   which also runs [Whisper large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo) via 🤗 Transformers for the checks
+  and the [wav2vec2-base-960h](https://huggingface.co/facebook/wav2vec2-base-960h) aligner (pause and stress markers);
+  `praat-parselmouth` in the same venv for the `[stress]` marker
+- optional: [CosyVoice 3](https://github.com/FunAudioLLM/CosyVoice) (`Fun-CosyVoice3-0.5B-2512`) in its own Python 3.10
+  venv, a second engine; its number normalisation needs four files of
+  [pengzhendong/wetext](https://www.modelscope.cn/models/pengzhendong/wetext) (`en/tn` and `zh/tn`, `tagger.fst` and
+  `verbalizer.fst`) in `wetext_dir`. Paths go in `config.local.json` (`cosyvoice_dir`, `cosyvoice_model`, `wetext_dir`)
 - Unreal Engine **5.3** (Epic Games Launcher): `tools/VOEncoder` uses it to encode Bink Audio
 - [vgmstream](https://github.com/vgmstream/vgmstream) CLI in `tools/vgmstream/` (decodes the Korean clips)
 - an Oodle decompression DLL (`oo2core_9_win64.dll`) to read the game's paks. It is not included; many
@@ -41,7 +47,12 @@ dialogue, Korean audio and game assets are read from your own install at build t
 python -I tools/run_fast.py            # voice everything; resumable after a crash or power cut
 python -I tools/run_fast.py --status   # progress
 python -I tools/run_fast.py --rescan   # after changing voices, overrides or text rules
+python -I tools/run_fast.py --quest C2_MQ012 --generate-only   # one quest folder, for review in the studio
 ```
+Each voice is spoken by the engine its `voice.json` names (`"generation": {"engine": "CosyVoice-3"}` or
+`"IndexTTS-2.5"`); `--engine cosyvoice` or `--engine indextts` uses one engine for every voice. CosyVoice gets its
+own text rules (`clean_text_cosy` in `tools/vo_batch.py`; name respellings in `voices/pronounce_cosy.csv`), and
+lines with `[laughter]` get extra takes that appear in the studio to pick from.
 Each line goes through **select → extract → decode → generate → encode → graft**, and the result is packed as
 `build/zz_EnglishVO-WindowsClient_P.pak`. Copy it to `<game>/DS/Content/Paks/` with the game closed;
 delete it to uninstall. Every step skips work that is already up to date, so reruns only redo what changed.
@@ -55,16 +66,29 @@ delete it to uninstall. Every step skips work that is already up to date, so rer
 | graft | English audio into the game's own SoundWave assets | `graft_voice.py` |
 | pack | the mod pak (and the voice table, for lines the Korean game never voiced) | `pakwriter.py` |
 
-## Reviewing
+## Reviewing: the studio
 
 ```
-python -I tools/build_line_review.py   # line data for the browser
-python tools/review_server.py          # http://127.0.0.1:8765/lines/  (--host 0.0.0.0 to use it from another PC)
+python -I tools/studio.py              # http://127.0.0.1:8766/  (--host 0.0.0.0 to use it from another PC)
+```
+The studio lists every line with its English and Korean audio, automatic hints (length far off the Korean,
+words Whisper heard differently) and your flags, notes and "revisit later" marks. For the selected line you
+can write a new take: edit the text, pick the engine (IndexTTS or CosyVoice 3), the emotion or a delivery
+instruction, and how many takes. The engines run as workers that keep their model loaded (about 2–4 s a
+take); each take is transcribed by Whisper and shown next to the others. **Use** puts a take in place right
+away (`work/wav`, the old take kept in `work/prev_takes`, the wording in `voices/spoken_text.csv`); nothing is
+packed until `python -I tools/run_fast.py --rescan`.
+
+Text tricks for a take: `[pause 0.4]` (silence there), `[natural 0.25]` (keep only takes that pause there
+by themselves), `*word*` (keep only takes that stress the word), `first | second` (IndexTTS: said apart, then
+joined). Takes made by scripts arrive with `tools/studio_cli.py` (`gen spec.json`, `add <line> <wav>`).
+
+Batch checks still run from the command line:
+```
 <voice-design venv>\Scripts\python.exe -I tools/asr_check.py   # Whisper check of every new take
 python -I tools/fix_lines.py           # regenerate the lines you flagged: best of 4 takes, picked by Whisper
+python tools/review_server.py          # the older pages: casting sheet, NPC pool, wordless lines (port 8765)
 ```
-The line browser plays every line in English and Korean, lets you play a scene through, shows automatic
-hints (length far off the Korean, words Whisper heard differently) and saves your flags and notes.
 
 ## The cast and the overrides
 
@@ -84,9 +108,15 @@ hints (length far off the Korean, words Whisper heard differently) and saves you
 This repository only calls these projects; it does not include them or their models. Please follow their
 licences, in particular for the model weights:
 [IndexTTS](https://github.com/index-tts/index-tts),
+[CosyVoice](https://github.com/FunAudioLLM/CosyVoice),
+[wav2vec2](https://huggingface.co/facebook/wav2vec2-base-960h),
+[Parselmouth / Praat](https://github.com/YannickJadoul/Parselmouth) (GPL-3.0),
 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS),
 [Whisper](https://github.com/openai/whisper),
 [vgmstream](https://github.com/vgmstream/vgmstream),
 Unreal Engine (Epic Games EULA), Oodle (RAD Game Tools / Epic Games).
+
+`studio/web/vendor/preact-htm.js` is the standalone build of [htm](https://github.com/developit/htm)
+(Apache-2.0) with [Preact](https://github.com/preactjs/preact) (MIT), included unchanged.
 
 DragonSword Awakening and its content belong to their respective owners.

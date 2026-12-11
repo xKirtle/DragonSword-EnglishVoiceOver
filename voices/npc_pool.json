@@ -160,8 +160,8 @@
   "lines": 7
  },
  "Strange Elf": {
-  "voice": "pool:M_young",
-  "why": "no model found: check",
+  "voice": "cast:Alvwyn",
+  "why": "is Alvwyn before he introduces himself (files are named _Alvwyn); review 2026-12-11",
   "lines": 6
  },
  "The calm mercenary": {

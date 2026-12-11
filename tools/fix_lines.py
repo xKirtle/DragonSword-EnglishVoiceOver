@@ -12,7 +12,8 @@ unchanged); lines tagged "Pace" get pauses written in automatically. For each li
     mid-line), then length closest to the Korean line
   - the best is pinned in work/wav (vo_batch keeps pinned takes until the line's text changes) and the
     line is listed in work/fixed_lines.json, which the line browser shows as "regenerated"
-Then run_fast.py --rescan regenerates any other changed lines, encodes, grafts and packs.
+With --pack, run_fast.py --rescan then regenerates any other changed lines, encodes, grafts and packs;
+without it only the line browser is refreshed (faster while reviewing).
 """
 import argparse, csv, json, os, re, shutil, subprocess, sys, time
 
@@ -43,6 +44,7 @@ def main():
     ap.add_argument("--again", action="store_true")
     ap.add_argument("--takes", type=int, default=4)
     ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--pack", action="store_true", help="encode and pack afterwards (else only refresh the line browser)")
     a = ap.parse_args()
     notes = json.load(open(NOTES, encoding="utf-8"))["choices"].get("notes", {})
     fixed = json.load(open(FIXED, encoding="utf-8")) if os.path.exists(FIXED) else {}
@@ -78,14 +80,9 @@ def main():
     for j in jobs:
         for k in range(a.takes):
             t = dict(j, voice=f"{j['voice']}__t{k}"); t.pop("sidecar", None)
+            if t.get("engine") == "cosyvoice": t["takes"] = 1   # the takes are made here, scored below
             takes.append(t)
-    procs = []
-    for w in range(a.workers):
-        jf = os.path.join(FIX, f"jobs_w{w}.jsonl")
-        open(jf, "w", encoding="utf-8").write("\n".join(json.dumps(t) for t in takes[w::a.workers]))
-        procs.append(subprocess.Popen(["python", "-m", "uv", "run", "python", vb.p(vb.T, "tts_line.py"), "--jobs", jf,
-                                       "--out", FIX], cwd=vb.INDEXTTS, stdout=open(jf + ".log", "w", encoding="utf-8"),
-                                      stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONIOENCODING="utf-8")))
+    procs = vb.start_workers(takes, FIX, a.workers, "fix")   # each line with its voice's engine
     for pr in procs:
         pr.wait()
 
@@ -124,8 +121,12 @@ def main():
     json.dump(fixed, open(FIXED, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     done = [d for d in open(DONE, encoding="utf-8").read().split() if d not in folders]
     open(DONE, "w", encoding="utf-8").write("".join(d + "\n" for d in done))
-    log(f"fix_lines: {len(folders)} folders to re-encode; running run_fast")
-    subprocess.run([sys.executable, "-I", vb.p(vb.T, "run_fast.py"), "--rescan"], check=True)
+    if a.pack:
+        log(f"fix_lines: {len(folders)} folders to re-encode; running run_fast")
+        subprocess.run([sys.executable, "-I", vb.p(vb.T, "run_fast.py"), "--rescan"], check=True)
+    else:   # review loop: the line browser plays work/wav directly; pack once before installing
+        log(f"fix_lines: done; {len(folders)} folders changed (not packed: run_fast.py --rescan before installing)")
+        subprocess.run([sys.executable, "-I", vb.p(vb.T, "build_line_review.py")], check=True)
 
 
 if __name__ == "__main__":

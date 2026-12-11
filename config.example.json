@@ -4,6 +4,10 @@
   "oodle_dll": "C:\\path\\to\\oo2core_9_win64.dll",
   "indextts_dir": "%USERPROFILE%\\index-tts",
   "voicedesign_dir": "%USERPROFILE%\\voice-design",
+  "aligner_model": "%USERPROFILE%\\models\\wav2vec2-base-960h",
   "whisper_model": "%USERPROFILE%\\models\\whisper-large-v3-turbo",
-  "review_host": "127.0.0.1"
+  "review_host": "127.0.0.1",
+  "cosyvoice_dir": "%USERPROFILE%\\cosyvoice",
+  "cosyvoice_model": "%USERPROFILE%\\models\\Fun-CosyVoice3-0.5B-2512",
+  "wetext_dir": "%USERPROFILE%\\models\\wetext"
 }

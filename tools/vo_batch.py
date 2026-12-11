@@ -7,7 +7,10 @@ Stages (each skips work that is already up to date):
   select    lines from voiced_lines.csv whose speaker has voices/<speaker>/voice.json
   extract   the original game SoundWaves (.uasset/.uexp/.ubulk) for those lines   -> work/game/
   decode    the Korean audio, used as each line's emotion reference              -> work/ko/
-  generate  English WAVs with IndexTTS-2.5 (only when text/voice/settings changed) -> work/wav/
+  generate  English WAVs (only when text/voice/settings changed)                    -> work/wav/
+            with each voice's engine: voice.json "generation": {"engine": "CosyVoice-3" | "IndexTTS-2.5"},
+            or every voice's with --engine cosyvoice|indextts (run_fast.py too). CosyVoice lines with
+            [laughter] get LAUGH_TAKES takes: the first is used, the rest go to the studio to pick from.
   encode    Bink Audio via the UE 5.3 encoder project                            -> work/cooked/
   graft     English audio into the game's own assets                             -> build/root/
   pack      build/zz_EnglishVO-WindowsClient_P.pak from build/root/
@@ -26,6 +29,10 @@ WORK = os.path.join(ROOT, "work")
 BUILD = os.path.join(ROOT, "build")
 PAK = os.path.join(BUILD, "zz_EnglishVO-WindowsClient_P.pak")
 INDEXTTS = config.get("indextts_dir")
+COSY_PY = os.path.join(config.get("cosyvoice_dir") or "", ".venv", "Scripts", "python.exe")
+ALT_TAKES = os.path.join(WORK, "alt_takes")   # extra CosyVoice takes (laughter lines); the studio imports them
+COSY_LLM = config.get("cosyvoice_llm") or "rl"
+ENGINE = None   # "cosyvoice" / "indextts": every voice uses it (--engine); None: each voice.json decides
 VOICEDESIGN_PY = config.voicedesign_python()
 COOKED = os.path.join(os.environ["TEMP"], "VOEnc", "Saved", "Cooked", "Windows", "VOEnc", "Content")
 EXTS = (".uasset", ".uexp", ".ubulk")
@@ -60,6 +67,53 @@ def clean_text(t):
     t = re.sub(r"\.\.\.([!?]+)", r"\1", t)            # "finally...!" -> "finally!": "...!" made the model add a junk
                                                          # word ("intact, Isma!"); tested: errors 19% -> 1%
     t = re.sub(r"\b([A-Za-z]{1,2})-(?=\1)", "", t, flags=re.I)   # stutters ("R-Really", "I-I"): the model garbles them
+    t = re.sub(r"(?i)\b(?:sniff|sob)(?:\s+(?:sniff|sob))*(?=[!.,…]|\s*$)[!.,…]*\s*", "", t)   # written crying: read out as words
+    t = re.sub(r"(?<=\w)\s*—\s*(?=[\w\"'])", "... ", t)   # em dash mid-line: A/B on 20 lines, pause there 8/20 -> 16/20
+    t = re.sub(r"~+(?=[,.!?…])", "", t)          # "Anne~," -> "Anne,"   (a drawn-out "~" is read as nothing or garbled)
+    t = re.sub(r"~+", "!", t)                     # "Yo~ Anne" -> "Yo! Anne"
+    t = re.sub(r"\b(y)'?know\b", lambda m: ("You" if m.group(1) == "Y" else "you") + " know", t, flags=re.I)   # "y'know" sounds slurred
+    return re.sub(r"\s+", " ", t).strip()
+
+
+LAUGH_SYL = r"(?:ha+h?|he+h?|ho+h?|ku|fu)"
+# written laughter: "Heh heh…", "Hahaha!", "HAHAHAHA", "Heh, heh, heh" (one word of 2+ syllables or 2+ words)
+LAUGH = re.compile(rf"(?i)\b(?:{LAUGH_SYL}{{2,}}|{LAUGH_SYL}(?:[\s,-]+{LAUGH_SYL})+)\b[\s.!,…~]*")
+
+
+CAPS_KEEP = {"BBQ", "OK", "TSK", "I"}   # acronyms CosyVoice should spell out
+
+
+def cosy_pronunciations():
+    """voices/pronounce_cosy.csv: word,say,why -- respellings CosyVoice pronounces right ("Aria" -> "Ahria")."""
+    f = os.path.join(ROOT, "voices", "pronounce_cosy.csv")
+    return [(r["word"], r["say"]) for r in csv.DictReader(open(f, encoding="utf-8"))] if os.path.exists(f) else []
+
+
+def clean_text_cosy(t):
+    """CosyVoice 3's text: it reads "!!!", "...!", "~", em dashes and contractions as written (test on 30 Johnny/Lute
+    lines, 2026-12-11: no more word errors without those rules), but still garbles stutters ("C-Captain" ->
+    "see Captain" in 4 of 6 takes), reads written sobbing as words, and reads a dash as "euro" ("WAIT—!!!" ->
+    "wait, deputy euro"; C2_MQ012 batch, 2026-12-11): mid-line it becomes "...", before punctuation or at the end
+    it goes. Written laughter becomes [laughter]; names it says wrong are respelled (voices/pronounce_cosy.csv)."""
+    t = re.sub(r"※[^\n]*", "", t)
+    t = re.sub(r"<[^>]*>", "", t)
+    t = t.replace("\ufffd", "...").replace("\n", " ")
+    t = re.sub(r"[\u2026\u22ef]+", "...", t)
+    t = re.sub(r"-{2,}", "", t)
+    t = re.sub(r"\b([A-Za-z]{1,2})-(?=\1)", "", t, flags=re.I)
+    t = re.sub(r"(?i)\b(?:sniff|sob)(?:\s+(?:sniff|sob))*(?=[!.,…]|\s*$)[!.,…]*\s*", "", t)
+    t = re.sub(r"\s*[—–]+\s*(?=[!?.,…]|$)", "", t)              # "WAIT—!!!" -> "WAIT!!!"
+    t = re.sub(r"(?<=\w)\s*[—–]+\s*(?=[\w\"'])", "... ", t)   # "hot—already" -> "hot... already"
+    t = re.sub(r"\s*[—–]+\s*", " ", t)                          # any other dash
+    # read as words ("Heh heh" sounds spoken, not a chuckle); [laughter] laughs ("ha ha ha"), the user's pick
+    laughed = LAUGH.sub("[laughter] ", t)
+    if re.search(r"[A-Za-z]", re.sub(r"\[[a-z]+\]", "", laughed)):   # a line that is only laughter keeps its words
+        t = laughed
+    # all caps: short words are spelled out ("WAIT" -> "W-A-T", C2_MQ012 batch 2026-12-11) and caps never made it
+    # stress a word, so they are written in normal case; real acronyms stay
+    t = re.sub(r"\b[A-Z]{2,}\b", lambda m: m.group(0) if m.group(0) in CAPS_KEEP else m.group(0).capitalize(), t)
+    for word, say in cosy_pronunciations():
+        t = re.sub(rf"\b{re.escape(word)}\b", say, t)
     return re.sub(r"\s+", " ", t).strip()
 
 
@@ -79,6 +133,8 @@ def active_seconds(path):
     return sum(1 for v in e if v > 0.25 * top) * 0.02 if top else 0.0
 
 
+LAUGH_TAKES = 4        # CosyVoice [laughter] is a roll of the dice (sometimes left out, sometimes a shrug-like "heh"):
+                       # lines with it get this many takes by default so there is one to pick (user, 2026-12-11)
 REACTION_TAKES = 4     # reactions are retried until one take is a single clean sound (tools/react_check.py)
 MIN_EMO_ACTIVE = 0.25  # a Korean clip with less audible sound than this (a tiny breath) is no emotion guide
 
@@ -116,6 +172,31 @@ def max_seconds(text, ko):
     return round(max(2.0 * wav_seconds(ko) + 3.0, slow_read) if os.path.exists(ko) else slow_read, 1)
 
 
+def seg_emotion(e, ko):
+    """A segment's emotion from segment_emo: "" (the line's), 8 numbers (an emotion vector), or
+    "ko [other clip] [A-B]": the Korean clip of this line, or of another line given by its voice path
+    (e.g. one where the actor sounds embarrassed), optionally only seconds A to B of it."""
+    if not e:
+        return {}
+    if e.startswith("ko "):
+        import wave
+        rest = e[3:].split()
+        if rest and not re.fullmatch(r"[\d.]+-[\d.]+", rest[0]):
+            ko = p(WORK, "ko", rest.pop(0) + ".wav")
+        if not rest:
+            return {"emo_audio": ko}
+        a, b = (float(x) for x in rest[0].split("-"))
+        out = p(WORK, "ko_slices", os.path.basename(ko)[:-4] + f"_{a}-{b}.wav")
+        if not os.path.exists(out):
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            with wave.open(ko) as r:
+                r.setpos(int(a * r.getframerate())); data = r.readframes(int((b - a) * r.getframerate())); prm = r.getparams()
+            with wave.open(out, "wb") as w:
+                w.setparams(prm); w.writeframes(data)
+        return {"emo_audio": out}
+    return {"emo_vector": [float(n) for n in e.split()]}
+
+
 def wav_seconds(path):
     import wave
     with wave.open(path) as w:
@@ -145,6 +226,26 @@ def reaction_text(voice, en, picks):
     if "!" in en:
         return "Oh!"
     return "Hmm..."                      # default until a line is reviewed in reactions.csv
+
+
+def engine_of(v):
+    """The engine that voices this voice: ENGINE if set, else voice.json generation.engine."""
+    if ENGINE: return ENGINE
+    return "cosyvoice" if (v or {}).get("generation", {}).get("engine", "").lower().startswith("cosy") else "indextts"
+
+
+_REF_TEXT = {}
+
+
+def ref_text_of(voices, speaker):
+    """Transcript of a voice's reference clip (CosyVoice clones much better with it); an NPC variant (a pitch/pace
+    change of a pool voice, voices/_npc) says the same words as its source, so it uses the source's."""
+    v = voices[speaker]
+    if v.get("reference_text"): return v["reference_text"]
+    src = v.get("variant_of")
+    if src not in _REF_TEXT:
+        _REF_TEXT[src] = next((o.get("reference_text") for o in voices.values() if o.get("character") == src), None)
+    return _REF_TEXT[src]
 
 
 def select(a, voices):
@@ -186,11 +287,15 @@ def select(a, voices):
             keep_ko.append(voice); continue
         if r["speaker"] in crowd:   # made by crowd_lines.py, not by a single voice
             lines.append(dict(r, text=clean_text(r["en"]), voice=voice, reaction=False, crowd=True)); continue
-        text = clean_text(r["en"])
-        if voice in spoken:   # wording the model says more cleanly; the subtitle is unchanged
-            sp = spoken[voice]
+        cosy = engine_of(voices.get(r["speaker"])) == "cosyvoice"
+        text = clean_text_cosy(r["en"]) if cosy else clean_text(r["en"])
+        sp = spoken.get(voice)
+        if sp and (sp.get("engine") == "cosyvoice") == cosy:   # wording the engine says more cleanly; the subtitle
+            # is unchanged. A row is for one engine: IndexTTS workarounds ("it is", segments) are not CosyVoice's.
             text, r = sp["text"], dict(r, emo_alpha=sp.get("emo_alpha") or "", emo_vector=sp.get("emo_vector") or "",
-                                       seg_emo=sp.get("segment_emo") or "", gap=sp.get("gap") or "")
+                                       seg_emo=sp.get("segment_emo") or "", gap=sp.get("gap") or "",
+                                       instruct=sp.get("instruct") or "")
+            if cosy: text = clean_text_cosy(text)
         wordless = not has_words(text)
         if wordless:
             text = reaction_text(voice, r["en"], picks)
@@ -267,7 +372,7 @@ def generate(lines, voices, force):
     run_jobs(lines, jobs)
 
 
-def plan(lines, voices, force):
+def plan(lines, voices, force, keep_pinned=True):
     """Set each line's hash, write silent lines and crowd mixes, and return the TTS jobs still to do."""
     crowd = [l for l in lines if l.get("crowd")]
     if crowd:   # several designed voices layered (crowd_lines.py runs on the voice-design venv)
@@ -279,18 +384,29 @@ def plan(lines, voices, force):
         if l.get("crowd"): continue
         v = voices[l["speaker"]]; g = v["generation"]
         ko = p(WORK, "ko", l["voice"] + ".wav")
-        if isinstance(l.get("emo_vector"), str):   # from spoken_text.csv: "happy angry sad afraid disgusted melancholic surprised calm"
-            l["emo_vector"] = [float(x) for x in l["emo_vector"].split()] or None
-        use_emo = not l.get("extra") and not l.get("emo_vector") and g.get("emotion") == "korean_line" \
-            and active_seconds(ko) >= MIN_EMO_ACTIVE
-        alpha = float(l["emo_alpha"]) if l.get("emo_alpha") else g.get("emo_alpha")   # spoken_text.csv may raise it
-        l["hash"] = sha(g["engine"], l["text"], v["ref_hash"], alpha, g.get("duration_factor"),
-                        g.get("emotion") if use_emo else "none", "react_check v1" if l["reaction"] else "",
-                        *([l["emo_vector"]] if l.get("emo_vector") else []),   # only new lines: keeps older hashes valid
-                        *([l.get("seg_emo"), l.get("gap")] if "|" in l["text"] else []))
+        cosy = engine_of(v) == "cosyvoice"
+        if cosy:   # CosyVoice 3: follows the reference clip's delivery (no Korean emotion), clones from its transcript
+            l["text"] = re.sub(r"\s*\|\s*", " ", l["text"])
+            ref_text = ref_text_of(voices, l["speaker"])
+            # an NPC variant's pace is part of who it is (voices/_npc); a main voice's duration_factor was an IndexTTS fix
+            speed = round(1 / g["duration_factor"], 3) if v.get("variant_of") and g.get("duration_factor") else 1.0
+            takes = LAUGH_TAKES if "[laughter]" in l["text"] else 1
+            l["hash"] = sha("cosyvoice", COSY_LLM, l["text"], v["ref_hash"], ref_text, l.get("instruct") or "", speed, takes)
+        else:
+            if isinstance(l.get("emo_vector"), str):   # from spoken_text.csv: "happy angry sad afraid disgusted melancholic surprised calm"
+                l["emo_vector"] = [float(x) for x in l["emo_vector"].split()] or None
+            use_emo = not l.get("extra") and not l.get("emo_vector") and g.get("emotion") == "korean_line" \
+                and active_seconds(ko) >= MIN_EMO_ACTIVE
+            if g.get("exclaim_pause") and "|" not in l["text"]:   # voice.json: this voice runs through "!" mid-line
+                l["text"] = re.sub(r"!\s+(?=[\w\"'])", "! ... ", l["text"])
+            alpha = float(l["emo_alpha"]) if l.get("emo_alpha") else g.get("emo_alpha")   # spoken_text.csv may raise it
+            l["hash"] = sha(g["engine"], l["text"], v["ref_hash"], alpha, g.get("duration_factor"),
+                            g.get("emotion") if use_emo else "none", "react_check v1" if l["reaction"] else "",
+                            *([l["emo_vector"]] if l.get("emo_vector") else []),   # only new lines: keeps older hashes valid
+                            *([l.get("seg_emo"), l.get("gap")] if "|" in l["text"] else []))
         side = p(WORK, "wav", l["voice"] + ".json")
         meta = json.load(open(side)) if os.path.exists(side) else {}
-        if meta.get("pinned") and meta.get("text") == l["text"] and os.path.exists(p(WORK, "wav", l["voice"] + ".wav")):
+        if keep_pinned and meta.get("pinned") and meta.get("text") == l["text"] and os.path.exists(p(WORK, "wav", l["voice"] + ".wav")):
             l["hash"] = meta["hash"]; continue   # a take the user approved: keep it until its text changes
         if not force and meta.get("hash") == l["hash"] \
                 and os.path.exists(p(WORK, "wav", l["voice"] + ".wav")):
@@ -300,35 +416,56 @@ def plan(lines, voices, force):
             json.dump({"hash": l["hash"], "text": l["text"], "speaker": l["speaker"], "time": time.strftime("%Y-%m-%d %H:%M")},
                       open(p(WORK, "wav", l["voice"] + ".json"), "w"))
             continue
-        j = {"voice": l["voice"], "text": l["text"], "speaker": v["ref_path"],
-             "duration_factor": g.get("duration_factor", 1.0),
-             "sidecar": {"hash": l["hash"], "text": l["text"], "speaker": l["speaker"]}}   # tts_line marks each line done
-        if "|" in l["text"]:   # spoken_text.csv: "first part | second part" -> generated apart, joined with a pause
-            texts = [t.strip() for t in l["text"].split("|")]
-            vecs = [x.strip() for x in (l.get("seg_emo") or "").split("|")] + [""] * len(texts)
-            j["segments"] = [dict(text=t, **({"emo_vector": [float(n) for n in e.split()]} if e else {}))
-                             for t, e in zip(texts, vecs)]
-            j["text"] = " ".join(texts); j["gap"] = float(l.get("gap") or 0.3)
-        j["max_seconds"] = max_seconds(l["text"], ko)
-        if l["reaction"]:
-            j["takes"] = REACTION_TAKES
-        if l.get("emo_vector"):
-            j["emo_vector"] = l["emo_vector"]
-        if use_emo:
-            j["emotion"] = ko; j["emo_alpha"] = alpha if alpha is not None else 0.6
+        sidecar = {"hash": l["hash"], "text": l["text"], "speaker": l["speaker"]}   # the worker marks each line done
+        if cosy:
+            j = {"voice": l["voice"], "engine": "cosyvoice", "text": l["text"], "ref_wav": v["ref_path"], "ref_text": ref_text,
+                 "speed": speed, "takes": takes, "max_seconds": max_seconds(l["text"], ko), "sidecar": sidecar}
+            if l.get("instruct"): j["instruct"] = l["instruct"]
+        else:
+            j = {"voice": l["voice"], "text": l["text"], "speaker": v["ref_path"],
+                 "duration_factor": g.get("duration_factor", 1.0),
+                 "sidecar": sidecar}
+            if "|" in l["text"]:   # spoken_text.csv: "first part | second part" -> generated apart, joined with a pause
+                texts = [t.strip() for t in l["text"].split("|")]
+                vecs = [x.strip() for x in (l.get("seg_emo") or "").split("|")] + [""] * len(texts)
+                j["segments"] = [dict(text=t, **seg_emotion(e, ko)) for t, e in zip(texts, vecs)]
+                j["text"] = " ".join(texts); j["gap"] = float(l.get("gap") or 0.3)
+            j["max_seconds"] = max_seconds(l["text"], ko)
+            if l["reaction"]:
+                j["takes"] = REACTION_TAKES
+            if l.get("emo_vector"):
+                j["emo_vector"] = l["emo_vector"]
+            if use_emo:
+                j["emotion"] = ko; j["emo_alpha"] = alpha if alpha is not None else 0.6
         jobs.append(j)
     print(f"generate: {len(jobs)} of {len(lines)} lines need (re)generating", flush=True)
     return jobs
+
+
+def start_workers(jobs, out, workers, name):
+    """Start the generators for jobs (each engine in its own environment), `workers` per engine, jobs dealt out
+    round-robin in their order; returns the processes. Worker n of an engine logs to work/<name>_<engine>_w<n>.log."""
+    procs = []
+    for eng in ("indextts", "cosyvoice"):
+        js = [j for j in jobs if j.get("engine", "indextts") == eng]
+        for w in range(min(workers, len(js))):
+            jf = p(WORK, f"{name}_{eng}_w{w}.jsonl")
+            open(jf, "w", encoding="utf-8").write("\n".join(json.dumps(j) for j in js[w::workers]))
+            if eng == "cosyvoice":
+                cmd, cwd = [COSY_PY, "-I", p(T, "cosy_line.py"), "--jobs", jf, "--out", out], ROOT
+            else:
+                cmd, cwd = ["python", "-m", "uv", "run", "python", p(T, "tts_line.py"), "--jobs", jf, "--out", out], INDEXTTS
+            procs.append(subprocess.Popen(cmd, cwd=cwd, stdout=open(jf[:-6] + ".log", "a", encoding="utf-8"),
+                                          stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONIOENCODING="utf-8")))
+    return procs
 
 
 def run_jobs(lines, jobs):
     if jobs:
         flags = p(WORK, "wav", "_flagged.txt")
         if os.path.exists(flags): os.remove(flags)
-        jf = p(WORK, "jobs.jsonl")
-        open(jf, "w", encoding="utf-8").write("\n".join(json.dumps(j) for j in jobs))
-        sh(["python", "-m", "uv", "run", "python", p(T, "tts_line.py"), "--jobs", jf, "--out", p(WORK, "wav")], cwd=INDEXTTS,
-           env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+        for pr in start_workers(jobs, p(WORK, "wav"), 1, "jobs"):
+            if pr.wait(): sys.exit(f"generator failed ({pr.returncode}): see work/jobs_*.log")
         byvoice = {l["voice"]: l for l in lines}
         for j in jobs:
             l = byvoice[j["voice"]]
@@ -437,7 +574,9 @@ def main():
     ap.add_argument("--force", action="store_true", help="regenerate even if up to date")
     ap.add_argument("--wordless-only", action="store_true", help="only the '.....' reaction lines")
     ap.add_argument("--no-pack", action="store_true", help="stop after graft (run_all.py packs once at the end)")
+    ap.add_argument("--engine", choices=["cosyvoice", "indextts"], help="voice every line with this engine (default: each voice.json's)")
     a = ap.parse_args()
+    global ENGINE; ENGINE = a.engine
     if a.cmd == "pack":
         return pack()
     if a.cmd == "pin":
