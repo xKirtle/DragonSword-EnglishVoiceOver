@@ -1,0 +1,12 @@
+{
+  "text": "Lute. I'm sorry to leave you with just this letter so suddenly. Remember my words until then... and don't trust strangers easily.",
+  "seeds": [1],
+  "candidates": {
+    "A_hero70": "An elderly legendary hero around 70 years old. Low, calm, measured male voice with quiet authority and a hint of weariness. Warm and protective when speaking to his grandson. Natural American English, clean studio recording.",
+    "B_gravel": "A weathered old warrior in his late 60s. Deep, slightly gravelly bass-baritone, slow and deliberate, few wasted words, kind underneath. Natural American English, clean studio recording.",
+    "C_gentle": "A gentle grandfather around 70, a retired adventurer. Soft, warm, slightly husky low voice, tender and a little worried. Natural American English, clean studio recording.",
+    "D_stern": "An old master swordsman around 70, stern and reserved. Firm, low, resonant voice; dignified and guarded, rarely shows emotion. Natural American English, clean studio recording.",
+    "E_mysterious": "A mysterious elderly man who hides his face behind a mask. Low, quiet, measured voice with a calm, enigmatic tone and hidden sadness. Natural American English, clean studio recording.",
+    "F_british": "An elderly hero around 70 with a calm, low British English voice. Wise, measured and warm, with quiet authority. Clean studio recording."
+  }
+}

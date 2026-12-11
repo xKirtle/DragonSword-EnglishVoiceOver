@@ -1,0 +1,335 @@
+"""English VO batch pipeline for DragonSword Awakening.
+
+  python tools/vo_batch.py run --quest C1_MQ001 [--speaker Lute] [--wordless-only] [--quality 80] [--force]
+  python tools/vo_batch.py pack            # rebuild the pak from everything voiced so far
+
+Stages (each skips work that is already up to date):
+  select    lines from voiced_lines.csv whose speaker has voices/<speaker>/voice.json
+  extract   the original game SoundWaves (.uasset/.uexp/.ubulk) for those lines   -> work/game/
+  decode    the Korean audio, used as each line's emotion reference              -> work/ko/
+  generate  English WAVs with IndexTTS-2.5 (only when text/voice/settings changed) -> work/wav/
+  encode    Bink Audio via the UE 5.3 encoder project                            -> work/cooked/
+  graft     English audio into the game's own assets                             -> build/root/
+  pack      build/zz_EnglishVO-WindowsClient_P.pak from build/root/
+Approved takes are pinned ("pinned": true in work/wav/<voice>.json) and never regenerated, even with --force,
+unless their text changes:  python tools/vo_batch.py pin <wav file> --voice <voice path>
+Wordless lines ('.....') become short reactions ('Haah...', 'Hmm...', 'Uh...', 'Hm?') chosen per line in
+voices/reactions.csv (default by rule); a line with no text in either language keeps the Korean original.
+"""
+import argparse, csv, hashlib, json, os, re, shutil, subprocess, sys, time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+T = os.path.join(ROOT, "tools")
+WORK = os.path.join(ROOT, "work")
+BUILD = os.path.join(ROOT, "build")
+PAK = os.path.join(BUILD, "zz_EnglishVO-WindowsClient_P.pak")
+INDEXTTS = r"C:\Users\User\index-tts"
+COOKED = os.path.join(os.environ["TEMP"], "VOEnc", "Saved", "Cooked", "Windows", "VOEnc", "Content")
+EXTS = (".uasset", ".uexp", ".ubulk")
+
+
+def p(*parts):
+    return os.path.join(*parts).replace("/", os.sep)
+
+
+def sh(cmd, **kw):
+    print("  $", " ".join(cmd) if isinstance(cmd, list) else cmd, flush=True)
+    r = subprocess.run(cmd, **kw)
+    if r.returncode:
+        sys.exit(f"command failed ({r.returncode})")
+
+
+def sha(*parts):
+    h = hashlib.sha1()
+    for x in parts:
+        h.update(x if isinstance(x, bytes) else str(x).encode("utf-8"))
+        h.update(b"\0")
+    return h.hexdigest()[:16]
+
+
+def clean_text(t):
+    t = t.replace("\ufffd", "...").replace("\n", " ")
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def has_words(t):
+    return re.search(r"[A-Za-z0-9]", t) is not None
+
+
+def active_seconds(path):
+    """Seconds of a 16-bit WAV louder than a quarter of its peak level (20 ms frames); mirrors tts_line.py."""
+    import array, wave
+    with wave.open(path) as w:
+        ch, sr, raw = w.getnchannels(), w.getframerate(), w.readframes(w.getnframes())
+    x = array.array("h", raw)[::ch]
+    hop = int(sr * 0.02)
+    e = [(sum(v * v for v in x[i:i + hop]) / hop) ** 0.5 for i in range(0, len(x) - hop + 1, hop)]
+    top = max(e, default=0)
+    return sum(1 for v in e if v > 0.25 * top) * 0.02 if top else 0.0
+
+
+REACTION_TAKES = 4     # reactions are retried until one take is a single clean sound (tools/react_check.py)
+MIN_EMO_ACTIVE = 0.25  # a Korean clip with less audible sound than this (a tiny breath) is no emotion guide
+
+
+def load_voices():
+    voices = {}
+    vdir = os.path.join(ROOT, "voices")
+    for d in os.listdir(vdir):
+        f = os.path.join(vdir, d, "voice.json")
+        if os.path.exists(f):
+            v = json.load(open(f, encoding="utf-8"))
+            v["ref_path"] = os.path.join(vdir, d, v["generation"]["speaker"])
+            v["ref_hash"] = sha(open(v["ref_path"], "rb").read())
+            voices[v["character"]] = v
+    return voices
+
+
+def reaction_text(voice, en, picks):
+    """Wordless lines ('.....') become short English reactions; voices/reactions.csv holds per-line choices."""
+    if voice in picks:
+        return picks[voice]
+    if not en.strip():
+        return None                      # no text in either language: real speech, keep Korean
+    if "?" in en:
+        return "Hm?"
+    if "!" in en:
+        return "Oh!"
+    return "Hmm..."                      # default until a line is reviewed in reactions.csv
+
+
+def select(a, voices):
+    rows = list(csv.DictReader(open(os.path.join(ROOT, "voiced_lines.csv"), encoding="utf-8-sig")))
+    rf = os.path.join(ROOT, "voices", "reactions.csv")
+    picks = {r["voice"]: r["text"] for r in csv.DictReader(open(rf, encoding="utf-8"))} if os.path.exists(rf) else {}
+    if a.quest:
+        rows = [r for r in rows if f"/{a.quest}/" in r["voice"]]
+    if a.speaker:
+        rows = [r for r in rows if r["speaker"] == a.speaker]
+    lines, keep_ko, uncast = [], [], {}
+    for r in rows:
+        voice = r["voice"].removeprefix("DS/Content/")
+        text = clean_text(r["en"])
+        wordless = not has_words(text)
+        if wordless:
+            text = reaction_text(voice, r["en"], picks)
+        elif a.wordless_only:
+            continue
+        if text is None:
+            keep_ko.append(voice)
+        elif r["speaker"] not in voices:
+            uncast[r["speaker"]] = uncast.get(r["speaker"], 0) + 1
+        else:
+            lines.append(dict(r, text=text, voice=voice, reaction=wordless))
+    for r in load_extra():   # lines the Korean game never voiced (e.g. Grandpa's letter): new assets
+        if (a.quest and f"/{a.quest}/" not in r["voice"]) or (a.speaker and r["speaker"] != a.speaker) or a.wordless_only:
+            continue
+        if r["speaker"] not in voices:
+            uncast[r["speaker"]] = uncast.get(r["speaker"], 0) + 1
+        else:
+            lines.append(r)
+    return lines, keep_ko, uncast
+
+
+def load_extra():
+    """voices/extra_lines.csv: dlg_id, voice (new asset path), speaker, text, emo_vector (8 numbers), note."""
+    f = os.path.join(ROOT, "voices", "extra_lines.csv")
+    if not os.path.exists(f):
+        return []
+    return [dict(r, extra=True, reaction=False, emo_vector=[float(x) for x in r["emo_vector"].split()])
+            for r in csv.DictReader(open(f, encoding="utf-8"))]
+
+
+def extract(lines):
+    need = [l for l in lines if not l.get("extra") and not all(os.path.exists(p(WORK, "game", l["voice"] + e)) for e in EXTS)]
+    if not need:
+        return
+    names = "|".join(re.escape(l["voice"].split("/")[-1]) for l in need)
+    pat = rf"/({names})\.(uasset|uexp|ubulk)$"
+    print(f"extract: {len(need)} lines from the game paks", flush=True)
+    sh(["pwsh", "-NoProfile", "-File", p(T, "paktool.ps1"), "extract", "-Pattern", pat,
+        "-OutDir", p(WORK, "game_raw"), "-PakFilter", "pakchunk*"])
+    for l in need:  # the paks mount at DS/Content/ -> flatten to work/game/<voice>
+        for e in EXTS:
+            src = p(WORK, "game_raw", "DS", "Content", l["voice"] + e)
+            if not os.path.exists(src):
+                sys.exit(f"missing after extract: {src}")
+            os.makedirs(os.path.dirname(p(WORK, "game", l["voice"] + e)), exist_ok=True)
+            shutil.copyfile(src, p(WORK, "game", l["voice"] + e))
+
+
+def decode(lines):
+    vg = p(T, "vgmstream", "vgmstream-cli.exe")
+    for l in lines:
+        if l.get("extra"):
+            continue
+        out = p(WORK, "ko", l["voice"] + ".wav")
+        if os.path.exists(out):
+            continue
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        ueba = out[:-4] + ".ueba"
+        subprocess.run([sys.executable, "-I", p(T, "binka_to_ueba.py"), p(WORK, "game", l["voice"]), ueba, "J"], check=True)
+        subprocess.run([vg, "-o", out, ueba], check=True, stdout=subprocess.DEVNULL)
+        os.remove(ueba)
+    print(f"decode: Korean emotion references ready for {len(lines)} lines", flush=True)
+
+
+def generate(lines, voices, force):
+    jobs = []
+    for l in lines:
+        v = voices[l["speaker"]]; g = v["generation"]
+        ko = p(WORK, "ko", l["voice"] + ".wav")
+        use_emo = not l.get("extra") and g.get("emotion") == "korean_line" and active_seconds(ko) >= MIN_EMO_ACTIVE
+        l["hash"] = sha(g["engine"], l["text"], v["ref_hash"], g.get("emo_alpha"), g.get("duration_factor"),
+                        g.get("emotion") if use_emo else "none", "react_check v1" if l["reaction"] else "",
+                        l.get("emo_vector") or "")
+        side = p(WORK, "wav", l["voice"] + ".json")
+        meta = json.load(open(side)) if os.path.exists(side) else {}
+        if meta.get("pinned") and meta.get("text") == l["text"] and os.path.exists(p(WORK, "wav", l["voice"] + ".wav")):
+            l["hash"] = meta["hash"]; continue   # a take the user approved: keep it until its text changes
+        if not force and meta.get("hash") == l["hash"] \
+                and os.path.exists(p(WORK, "wav", l["voice"] + ".wav")):
+            continue
+        j = {"voice": l["voice"], "text": l["text"], "speaker": v["ref_path"],
+             "duration_factor": g.get("duration_factor", 1.0)}
+        if l["reaction"]:
+            j["takes"] = REACTION_TAKES
+        if l.get("emo_vector"):
+            j["emo_vector"] = l["emo_vector"]
+        if use_emo:
+            j["emotion"] = ko; j["emo_alpha"] = g.get("emo_alpha", 0.6)
+        jobs.append(j)
+    print(f"generate: {len(jobs)} of {len(lines)} lines need (re)generating", flush=True)
+    if jobs:
+        flags = p(WORK, "wav", "_flagged.txt")
+        if os.path.exists(flags): os.remove(flags)
+        jf = p(WORK, "jobs.jsonl")
+        open(jf, "w", encoding="utf-8").write("\n".join(json.dumps(j) for j in jobs))
+        sh(["python", "-m", "uv", "run", "python", p(T, "tts_line.py"), "--jobs", jf, "--out", p(WORK, "wav")], cwd=INDEXTTS)
+        byvoice = {l["voice"]: l for l in lines}
+        for j in jobs:
+            l = byvoice[j["voice"]]
+            json.dump({"hash": l["hash"], "text": l["text"], "speaker": l["speaker"], "time": time.strftime("%Y-%m-%d %H:%M")},
+                      open(p(WORK, "wav", l["voice"] + ".json"), "w"))
+        if os.path.exists(flags):
+            print("generate: FLAGGED for listening (no clean take):\n  " + open(flags, encoding="utf-8").read().replace("\n", "\n  "), flush=True)
+
+
+def encode(lines, quality):
+    stale = []
+    for l in lines:
+        side = p(WORK, "cooked", l["voice"] + ".json")
+        key = sha(l["hash"], quality)
+        l["ckey"] = key
+        if not (os.path.exists(side) and json.load(open(side))["key"] == key):
+            stale.append(l)
+    print(f"encode: {len(stale)} of {len(lines)} lines need encoding (quality {quality})", flush=True)
+    if not stale:
+        return
+    stage = p(os.environ["TEMP"], "VOEnc_src")
+    shutil.rmtree(stage, ignore_errors=True)
+    for l in stale:
+        dst = p(stage, l["voice"] + ".wav"); os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copyfile(p(WORK, "wav", l["voice"] + ".wav"), dst)
+    log = p(WORK, "encode.log")
+    with open(log, "w", encoding="utf-8", errors="replace") as f:
+        r = subprocess.run(["pwsh", "-NoProfile", "-File", p(T, "VOEncoder", "encode.ps1"), "-WavRoot", stage,
+                            "-Quality", str(quality)], stdout=f, stderr=subprocess.STDOUT)
+    if r.returncode:
+        sys.exit(f"encoder failed, see {log}")
+    for l in stale:
+        for e in EXTS:
+            src = p(COOKED, l["voice"] + e)
+            if not os.path.exists(src):
+                sys.exit(f"encoder produced no {src}; see {log}")
+            dst = p(WORK, "cooked", l["voice"] + e); os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copyfile(src, dst)
+        json.dump({"key": l["ckey"]}, open(p(WORK, "cooked", l["voice"] + ".json"), "w"))
+
+
+def graft(lines):
+    for l in lines:
+        out = p(BUILD, "root", l["voice"]); os.makedirs(os.path.dirname(out), exist_ok=True)
+        if l.get("extra"):   # no game asset to graft into: the editor-cooked asset is complete
+            for e in EXTS:
+                shutil.copyfile(p(WORK, "cooked", l["voice"] + e), out + e)
+            continue
+        subprocess.run([sys.executable, "-I", p(T, "graft_voice.py"), p(WORK, "game", l["voice"]),
+                        p(WORK, "cooked", l["voice"]), out], check=True, stdout=subprocess.DEVNULL)
+    print(f"graft: {len(lines)} lines placed in build/root", flush=True)
+
+
+VOC_TABLE = "Design/GameData/NPCDialogVocData.table"   # in the paks at Design/GameData//<name> (doubled slash)
+
+
+def patch_table():
+    """Point the voice table's empty rows at the new assets of extra lines that are built."""
+    extra = [l for l in load_extra() if os.path.exists(p(BUILD, "root", l["voice"] + ".uasset"))]
+    out = p(BUILD, "root", VOC_TABLE)
+    aliases = p(BUILD, "root", "_pakaliases.txt")
+    if not extra:
+        for f in (out, aliases):
+            if os.path.exists(f): os.remove(f)
+        return
+    src = p(WORK, "game", VOC_TABLE)
+    if not os.path.exists(src):
+        sh(["pwsh", "-NoProfile", "-File", p(T, "paktool.ps1"), "extract", "-Pattern", r"GameData//NPCDialogVocData\.table$",
+            "-OutDir", p(WORK, "game_raw"), "-PakFilter", "pakchunk108*"])
+        os.makedirs(os.path.dirname(src), exist_ok=True)
+        shutil.copyfile(p(WORK, "game_raw", "DS", "Content", VOC_TABLE), src)
+    text = open(src, encoding="utf-8-sig", newline="").read()
+    for l in extra:
+        name = l["voice"].split("/")[-1]
+        ref = f"/Script/Engine.SoundWave'/Game/{l['voice']}.{name}'"
+        row = re.compile(r'("ID": %s,\s*"NpcDlgVoc": )"([^"]*)"' % l["dlg_id"])
+        m = row.search(text)
+        if not m:
+            sys.exit(f"table: no row for {l['dlg_id']}")
+        if m.group(2) not in ("", ref):
+            sys.exit(f"table: {l['dlg_id']} already has a voice ({m.group(2)}); not overriding")
+        text = text[:m.start()] + m.group(1) + json.dumps(ref) + text[m.end():]
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    open(out, "w", encoding="utf-8-sig", newline="").write(text)
+    open(aliases, "w", encoding="utf-8").write(f"{VOC_TABLE}\tDesign/GameData//NPCDialogVocData.table\n")
+    print(f"table: {len(extra)} new lines added to NPCDialogVocData", flush=True)
+
+
+def pack():
+    patch_table()
+    sh([sys.executable, "-I", p(T, "pakwriter.py"), p(BUILD, "root"), PAK])
+    n = sum(f.endswith(".uasset") for _, _, fs in os.walk(p(BUILD, "root")) for f in fs)
+    print(f"pack: {PAK}  ({n} voice lines, {os.path.getsize(PAK) / 1e6:.1f} MB)", flush=True)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["run", "pack", "pin"])
+    ap.add_argument("wav", nargs="?", help="for pin: the approved take")
+    ap.add_argument("--voice", help="for pin: game voice path, e.g. Sound/Voice/Quest_Voice/C1_MQ001/Dialog_voc_...")
+    ap.add_argument("--quest"); ap.add_argument("--speaker")
+    ap.add_argument("--quality", type=int, default=80)
+    ap.add_argument("--force", action="store_true", help="regenerate even if up to date")
+    ap.add_argument("--wordless-only", action="store_true", help="only the '.....' reaction lines")
+    a = ap.parse_args()
+    if a.cmd == "pack":
+        return pack()
+    if a.cmd == "pin":
+        side = p(WORK, "wav", a.voice + ".json")
+        meta = json.load(open(side))
+        shutil.copyfile(a.wav, p(WORK, "wav", a.voice + ".wav"))
+        meta.update(pinned=True, hash=sha("pinned", a.wav, os.path.getmtime(a.wav)), time=time.strftime("%Y-%m-%d %H:%M"))
+        json.dump(meta, open(side, "w"))
+        return print(f"pinned {a.voice} ({meta['text']}) from {a.wav}")
+    voices = load_voices()
+    lines, keep_ko, uncast = select(a, voices)
+    print(f"select: {len(lines)} lines to voice; {len(keep_ko)} wordless lines keep Korean; "
+          f"uncast speakers: {uncast or 'none'}", flush=True)
+    if not lines:
+        return
+    t0 = time.time()
+    extract(lines); decode(lines); generate(lines, voices, a.force); encode(lines, a.quality); graft(lines); pack()
+    print(f"done in {(time.time() - t0) / 60:.1f} min", flush=True)
+
+
+if __name__ == "__main__":
+    main()

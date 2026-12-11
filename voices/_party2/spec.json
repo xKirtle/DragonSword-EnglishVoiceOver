@@ -1,0 +1,14 @@
+{
+ "text": "Hah! You call that a plan? Fine, fine. We'll do it your way... but if this blows up in our faces, the drinks are on you tonight.",
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "candidates": {
+  "Aria_young": "A young woman about 22 with glasses, an accountant and explosives expert. Clear, youthful, cool mid-range voice; dry, precise, matter-of-fact, with a quiet spark of mischief. General American accent. Clean studio recording.",
+  "Aria_crisp": "A sharp young woman in her early 20s. Light, crisp, level voice, calm and deadpan, slightly sardonic, quick and efficient delivery. General American accent. Clean studio recording.",
+  "Cas_low": "A rowdy young female elf warrior. Low, husky, raspy contralto with grit, a rough, tough-girl voice; loud, blunt and cheeky, with a light Irish lilt. Clean studio recording.",
+  "Cas_smoky": "A brash, brawling female elf adventurer. Deep, smoky, throaty, hoarse voice like she shouts in taverns; confident, rough-spoken and playful, light Irish lilt. Clean studio recording."
+ }
+}

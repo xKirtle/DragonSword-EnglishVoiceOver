@@ -1,0 +1,17 @@
+{
+  "character": "Lute",
+  "chosen": "A_earnest14",
+  "seed": 1,
+  "description": "A 14-year-old boy with a light, clear, earnest voice. Fairly high pitch; his voice has not fully broken yet. Friendly and sincere. Natural American English, clean studio recording.",
+  "reference_text": "Grandpa always said the sea would test me... but I didn't think it would wreck my boat on the very first day! Okay. Deep breath. I can still do this.",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "reference_wav": "reference.wav",
+  "generation": {
+    "engine": "IndexTTS-2.5",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0,
+    "note": "User prefers Korean emotion guidance over exact pitch: emo-guided output sounds slightly older than reference A (~150-160 Hz vs 220 Hz); accepted 2026-12-10."
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "character": "Ropie",
+  "chosen": "A_hero70",
+  "seed": 1,
+  "description": "An elderly legendary hero around 70 years old. Low, calm, measured male voice with quiet authority and a hint of weariness. Warm and protective when speaking to his grandson. Natural American English, clean studio recording.",
+  "reference_text": "Lute. I'm sorry to leave you with just this letter so suddenly. Remember my words until then... and don't trust strangers easily.",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "reference_wav": "reference.wav",
+  "generation": {
+    "engine": "IndexTTS-2.5",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0
+  }
+}

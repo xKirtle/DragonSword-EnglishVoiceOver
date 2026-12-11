@@ -1,0 +1,314 @@
+[
+ {
+  "name": "Lute",
+  "lines": 1756,
+  "first": [
+   0,
+   1,
+   1
+  ],
+  "portrait": "Icon_Character_Lute",
+  "profile": "\"I'll protect… everyone!\"  An innocent, optimistic boy who set out on a journey in search of his missing grandfather.  He has a warm heart and always wants to help others. Despite his seemingly naive appearance, he possesses the unique talent of being skilled in both swordsmanship and healing magic.",
+  "voice_description": "CAST: voice A (designed). A 14-year-old boy with a light, clear, earnest voice. Fairly high pitch; his voice has not fully broken yet. Friendly and sincere."
+ },
+ {
+  "name": "Johnny",
+  "lines": 1015,
+  "first": [
+   0,
+   1,
+   2
+  ],
+  "portrait": "Icon_Character_Johnny",
+  "profile": "\"Hah! Do you really think something like that can stop this Johnny?\"  The captain of the Johnny Mercenaries. A man of destiny, a dashing hero, or a mad mercenary—he's judged differently depending on your perspective.  Though exceptionally skilled, his uncontrollable temperament and behavior that defies common sense leave those around him bewildered.  However, in crisis situations, he displays a courage that astonishes everyone.   Some wonder about his past when he occasionally shows a sane side, but no one knows the full story.",
+  "voice_description": "CAST: J_growl seed 2. A brawny mercenary captain in his early 30s. Very deep, smoky, growling bass voice with lots of rasp and grit, loud and swaggering, big belly laugh. Light Southern American drawl. Clean studio recording."
+ },
+ {
+  "name": "Castella",
+  "lines": 976,
+  "first": [
+   0,
+   1,
+   2
+  ],
+  "portrait": "Icon_Character_Castella",
+  "profile": "\"Ugh, I hate anything complicated. Let's just settle this with brute force!\"  A wandering elf who grew disillusioned with the insular elven culture and chose adventure. Though her hot-headed nature and rough speech often lead to misunderstandings, she is actually kind-hearted and cheerful.  However, behind her confident demeanor lies a sorrow that follows her like a shadow.",
+  "voice_description": "CAST: Cas_low seed 3. A rowdy young female elf warrior. Low, husky, raspy contralto with grit, a rough, tough-girl voice; loud, blunt and cheeky, with a light Irish lilt. Clean studio recording."
+ },
+ {
+  "name": "Aria",
+  "lines": 634,
+  "first": [
+   0,
+   1,
+   5
+  ],
+  "portrait": "Icon_Character_Aria",
+  "profile": "\"If you need firepower, just let me know. Where do you need an explosion?\"  The accountant and firepower specialist of the Johnny Mercenaries.  She always offers sound advice with a cool demeanor, but her eyes hide a silent, burning flame.  Explosions are art, and bombs are the jewels that hold that art. She shines brightest in the moment she blows enemies and obstacles to smithereens with a bomb.",
+  "voice_description": "CAST: Aria_young seed 7. A young woman about 22 with glasses, an accountant and explosives expert. Clear, youthful, cool mid-range voice; dry, precise, matter-of-fact, with a quiet spark of mischief. General American accent. Clean studio recording."
+ },
+ {
+  "name": "Anne",
+  "lines": 176,
+  "first": [
+   0,
+   1,
+   5
+  ],
+  "portrait": "",
+  "profile": "",
+  "voice_description": "(no portrait) The mercenary guild's lady who hands out quests. Candidate: reserved mature_dry_alto voice (or Lyn)."
+ },
+ {
+  "name": "Ellie",
+  "lines": 40,
+  "first": [
+   0,
+   1,
+   7
+  ],
+  "portrait": "",
+  "profile": "",
+  "voice_description": "(no portrait found) "
+ },
+ {
+  "name": "Alvwyn",
+  "lines": 215,
+  "first": [
+   0,
+   1,
+   8
+  ],
+  "portrait": "Img_Character_Mini_Alvwyn",
+  "profile": "",
+  "voice_description": "An eccentric, wild-haired male inventor-scholar with goggles. Quick, excitable, slightly nasal tenor with a light Welsh accent; talks fast and enthusiastically. Clean studio recording."
+ },
+ {
+  "name": "Noden",
+  "lines": 31,
+  "first": [
+   0,
+   1,
+   9
+  ],
+  "portrait": "",
+  "profile": "",
+  "voice_description": "(no portrait found) "
+ },
+ {
+  "name": "Ornette",
+  "lines": 369,
+  "first": [
+   0,
+   1,
+   9
+  ],
+  "portrait": "Icon_Character_Onette",
+  "profile": "\"The Goddess is always watching over us. So please rest assured.\"  The Saintess representing the Organa Order. She earned the epithet \"Saintess of the Dawn\" for possessing radiant Sacred Energy that shatters the darkness.  Her compassionate nature and deep faith have earned her great respect both within and outside the Order, but her worries are just as deep. Amidst her prayers of repentance, her shadow stretches long once again today.",
+  "voice_description": "A serene young saintess. Very soft, breathy, airy soprano with a gentle, light British accent; slow, warm and reverent. Clean studio recording."
+ },
+ {
+  "name": "Roxy",
+  "lines": 167,
+  "first": [
+   0,
+   1,
+   9
+  ],
+  "portrait": "Icon_Character_Roxy",
+  "profile": "\"Just you wait. I'll prove exactly what I'm capable of.\"  Leader of the Red Fox Mercenaries.  With her cool judgment and fiery drive, she achieved the remarkable feat of building an Intermediate Mercenary Crew consisting of just two members.  Her exceptional archery skills are so impressive that even seasoned mercenaries are left speechless, but her dreams reach much higher.  Due to her red hair, she goes by the nickname \"Red Fox Roxy.\"",
+  "voice_description": "A red-haired young woman around 20, a leader and archer. Sharp, bright, slightly nasal voice with a light New York edge; fast, punchy and proud. Clean studio recording."
+ },
+ {
+  "name": "Theresia",
+  "lines": 35,
+  "first": [
+   0,
+   2,
+   12
+  ],
+  "portrait": "Icon_Character_Theresia",
+  "profile": "\"The only mercy I can show to heretics is death.\"  An Inquisitor of the Organa Order. As one of only 10 Inquisitors, she holds the authority to immediately execute anyone found guilty of heresy.  Her principled nature and cold, efficient approach to her duties have made her a figure feared not only by heretics but by ordinary people as well.  However, in front of her close friend Ornette, she shows a gentle side that she never reveals to others.",
+  "voice_description": "A masked inquisitor. Cold, crisp, low, precise female voice with a clipped British accent; severe and controlled, no warmth. Clean studio recording."
+ },
+ {
+  "name": "Orbis Soldier",
+  "lines": 91,
+  "first": [
+   0,
+   2,
+   16
+  ],
+  "portrait": "Img_Character_Mini_Orbis_Soldier",
+  "profile": "",
+  "voice_description": "A generic adult male soldier in a full helmet. Plain, sturdy mid-range voice, dutiful. American English, natural and expressive, clean studio recording."
+ },
+ {
+  "name": "Reina",
+  "lines": 78,
+  "first": [
+   0,
+   2,
+   16
+  ],
+  "portrait": "Icon_Character_Reina",
+  "profile": "\"I'll lead the way. I have no intention of retreating until this sword breaks.\"  Commander of the 8th Knight Order of the Orbis Kingdom. With her upright character and exceptional skills, she overcame her humble origins to make a name for herself as the youngest-ever commander of a Knight Order.  With deep loyalty, she stands by the king's side, dedicating her life solely to the nation.",
+  "voice_description": "A young female knight commander in her mid-20s. Firm, clipped, strong mid-low voice with a crisp, posh British accent; disciplined and resolute. Clean studio recording."
+ },
+ {
+  "name": "Kalsion",
+  "lines": 233,
+  "first": [
+   0,
+   2,
+   16
+  ],
+  "portrait": "Img_Character_Mini_Cassius",
+  "profile": "\"…Flames may be glorious, but they always leave an abyss in their wake.\"  The king who rules the Orbis Kingdom. He inherited the throne at a relatively young age following the sudden death of his predecessor.  He possesses exceptional swordsmanship skills, having trained under Ewald, the Sword Saint of Azure Flames.  Though he wears a shell as hard as steel, deep down he is constantly tormented by the weight of the crown bestowed upon him.",
+  "voice_description": "A young king in his late 20s. Smooth, resonant, measured baritone with a refined, posh British (Received Pronunciation) accent; formal, solemn, slightly archaic. Clean studio recording."
+ },
+ {
+  "name": "Lyn",
+  "lines": 141,
+  "first": [
+   0,
+   2,
+   17
+  ],
+  "portrait": "Icon_Character_Lyn",
+  "profile": "",
+  "voice_description": "(guess, no profile) An elegant young woman with silver hair and a fur collar. Poised, smooth, slightly sly voice. American English, natural and expressive, clean studio recording."
+ },
+ {
+  "name": "Ewald",
+  "lines": 215,
+  "first": [
+   0,
+   2,
+   18
+  ],
+  "portrait": "Icon_Character_Ewald",
+  "profile": "",
+  "voice_description": "An elderly swordmaster around 70. Deep, gravelly, unhurried voice with a light Scottish accent; wise, wry and calm. Clean studio recording."
+ },
+ {
+  "name": "Cerese",
+  "lines": 151,
+  "first": [
+   0,
+   3,
+   31
+  ],
+  "portrait": "Icon_Character_Cerese",
+  "profile": "\"I hope the time I've spent with you has been worthwhile.\"  A royal mage of the Orbis Kingdom and the youngest commander of the Order of Magic Knights. She possesses a cold demeanor and avoids unnecessary words and actions. However, she is not emotionless, she simply has no interest in others.  A true master with deep expertise in ice magic, she is well-versed in a wide range of magical knowledge beyond combat.",
+  "voice_description": "A silver-haired young ice mage. Very quiet, cool, thin voice with a crisp British accent; flat, sparse and emotionally distant. Clean studio recording."
+ },
+ {
+  "name": "Karina",
+  "lines": 65,
+  "first": [
+   0,
+   3,
+   32
+  ],
+  "portrait": "Icon_Character_Karina",
+  "profile": "",
+  "voice_description": "A pirate captain in her late 20s. Husky, playful, teasing voice with a light West Country English accent; confident and flirtatious. Clean studio recording."
+ },
+ {
+  "name": "Astria",
+  "lines": 81,
+  "first": [
+   0,
+   4,
+   45
+  ],
+  "portrait": "Icon_Character_Astria",
+  "profile": "\"I'm Astria, Captain of the Steelheart Fortress Garrison! Nice to meet you!\"  Commander of the Steelheart Fortress garrison. She has a cheerful and down-to-earth personality, despite her high rank. However, when it comes to courage, she is second to none.  She loves to talk and converses freely with anyone, but escaping the endless cycle of her chatter requires a fair amount of patience.  Though she rarely shows it, she is a quite skilled farmer, having grown up in the countryside.",
+  "voice_description": "A cheerful garrison captain, young woman. Warm, bright, chatty voice with a light Yorkshire (northern English) accent; fast and friendly. Clean studio recording."
+ },
+ {
+  "name": "Eileen",
+  "lines": 32,
+  "first": [
+   0,
+   5,
+   54
+  ],
+  "portrait": "Icon_Character_Eileen",
+  "profile": "\"Eileen, apprentice knight of the Orbis Kingdom's Knights! I'm off on a mission!\"  An apprentice knight of the Orbis Kingdom's Knights. She is the youngest daughter of the noble Conington family.   Having just been appointed, shes always making mistakes, but rather than getting discouraged, shes a hard worker who constantly strives to improve.",
+  "voice_description": "A noble teenage girl about 16, an apprentice knight. Bright, quick, slightly breathless voice with a light, posh British accent; eager and flustered. Clean studio recording."
+ },
+ {
+  "name": "Ryza",
+  "lines": 39,
+  "first": [
+   0,
+   5,
+   59
+  ],
+  "portrait": "Icon_Character_Ryza",
+  "profile": "\"…What an unwelcome reunion.\"  One of The Six Heroes who defeated the Origin Dragon Arugal in the past. True to her nickname, \"Spear of Annihilation,\" she wields her spear with blinding speed and without hesitation, leading her enemies to ruin.  True to her elven nature, she possesses a proud and dignified demeanor, acting according to her own convictions rather than the world's conventions.",
+  "voice_description": "A proud, ageless elven warrior. Cool, elegant, smooth mid-low female voice with a refined light Irish lilt; dignified and unhurried. Clean studio recording."
+ },
+ {
+  "name": "Ropie",
+  "lines": 65,
+  "first": [
+   0,
+   6,
+   62
+  ],
+  "portrait": "Img_Character_Mini_Ropie_1",
+  "profile": "",
+  "voice_description": "CAST: voice A (designed). An elderly legendary hero around 70: long beard, eye-patch, usually masked. Low, calm, measured voice with quiet authority and weariness; warm and protective toward his grandson. American English, natural and expressive, clean studio recording."
+ },
+ {
+  "name": "Kalien",
+  "lines": 221,
+  "first": [
+   0,
+   6,
+   65
+  ],
+  "portrait": "Icon_Character_Kalien",
+  "profile": "\"Do you want to live? Get on your knees.\"  A rare spirit summoner who contracts with spirits to wield the power of nature. Among them, Kalien is the leader who guards the Spirit Forest, from her demeanor to her status, she is a figure worthy of being called a queen.  Having grown up without family or friends, she is awkward in social situations, but as she lives in Orbis, a few eccentric companions have begun to gather around her.",
+  "voice_description": "A white-haired, red-eyed spirit summoner, queenly. Low, cool, precise, measured voice, very formal; imperious but a little awkward. Mid-Atlantic accent. Clean studio recording."
+ },
+ {
+  "name": "Dana",
+  "lines": 76,
+  "first": [
+   0,
+   6,
+   65
+  ],
+  "portrait": "Icon_Character_Dana",
+  "profile": "\"Does a rainbow really have seven colors? …I see. Someday, I'd like to catch one.\"  The youngest member of the Red Fox Mercenaries. She possesses a natural talent for alchemy and magic.  She is always accompanied by her ice golem, \"Chako,\" and looks up to another member of the crew, Kalien, like an older sister.  With her quirky personality and unpredictable antics, she is the Red Fox Mercenaries' biggest troublemaker.",
+  "voice_description": "The youngest mercenary, a girl about 12. Soft, dreamy, slightly sleepy high voice, slow and spacey. General American accent. Clean studio recording."
+ },
+ {
+  "name": "Tarte",
+  "lines": 58,
+  "first": [
+   1,
+   0,
+   0
+  ],
+  "portrait": "Icon_Character_Tarte",
+  "profile": "\"Hello! The weather is really nice today, isn't it!\"  An apprentice priest of the Organa Order. With a pure and lively personality, she greets people every day with a bright voice.  She wants to grow up to be like her respected friend Ornette, but she still can't resist her curiosity and often gets into trouble.  But isn't Tarte's innocent and carefree nature the very essence of Orbis's peace?",
+  "voice_description": "An apprentice priest, a girl about 13. Bright, bouncy, high voice with a light British accent; chatty, innocent and lively. Clean studio recording."
+ },
+ {
+  "name": "Ninian",
+  "lines": 521,
+  "first": [
+   1,
+   0,
+   0
+  ],
+  "portrait": "Img_Character_Mini_Ninian_Child",
+  "profile": "",
+  "voice_description": "A small girl about 6 who calls Lute 'Dad'. Sweet, high, energetic child's voice, sincere and affectionate. General American accent. Clean studio recording."
+ }
+]

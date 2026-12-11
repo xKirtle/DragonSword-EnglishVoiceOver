@@ -1,0 +1,13 @@
+# rebuildable by tools/vo_batch.py (game extracts, Korean decodes, generated/cooked audio, paks)
+work/
+build/
+tts_test/
+samples/
+review/
+*.pak
+# candidate takes and scratch designs (the chosen voices/<name>/reference.wav ARE tracked)
+voices/_*/c/
+voices/*/candidates/
+voices/_clear/
+__pycache__/
+tools/vgmstream/

@@ -1,0 +1,16 @@
+{
+  "character": "Johnny",
+  "chosen": "J_growl",
+  "seed": 2,
+  "description": "A brawny mercenary captain in his early 30s. Very deep, smoky, growling bass voice with lots of rasp and grit, loud and swaggering, big belly laugh. Light Southern American drawl. Clean studio recording.",
+  "reference_text": "Hah! You call that a plan? Fine, fine. We'll do it your way... but if this blows up in our faces, the drinks are on you tonight.",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+  "reference_wav": "reference.wav",
+  "generation": {
+    "engine": "IndexTTS-2.5",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0
+  }
+}
