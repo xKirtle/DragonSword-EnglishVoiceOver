@@ -359,7 +359,9 @@ def patch_table():
         m = row.search(text)
         if not m:
             sys.exit(f"table: no row for {l['dlg_id']}")
-        if m.group(2) not in ("", ref):
+        if m.group(2).endswith(f"'/Game/{l['voice']}.{name}'"):
+            continue   # the table already names this asset (a clip the game listed but never shipped)
+        if m.group(2) != "":
             sys.exit(f"table: {l['dlg_id']} already has a voice ({m.group(2)}); not overriding")
         text = text[:m.start()] + m.group(1) + json.dumps(ref) + text[m.end():]
     os.makedirs(os.path.dirname(out), exist_ok=True)
