@@ -1,0 +1,6 @@
+voice,text,emo_alpha,why
+Sound/Voice/Quest_Voice/C1_MQ001/Dialog_voc_1000203_011_Lute,Aaah! G... Goblins!,,"review: heard as ""Aga! Cheek Goblins"""
+Sound/Voice/Quest_Voice/C1_MQ002/Dialog_voc_1000201_071_Johnny,"Oh? Healing magic, you say? That's quite a rare talent you've got there...",,"review: ""Ohh...?"" came out as ""Oh my"""
+Sound/Voice/Quest_Voice/C1_MQ003/Dialog_voc_1000302_040_Lute,Huh?,,"review: ""Huh...?"" came out as ""Huuh hih"""
+Sound/Voice/Quest_Voice/C1_MQ003/Dialog_voc_1000304_030_Johnny,"There you are! ... If we take that one down, our mission is complete!",,review: no pause after the exclamation
+Sound/Voice/Quest_Voice/C1_MQ003/Dialog_voc_1000304_051_Johnny,Heh... We're almost at the royal castle! ... CHARGE!,0.9,"review: no pause, and CHARGE should be a shout"

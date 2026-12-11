@@ -1,0 +1,115 @@
+"""Regenerate the lines flagged in the line browser: several takes each, keep the one Whisper hears best.
+
+  python -I tools/fix_lines.py                  every flagged line not fixed yet
+  python -I tools/fix_lines.py --again          also lines fixed before (e.g. flagged again after a fix)
+  python -I tools/fix_lines.py --takes 6        more takes per line (default 4)
+
+Flags come from review/choices/line_notes.json (saved by review/lines/). Set the wording the model should
+say in voices/spoken_text.csv first if a line needs it (the subtitle is unchanged). For each line:
+  - TAKES takes are generated (two workers share the GPU)
+  - Whisper scores them: fewest wrong words, then pauses where the text has sentence breaks ("!", "?", "."
+    mid-line), then length closest to the Korean line
+  - the best is pinned in work/wav (vo_batch keeps pinned takes until the line's text changes) and the
+    line is listed in work/fixed_lines.json, which the line browser shows as "regenerated"
+Then run_fast.py --rescan regenerates any other changed lines, encodes, grafts and packs.
+"""
+import argparse, json, os, re, shutil, subprocess, sys, time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import vo_batch as vb
+from run_all import DONE, log
+
+NOTES = os.path.join(ROOT, "review", "choices", "line_notes.json")
+FIXED = os.path.join(ROOT, "work", "fixed_lines.json")
+FIX = os.path.join(ROOT, "work", "fix")
+VD_PY = r"C:\Users\User\voice-design\.venv\Scripts\python.exe"
+
+
+def breaks(t):
+    """Sentence breaks inside a line: '!', '?' or '.' followed by more words."""
+    return len(re.findall(r"[.!?]+\s+(?=\S*[A-Za-z])", t.strip()))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--again", action="store_true")
+    ap.add_argument("--takes", type=int, default=4)
+    ap.add_argument("--workers", type=int, default=2)
+    a = ap.parse_args()
+    notes = json.load(open(NOTES, encoding="utf-8"))["choices"].get("notes", {})
+    fixed = json.load(open(FIXED, encoding="utf-8")) if os.path.exists(FIXED) else {}
+    want = {v for v, n in notes.items() if n.get("tags") or n.get("note")}
+    if not a.again:
+        want -= set(fixed)
+    class A: quest = None; speaker = None; wordless_only = False
+    voices = vb.load_voices()
+    lines = [l for l in vb.select(A, voices)[0] if l["voice"] in want and not l.get("crowd")]
+    if not lines:
+        return print("fix_lines: no flagged lines to fix")
+    log(f"fix_lines: {len(lines)} flagged lines, {a.takes} takes each")
+    vb.extract(lines); lines = [l for l in lines if l["voice"] not in vb.MISSING]; vb.decode(lines)
+    for l in lines:   # a pinned take would make plan() skip the line: plan it as a fresh generation
+        side = vb.p(vb.WORK, "wav", l["voice"] + ".json")
+        if os.path.exists(side) and json.load(open(side)).get("pinned"):
+            os.replace(side, side + ".prev")
+    jobs = vb.plan(lines, voices, True)
+    byv = {l["voice"]: l for l in lines}
+
+    shutil.rmtree(FIX, ignore_errors=True); os.makedirs(FIX)
+    takes = []
+    for j in jobs:
+        for k in range(a.takes):
+            t = dict(j, voice=f"{j['voice']}__t{k}"); t.pop("sidecar", None)
+            takes.append(t)
+    procs = []
+    for w in range(a.workers):
+        jf = os.path.join(FIX, f"jobs_w{w}.jsonl")
+        open(jf, "w", encoding="utf-8").write("\n".join(json.dumps(t) for t in takes[w::a.workers]))
+        procs.append(subprocess.Popen(["python", "-m", "uv", "run", "python", vb.p(vb.T, "tts_line.py"), "--jobs", jf,
+                                       "--out", FIX], cwd=vb.INDEXTTS, stdout=open(jf + ".log", "w", encoding="utf-8"),
+                                      stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONIOENCODING="utf-8")))
+    for pr in procs:
+        pr.wait()
+
+    items = [[t["voice"], vb.p(FIX, t["voice"] + ".wav"), byv[t["voice"].rsplit("__t", 1)[0]]["text"]]
+             for t in takes if os.path.exists(vb.p(FIX, t["voice"] + ".wav"))]
+    open(os.path.join(FIX, "takes.json"), "w", encoding="utf-8").write(json.dumps(items))
+    subprocess.run([VD_PY, "-I", vb.p(vb.T, "asr_check.py"), "--score", os.path.join(FIX, "takes.json"),
+                    os.path.join(FIX, "scores.json")], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    scores = json.load(open(os.path.join(FIX, "scores.json"), encoding="utf-8"))
+
+    folders = set()
+    for j in jobs:
+        l = byv[j["voice"]]
+        ko = vb.p(vb.WORK, "ko", l["voice"] + ".wav")
+        ko_s = vb.wav_seconds(ko) if os.path.exists(ko) else None
+        cands = []
+        for k in range(a.takes):
+            tid = f"{j['voice']}__t{k}"
+            if tid not in scores: continue
+            s, n = scores[tid], vb.wav_seconds(vb.p(FIX, tid + ".wav"))
+            cands.append(((s["wer"], abs(breaks(s["heard"]) - breaks(l["text"])), abs(n - ko_s) if ko_s else n), k, s, n))
+        if not cands:
+            log(f"  {l['voice']}: no take generated"); continue
+        key, k, s, n = min(cands)
+        dst = vb.p(vb.WORK, "wav", l["voice"])
+        shutil.copyfile(vb.p(FIX, f"{j['voice']}__t{k}.wav"), dst + ".wav")
+        json.dump({"hash": vb.sha("fix_lines", l["hash"], k, time.time()), "text": l["text"], "speaker": l["speaker"],
+                   "pinned": True, "picked": f"fix_lines: take {k + 1} of {a.takes}", "time": time.strftime("%Y-%m-%d %H:%M")},
+                  open(dst + ".json", "w"))
+        if os.path.exists(dst + ".json.prev"): os.remove(dst + ".json.prev")
+        fixed[l["voice"]] = {"time": time.strftime("%Y-%m-%d %H:%M"), "take": k + 1, "of": a.takes, "heard": s["heard"],
+                             "wer": s["wer"], "seconds": round(n, 2), "tags": notes.get(l["voice"], {}).get("tags", []),
+                             "all": [[c[1] + 1, c[2]["wer"], c[2]["heard"]] for c in sorted(cands)]}
+        folders.add(l["voice"].split("/")[-2])
+        log(f"  {l['voice'].split('/')[-1]}: take {k + 1} of {a.takes} (wer {s['wer']}, {n:.1f}s): {s['heard']}")
+    json.dump(fixed, open(FIXED, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    done = [d for d in open(DONE, encoding="utf-8").read().split() if d not in folders]
+    open(DONE, "w", encoding="utf-8").write("".join(d + "\n" for d in done))
+    log(f"fix_lines: {len(folders)} folders to re-encode; running run_fast")
+    subprocess.run([sys.executable, "-I", vb.p(vb.T, "run_fast.py"), "--rescan"], check=True)
+
+
+if __name__ == "__main__":
+    main()

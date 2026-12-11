@@ -1,6 +1,7 @@
 """Listen to every generated English line with Whisper and compare what it hears with the script.
 
   C:\\Users\\User\\voice-design\\.venv\\Scripts\\python.exe -I tools/asr_check.py
+  (fix_lines.py also uses it as: asr_check.py --score <takes.json> <scores.json>)
 
 Writes work/asr.json: {voice: {"hash", "heard", "wer"}}, where wer is the share of script words missing,
 added or changed in what Whisper heard (0 = perfect). Lines whose generation hash has not changed since
@@ -43,7 +44,19 @@ def wer(ref, hyp):
     return round((max(len(r), len(h)) - same) / len(r), 2)
 
 
+def score_files(src, dst):
+    """fix_lines.py: transcribe the takes listed in src ([[id, wav, text], ...]) -> dst {id: {heard, wer}}."""
+    items = json.load(open(src, encoding="utf-8"))
+    asr = pipeline("automatic-speech-recognition", model=MODEL, torch_dtype=torch.float16, device="cuda")
+    audio = [{"raw": librosa.load(w, sr=16000)[0], "sampling_rate": 16000} for _, w, _ in items]
+    res = asr(audio, batch_size=16, generate_kwargs={"language": "english", "task": "transcribe"})
+    out = {i: {"heard": r["text"].strip(), "wer": wer(t, r["text"])} for (i, _, t), r in zip(items, res)}
+    json.dump(out, open(dst, "w", encoding="utf-8"), ensure_ascii=False)
+
+
 def main():
+    if len(sys.argv) == 4 and sys.argv[1] == "--score":
+        return score_files(sys.argv[2], sys.argv[3])
     done = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else {}
     todo = []
     for d, _, fs in os.walk(WAV):

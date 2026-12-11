@@ -53,6 +53,8 @@ def clean_text(t):
     t = re.sub(r"<[^>]*>", "", t)                       # <orange>, <big>, </> display tags
     t = t.replace("\ufffd", "...").replace("\n", " ")
     t = re.sub(r"[\u2026\u22ef]+", "...", t)          # "…" and "⋯" (used throughout the script) -> plain dots
+    t = re.sub(r"-{2,}", "", t)                         # "decided---!!!": trailing dashes made the model add junk
+    t = re.sub(r"([!?])[!?]{2,}", r"\1", t)             # "!!!!!!!!!" -> "!"
     return re.sub(r"\s+", " ", t).strip()
 
 
@@ -153,6 +155,8 @@ def select(a, voices):
     said = {r["voice"]: r for r in csv.DictReader(open(tf, encoding="utf-8"))} if os.path.exists(tf) else {}
     rows = [dict(r, en=said[v]["en"], ko=said[v]["ko"]) if (v := r["voice"].removeprefix("DS/Content/")) in said
             and not r["en"].strip() else r for r in rows]
+    sf_ = os.path.join(ROOT, "voices", "spoken_text.csv")   # voice,text,emo_alpha,why: per-line fixes from review
+    spoken = {r["voice"]: r for r in csv.DictReader(open(sf_, encoding="utf-8"))} if os.path.exists(sf_) else {}
     rf = os.path.join(ROOT, "voices", "reactions.csv")
     picks = {r["voice"]: r["text"] for r in csv.DictReader(open(rf, encoding="utf-8"))} if os.path.exists(rf) else {}
     if a.quest:
@@ -174,6 +178,8 @@ def select(a, voices):
         if r["speaker"] in crowd:   # made by crowd_lines.py, not by a single voice
             lines.append(dict(r, text=clean_text(r["en"]), voice=voice, reaction=False, crowd=True)); continue
         text = clean_text(r["en"])
+        if voice in spoken:   # wording the model says more cleanly; the subtitle is unchanged
+            text, r = spoken[voice]["text"], dict(r, emo_alpha=spoken[voice].get("emo_alpha") or "")
         wordless = not has_words(text)
         if wordless:
             text = reaction_text(voice, r["en"], picks)
@@ -263,7 +269,8 @@ def plan(lines, voices, force):
         v = voices[l["speaker"]]; g = v["generation"]
         ko = p(WORK, "ko", l["voice"] + ".wav")
         use_emo = not l.get("extra") and g.get("emotion") == "korean_line" and active_seconds(ko) >= MIN_EMO_ACTIVE
-        l["hash"] = sha(g["engine"], l["text"], v["ref_hash"], g.get("emo_alpha"), g.get("duration_factor"),
+        alpha = float(l["emo_alpha"]) if l.get("emo_alpha") else g.get("emo_alpha")   # spoken_text.csv may raise it
+        l["hash"] = sha(g["engine"], l["text"], v["ref_hash"], alpha, g.get("duration_factor"),
                         g.get("emotion") if use_emo else "none", "react_check v1" if l["reaction"] else "",
                         *([l["emo_vector"]] if l.get("emo_vector") else []))   # only new lines: keeps older hashes valid
         side = p(WORK, "wav", l["voice"] + ".json")
@@ -287,7 +294,7 @@ def plan(lines, voices, force):
         if l.get("emo_vector"):
             j["emo_vector"] = l["emo_vector"]
         if use_emo:
-            j["emotion"] = ko; j["emo_alpha"] = g.get("emo_alpha", 0.6)
+            j["emotion"] = ko; j["emo_alpha"] = alpha if alpha is not None else 0.6
         jobs.append(j)
     print(f"generate: {len(jobs)} of {len(lines)} lines need (re)generating", flush=True)
     return jobs

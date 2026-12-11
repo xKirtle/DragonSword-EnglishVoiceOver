@@ -41,6 +41,7 @@ def main():
     ap.add_argument("--status", action="store_true")
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--quality", type=int, default=80)
+    ap.add_argument("--rescan", action="store_true", help="recheck folders marked done (after text or voice changes)")
     a = ap.parse_args()
     if a.status:
         return subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "run_all.py"), "--status"])
@@ -49,7 +50,8 @@ def main():
     done = set(open(DONE, encoding="utf-8").read().split()) if os.path.exists(DONE) else set()
     voices = vb.load_voices()
     lines, _, _ = vb.select(A, voices)
-    lines = [l for l in lines if l["voice"].split("/")[-2] not in done]
+    if not a.rescan:
+        lines = [l for l in lines if l["voice"].split("/")[-2] not in done]
     if not lines:
         log("run_fast: nothing left to voice")
     else:
@@ -59,6 +61,13 @@ def main():
         lines = [l for l in lines if l["voice"] not in vb.MISSING]
         vb.decode(lines)
         jobs = vb.plan(lines, voices, False)
+        if a.rescan:   # keep only folders with something to generate or re-encode
+            def stale(l):
+                side = vb.p(vb.WORK, "cooked", l["voice"] + ".json")
+                return not os.path.exists(side) or json.load(open(side))["key"] != vb.sha(l["hash"], a.quality)
+            busy = {j["voice"].split("/")[-2] for j in jobs} | {l["voice"].split("/")[-2] for l in lines if stale(l)}
+            lines = [l for l in lines if l["voice"].split("/")[-2] in busy]
+            log(f"  rescan: {len(busy)} folders need work: {' '.join(sorted(busy))}")
         log(f"  prep done in {(time.time() - t0) / 60:.1f} min: {len(jobs)} lines to generate")
         bydir = collections.defaultdict(list)
         for l in lines:
