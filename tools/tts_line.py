@@ -48,7 +48,7 @@ def main():
 
     tts = IndexTTS2(cfg_path=os.path.join(a.model_dir, "config.yaml"), model_dir=a.model_dir, use_bf16=True)
     jobs = [json.loads(l) for l in open(a.jobs, encoding="utf-8") if l.strip()]
-    tmp = os.path.join(a.out, "_tmp.wav")
+    tmp = os.path.join(a.out, f"_tmp{os.getpid()}.wav")   # per process: run_fast.py runs several workers
     os.makedirs(a.out, exist_ok=True)
     for j in jobs:
         t0 = time.time()

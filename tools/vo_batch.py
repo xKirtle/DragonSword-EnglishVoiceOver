@@ -227,6 +227,12 @@ def decode(lines):
 
 
 def generate(lines, voices, force):
+    jobs = plan(lines, voices, force)
+    run_jobs(lines, jobs)
+
+
+def plan(lines, voices, force):
+    """Set each line's hash, write silent lines and crowd mixes, and return the TTS jobs still to do."""
     crowd = [l for l in lines if l.get("crowd")]
     if crowd:   # several designed voices layered (crowd_lines.py runs on the voice-design venv)
         sh([VOICEDESIGN_PY, "-I", p(T, "crowd_lines.py")] + (["--force"] if force else []))
@@ -264,6 +270,10 @@ def generate(lines, voices, force):
             j["emotion"] = ko; j["emo_alpha"] = g.get("emo_alpha", 0.6)
         jobs.append(j)
     print(f"generate: {len(jobs)} of {len(lines)} lines need (re)generating", flush=True)
+    return jobs
+
+
+def run_jobs(lines, jobs):
     if jobs:
         flags = p(WORK, "wav", "_flagged.txt")
         if os.path.exists(flags): os.remove(flags)
