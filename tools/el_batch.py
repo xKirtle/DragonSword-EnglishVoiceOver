@@ -42,7 +42,7 @@ def main():
     ap.add_argument("jobs", nargs="+")
     ap.add_argument("--out", required=True)
     ap.add_argument("--takes", type=int, default=1)
-    ap.add_argument("--workers", type=int, default=8, help="generations at once (Pro allows 10 on v4)")
+    ap.add_argument("--workers", type=int, default=8, help="generations at once (keep it under your plan's concurrency limit)")
     ap.add_argument("--dry-run", action="store_true", help="only count what would be generated and what it costs")
     a = ap.parse_args()
 

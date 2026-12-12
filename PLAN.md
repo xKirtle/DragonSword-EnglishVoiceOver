@@ -23,21 +23,14 @@ What is left to voice, which engine does it, and in what order. Kept up to date 
 | Grunts and efforts (attacks, hits, deaths, chest straining) | **ElevenLabs v4**, sound tags such as `[pained grunt] Ngh!` | CosyVoice and IndexTTS conversion both failed the Lute grunt test (Dec 2026) |
 | Lute's dialogue | **ElevenLabs v4** | Noticeably better than CV3 in the chapter 1 A/B test |
 | Other characters' dialogue | **ElevenLabs v4** | The whole named cast was done on ElevenLabs by 12 Dec 2026 |
-| Spoken callouts (skill shouts, party swaps, dungeon, level up, profile monologues) | **ElevenLabs v4** | Decided 12 Dec 2026 after the Pro upgrade: local CV3 is dropped for callouts |
+| Spoken callouts (skill shouts, party swaps, dungeon, level up, profile monologues) | **ElevenLabs v4** | Decided 12 Dec 2026: local CV3 is dropped for callouts |
 | NPC pool / crowd voices | **ElevenLabs v4** | Started 12 Dec 2026: see "NPC voices" below |
-
-## Limits
-
-- **Monthly credits (Pro):** about 697,000 left as of 11 Dec 2026; they reset on **11 Jan 2027**. Speech is about 0.5 credits per character while the 50% MCP discount lasts, and that discount can end without warning.
-- **Daily generation cap:** gone. The account moved to Pro on 11 Dec 2026, after the free tier stopped us at about 580 generations that day.
-- **Concurrency (Pro):** 10 generations at a time on v4; extra requests wait in a queue. Past the monthly credits, overage is billed automatically, so check usage between big batches.
-- **Voice slots:** 29 of 160 used on Pro. Grunts are text to speech, so every character with grunts needs a saved voice, and there is room for all of them.
 
 ## How we run ElevenLabs batches
 
-`tools/el_batch.py` calls the ElevenLabs API, 8 takes at once, saving each take as it finishes. It skips takes already on disk, so a stopped run resumes. Before starting, it checks that this month's credits cover the run, so it never goes into overage. The API costs full price, about 1 credit per character; the 50% discount applies only through the MCP connection. Use `--dry-run` to see the cost first.
+`tools/el_batch.py` calls the ElevenLabs API, several takes at once, saving each take as it finishes. It skips takes already on disk, so a stopped run resumes. Before starting, it checks that this month's credits cover the run, so it never goes into overage. Use `--dry-run` to see the cost first.
 
-**A character is done when their dialogue and their voice banks (spoken callouts and grunts) are all voiced.** While a character's voice-bank scripts are being written, ElevenLabs keeps working on the next character's dialogue. One character at a time. A single task keeps the 10-at-once limit nearly full; when it finishes, the next character starts. The 11-12 Dec run split four characters over 16 agents, overflowed the limit (429s), and each agent ran out of context after about 40 lines.
+**A character is done when their dialogue and their voice banks (spoken callouts and grunts) are all voiced.** While a character's voice-bank scripts are being written, ElevenLabs keeps working on the next character's dialogue. One character at a time. A single task keeps the account's concurrency limit nearly full; when it finishes, the next character starts. The 11-12 Dec run split four characters over 16 agents, overflowed the limit (429s), and each agent ran out of context after about 40 lines.
 
 ## On hold (12 Dec 2026): waiting for the official English VO
 
@@ -54,7 +47,7 @@ Where the cutscene work stopped:
   subtitle scene map). The pilot (Castella's entrance) is built, accepted in game and in the local test pak.
 - `who` has run on every track: 23 sounds settled by a source clip, 289 guessed from the voice (weak, leans Lute),
   255 close to no one. Open decision: voice only sounds with a known or guessed speaker, or all of them.
-- Ewald's 39 lines are generated (work/el_cutscenes, ~1,560 credits) and in the studio, label "cutscenes: Ewald",
+- Ewald's 39 lines are generated (work/el_cutscenes) and in the studio, label "cutscenes: Ewald",
   not yet picked. Next characters one at a time; Largo and young Lute need designed voices; Viola, the Order soldier
   and the crowd go to pools; ysera -> npc_saintess_ysera, alex -> npc_alex, grandpa -> ropie.
 - The intro flashback (young Lute and his grandfather): no Korean speech found in any intro track and its source
