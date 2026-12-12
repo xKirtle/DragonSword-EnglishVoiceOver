@@ -31,18 +31,24 @@ Not affiliated with the game's developer or publisher.
 
 ## Installing
 
-1. Download `zz_EnglishVO-WindowsClient_P.pak` from the
-   [Releases](https://github.com/xKirtle/DragonSword-EnglishVoiceOver/releases) page.
+**With Vortex:** click **Mod Manager Download** on the mod's [Nexus Mods](https://www.nexusmods.com) page, then
+enable the mod in Vortex.
+
+**By hand:**
+
+1. Download `DragonSword-EnglishVoiceOver-<version>.zip` from the
+   [Releases](https://github.com/xKirtle/DragonSword-EnglishVoiceOver/releases) page or from Nexus Mods (the same
+   file).
 2. Close the game.
-3. Copy the pak into the game's `DS\Content\Paks\` folder. In Steam: right-click DragonSword Awakening →
-   **Manage → Browse local files**, then open `DS\Content\Paks`. With the default Steam library that is
-   `C:\Program Files (x86)\Steam\steamapps\common\DragonSword  Awakening\DS\Content\Paks` (the folder name has two
-   spaces).
+3. Extract the zip into the game's main folder, the one that contains the `DS` folder. In Steam: right-click
+   DragonSword Awakening → **Manage → Browse local files**. The pak ends up in `DS\Content\Paks\`. With the default
+   Steam library that is `C:\Program Files (x86)\Steam\steamapps\common\DragonSword  Awakening\DS\Content\Paks`
+   (the folder name has two spaces).
 4. Start the game. Keep the game's voice language on Korean: the mod replaces the Korean clips, so English plays
    wherever Korean would.
 
-**Uninstall:** delete the pak from `DS\Content\Paks`. **Update:** replace it with the newer one. If Steam verifies
-or updates the game files, check the pak is still there.
+**Uninstall:** delete `zz_EnglishVO-WindowsClient_P.pak` from `DS\Content\Paks`. **Update:** extract the new zip
+the same way and overwrite it. If Steam verifies or updates the game files, check the pak is still there.
 
 ## How it's made
 

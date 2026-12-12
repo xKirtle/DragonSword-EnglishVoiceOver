@@ -78,6 +78,16 @@ python -I tools/vo_batch.py import-picks picked_takes.zip
 
 **Installing a test build:** copy the pak to `<game>\DS\Content\Paks\` with the game closed.
 
+## Releasing
+
+1. Build (`run_fast.py`) and play the pak: install it to `<game>\DS\Content\Paks\` with the game closed.
+2. Package it: `python -I tools/make_release.py <version>` writes `build/DragonSword-EnglishVoiceOver-<version>.zip`,
+   holding only `DS/Content/Paks/zz_EnglishVO-WindowsClient_P.pak`. The zip mirrors the game's folders from its
+   install folder, the layout Vortex deploys for this game, so the same file goes to GitHub and Nexus Mods. The
+   script checks the pak in the zip is byte for byte the built one.
+3. Create the GitHub release `v<version>` (as a draft, with its notes), then `make_release.py <version> --upload`
+   attaches the zip. Publish it, and upload the same zip to Nexus Mods.
+
 ## Voice banks
 
 The characters' banks (`Sound/Voice/PC_*`: combat grunts, skill shouts, emotes, menu, arena and idle lines) have no
