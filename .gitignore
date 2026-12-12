@@ -21,3 +21,5 @@ voiced_lines.csv
 # rejected candidate takes (kept locally for reference)
 voices/_*/rejected/
 *.zip
+# built from the game text by vo_batch pack (voice mod table)
+tools/ue4ss/EnglishVO/Scripts/lines.lua

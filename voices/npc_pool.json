@@ -1,4 +1,9 @@
 {
+ "Informant Lofai": {
+  "voice": "cast:Merchant Official",
+  "why": "informant at the port; proof of concept for the UE4SS voice mod (2026-12-12): his 10 pinned CosyVoice test takes are kept, this voice only lets them build",
+  "lines": 10
+ },
  "Modan": {
   "voice": "own:Modan",
   "why": "blacksmith (DsNPC_Modan)",

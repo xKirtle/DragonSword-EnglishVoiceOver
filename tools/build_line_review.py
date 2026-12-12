@@ -82,6 +82,9 @@ def build(voices=None, selected=None):
         side = vb.p(vb.WORK, "wav", v + ".json")
         meta = json.load(open(side)) if os.path.exists(side) else {}
         line_id = l.get("line") or l.get("dlg_id") or r.get("line") or "0"
+        if ":" in line_id:   # extra lines with a route: "dialog:position:string ID" -> the voice table's row key
+            dlg, pos, _ = line_id.split(":")
+            line_id = str(int(dlg) * 100 + int(pos))
         h = ["kept Korean"] if keep else hints(en, ko, l)
         if v in fixed and meta.get("picked", "").startswith("fix_lines"): h.append("regenerated")
         elif meta.get("pinned"): h.append("pinned")

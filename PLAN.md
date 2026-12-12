@@ -87,6 +87,34 @@ Options, cheapest first:
 - The 5-second treasure-chest clips are mostly straining. Do them with the grunts on ElevenLabs.
 - **New voices to design and save:** Sion, Othello, Charlotte and Alex.
 
+### 5. Voice the unvoiced dialogue with the UE4SS voice mod (proof of concept works, 12 Dec 2026)
+
+The game can't voice a line that has no voice row (see Later), but a mod can: `tools/ue4ss/EnglishVO` watches the
+dialogue panel, reads the line on screen, looks its text up in `lines.lua` and plays our clip itself. Tested in game
+12 Dec: Informant Lofai's 10 lines (10-digit dialog) and Anne's greeting (60000013) all play, coloured words included,
+and voiced lines are left to the game. How the panel is read is written at the top of `EnglishVO/Scripts/main.lua`
+(found with `tools/ue4ss/VOProbe`).
+- How it's built: rows in `voices/extra_lines.csv` with route `mod` (dlg_id = "dialog:position:string ID") are voiced
+  and grafted like any line, packed with no table edit, and `vo_batch.voice_mod_table` writes `lines.lua` (key = the
+  game's English text without tags or whitespace; a text a voiced line also shows is left out). `lines.lua` is built
+  from the game's text, so it isn't committed: `vo_batch pack` writes it.
+- Our new clips aren't in the game's asset registry, so UE4SS's `LoadAsset` can't find them; the mod loads them with
+  `KismetSystemLibrary.LoadAsset_Blocking` (the engine's soft-path loader).
+- Cost measured in game: idle 0.3-1.8 ms per check every 0.1 s (a FindAllOf search for the panel), 0.6-1.4 ms per
+  check with dialogue open, 2-5 ms to read a new line, one ~29 ms spike per load before the loader fix.
+
+To build on it:
+- **Cheaper idle:** find the panel through the dialogue-open event (the panel's BP events fire through ProcessEvent)
+  instead of searching every 0.1 s.
+- **Scale up:** the ~16k lines with no voice row (12,250 short-ID, 3,984 10-digit, 117 gaps inside voiced
+  conversations, 334 with no speaker), voiced per speaker: own ElevenLabs voices at 8+ lines, pools below. Cost needs
+  a decision first (ElevenLabs for all of it is expensive; CosyVoice 3 is the cheap option).
+- **Same text in several places:** the key is the text alone; a speaker name in the key may be needed when two
+  speakers say the same line with different clips.
+- **Ship it:** the mod needs UE4SS installed: README install steps, and the mod folder in the release.
+- Lofai's speaker is pointed at the Merchant Official voice in `npc_pool.json` only so his pinned CosyVoice test
+  takes build; cast him properly when the scale-up starts.
+
 ## Later
 
 - **Verify in game (fixed 12 Dec, untested):**
@@ -102,7 +130,7 @@ Options, cheapest first:
     the int32-wrapped key.
   - Anne's and Modan's greetings (dialogs 102/104): a new row in NPCDialogVocData.table, then also in the server XML
     copy (`__GeneratedGameData__/Server/XML/GameData//NPCDialogVocData.xml`, both slash paths).
-  So the ~16k lines with no row (12,250 short-ID, 3,984 10-digit) stay unvoiced. The game ships 24 empty rows; 7 are
+  So the ~16k lines with no row (12,250 short-ID, 3,984 10-digit) can only be voiced by the voice mod (priority 5). The game ships 24 empty rows; 7 are
   Grandpa's letter (works). Still fillable: Ornette 100150413, Lute 201099801, Ninian 201141301, Johnny/Lute
   100691001-005 and 100691201-202 (11 lines; the rest are roars, narration or rows with no line).
   `vo_batch.patch_table` keeps the tested routes (`route` column of extra_lines.csv) for reference.
