@@ -342,7 +342,8 @@ def bank_lines(voices, speaker=None):
         if not meta.get("pinned"): continue
         who = voice_banks.name(c["bank"]).replace(" (awakened)", "")
         if speaker and who != speaker: continue
-        out.append({"voice": v, "speaker": who, "text": meta["text"], "reaction": False, "bank": True})
+        out.append({"voice": v, "speaker": who, "text": meta["text"], "reaction": False, "bank": True,
+                    "l10n_only": bool(c.get("l10n"))})
     return out
 
 
@@ -396,7 +397,8 @@ def extract(lines):
 
 
 def extract_base(lines):
-    need = [l for l in lines if not l.get("extra") and not all(os.path.exists(p(WORK, "game", l["voice"] + e)) for e in EXTS)]
+    need = [l for l in lines if not l.get("extra") and not l.get("l10n_only")
+            and not all(os.path.exists(p(WORK, "game", l["voice"] + e)) for e in EXTS)]
     if not need:
         return
     names = "|".join(re.escape(l["voice"].split("/")[-1]) for l in need)
@@ -417,6 +419,16 @@ def extract_base(lines):
             shutil.copyfile(src, p(WORK, "game", l["voice"] + e))
 
 
+def game_asset(l):
+    """The game's asset for a line (no extension). Some voice-bank clips ship only as localized copies
+    (L10N/<culture>/Sound/Voice/PC_*: 1,719 emotes, system, arena and skill lines, the same Korean audio in every
+    culture); those are marked "l10n" in work/voice_banks/clips.json, decoded from the ko-KR copy and grafted into
+    each localized copy only."""
+    if l.get("l10n_only"):
+        return p(WORK, "game", "L10N", "ko-KR", l["voice"])
+    return p(WORK, "game", l["voice"])
+
+
 def decode(lines):
     vg = p(T, "vgmstream", "vgmstream-cli.exe")
     for l in lines:
@@ -427,7 +439,7 @@ def decode(lines):
             continue
         os.makedirs(os.path.dirname(out), exist_ok=True)
         ueba = out[:-4] + ".ueba"
-        subprocess.run([sys.executable, "-I", p(T, "binka_to_ueba.py"), p(WORK, "game", l["voice"]), ueba, "J"], check=True)
+        subprocess.run([sys.executable, "-I", p(T, "binka_to_ueba.py"), game_asset(l), ueba, "J"], check=True)
         subprocess.run([vg, "-o", out, ueba], check=True, stdout=subprocess.DEVNULL)
         os.remove(ueba)
     print(f"decode: Korean emotion references ready for {len(lines)} lines", flush=True)
@@ -443,8 +455,11 @@ def same_words(a, b):
     [laughter]/[breath], and the "|" segment marks are CosyVoice's alone."""
     n = lambda t: re.sub(r"\s+", " ", (t or "").replace("[laughter]", "[laughs]").replace("[breath]", "[exhales]").replace("|", " ")).strip()
     if n(a) == n(b): return True
+    # an ElevenLabs take's delivery tags ("[worried] Be careful...") aren't words: the same line said another way
+    bare = lambda t: re.sub(r"\s+", " ", re.sub(r"[^\w\s']", " ", re.sub(r"\[[^\]]*\]", " ", n(t)))).strip()   # and punctuation
+    if bare(a) == bare(b): return True
     import difflib   # a respelling or a capital letter ("Tsk" said as "Tesk") is not a new line: keep the pick
-    return difflib.SequenceMatcher(None, n(a).lower(), n(b).lower()).ratio() >= 0.95
+    return difflib.SequenceMatcher(None, bare(a).lower(), bare(b).lower()).ratio() >= 0.95
 
 
 def plan(lines, voices, force, keep_pinned=True):
@@ -654,7 +669,8 @@ def graft(lines):
             for e in EXTS:
                 shutil.copyfile(p(WORK, "cooked", l["voice"] + e), out + e)
             continue
-        graft_voice.graft_any(p(WORK, "game", l["voice"]), p(WORK, "cooked", l["voice"]), out)
+        if not l.get("l10n_only"):
+            graft_voice.graft_any(p(WORK, "game", l["voice"]), p(WORK, "cooked", l["voice"]), out)
         for c in var.get(l["voice"], []):   # the localized copies the game loads instead, per its language
             graft_voice.graft_any(p(WORK, "game", "L10N", c, l["voice"]), p(WORK, "cooked", l["voice"]),
                                   p(BUILD, "root", "L10N", c, l["voice"])); n += 1

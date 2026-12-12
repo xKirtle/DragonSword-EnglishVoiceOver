@@ -65,8 +65,25 @@ def scan():
         vb.decode([{"voice": v}])
         if v not in have:
             clips.append({"v": v, "bank": v.split("/")[2], "sec": None, "ko": None, "kind": None})
+    # clips that ship only as localized copies (L10N/<culture>/..., the same Korean audio in each): marked "l10n",
+    # decoded from the ko-KR copy; vo_batch grafts every copy and no base asset (vo_batch.game_asset)
+    loc = os.path.join(base, "L10N")
+    for f in glob.glob(os.path.join(loc, "ko-KR", "Sound", "Voice", "*", "**", "*.uexp"), recursive=True):
+        v = os.path.relpath(f[:-5], os.path.join(loc, "ko-KR")).replace("\\", "/")
+        if not re.match(r"Sound/Voice/(PC_|Mon_|NPC_)", v) or v.endswith("_Cue") or not os.path.exists(f[:-5] + ".ubulk"): continue
+        if os.path.exists(os.path.join(base, v + ".uexp")) or v in have: continue
+        for cult in os.listdir(loc):
+            if not os.path.exists(os.path.join(loc, cult, v + ".uexp")): continue
+            for e in vb.EXTS:
+                dst = vb.p(vb.WORK, "game", "L10N", cult, v + e)
+                if not os.path.exists(dst):
+                    os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copyfile(os.path.join(loc, cult, v + e), dst)
+        vb.decode([{"voice": v, "l10n_only": True}])
+        clips.append({"v": v, "bank": v.split("/")[2], "sec": None, "ko": None, "kind": None, "l10n": True})
+        have.add(v)
     save(sorted(clips, key=lambda c: c["v"]))
-    print(f"{len(clips)} bank clips; run 'transcribe' next for the {sum(c['ko'] is None for c in clips)} new ones")
+    print(f"{len(clips)} bank clips ({sum(bool(c.get('l10n')) for c in clips)} only as localized copies); "
+          f"run 'transcribe' next for the {sum(c['ko'] is None for c in clips)} new ones")
 
 
 def transcribe():

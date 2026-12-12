@@ -2,6 +2,15 @@
 
 What is left to voice, which engine does it, and in what order. Kept up to date as work lands.
 
+## Releases
+
+1. **0.1.0:** everything so far: dialogue and voice banks on ElevenLabs, the 1,719 localized-only bank clips, the 18
+   lines filled into the empty voice rows, -13 dB leveling, lip-sync retimed to the English length. The pak only; the
+   UE4SS voice mod waits for release 3. Test in game, then replace the draft's asset (still the Anne/Modan test pak)
+   and rewrite its notes.
+2. **Lip-sync:** English visemes made from our audio instead of the Korean keys stretched (see Later).
+3. **The voice mod at scale** (priority 5): the ~16k lines with no voice row, with UE4SS install steps.
+
 ## Engines
 
 | Work | Engine | Why |
@@ -134,16 +143,17 @@ To build on it:
   Grandpa's letter (works). Still fillable: Ornette 100150413, Lute 201099801, Ninian 201141301, Johnny/Lute
   100691001-005 and 100691201-202 (11 lines; the rest are roars, narration or rows with no line).
   `vo_batch.patch_table` keeps the tested routes (`route` column of extra_lines.csv) for reference.
-- **1,719 playable-character clips have no English yet** (found 12 Dec): they exist as localized assets
-  (`L10N/<culture>/Sound/Voice/PC_*`, listed in `work/l10n_voice_list.tsv`) but aren't in `work/voice_banks/clips.json`.
-  By folder: 15_Emotion/15_Emontion 722, 16_Common 365, 05_Arena 286, 00_Battle 204, 11_Mumble 46, others 96.
-  Add them to the bank list (transcribe the Korean, write English, voice per character like the other banks).
-
 
 - Lip-sync: the `_KO` GeppettoDataAssets hold timed mouth-shape keys; ours are the Korean keys stretched to the English length (see tools/lipsync.py). Real English visemes would need the keys made from our audio.
 - The 36 quest clips that no dialogue table references.
 
 ## Done
+
+- **1,719 playable-character clips that ship only as localized copies** (12 Dec): emotes, system, arena, mumble
+  and skill lines in `L10N/<culture>/Sound/Voice/PC_*`, the same Korean audio in every culture. `voice_banks.py scan`
+  adds them to the bank list (marked "l10n"), `vo_batch` decodes them from the ko-KR copy and grafts every copy, with
+  no base asset (`game_asset`). English written per character in work/callouts and work/grunts (CHECK notes on the
+  guesses), 1 ElevenLabs take each (1,701 lines; 18 are placeholders named TEST / Voice_0001), all in use.
 
 - 30 ElevenLabs-designed reference voices, switched into Casting.
 - Chapters 1 and 2 on CV3 (1,042 lines), all in the studio as "CV3 batch".

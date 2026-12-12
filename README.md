@@ -1,159 +1,94 @@
 # DragonSword Awakening: English voice-over
 
-An unofficial fan project that gives **DragonSword Awakening** (Steam, Unreal Engine 5.3) a full English
-voice-over, generated locally with open speech models. The game ships with Korean voices and English
-subtitles; this pipeline voices every subtitled line in English and packs it as a mod pak.
+An unofficial fan mod that gives **DragonSword Awakening** (Steam) a full English voice-over. The game ships with
+Korean voices and English subtitles; this mod replaces the Korean voices with English ones, and also voices lines
+the Korean release never had narrated.
 
-- **8,000+ lines**, about 40 named characters with designed voices, plus a pool of NPC voices with small
-  pitch and pace variations, so background characters don't all sound alike
-- spoken with [CosyVoice 3](https://github.com/FunAudioLLM/CosyVoice), cloning each character's designed
-  reference clip; [IndexTTS](https://github.com/index-tts/index-tts) remains available per voice
-- English audio is placed inside the game's own sound assets, so **lip-sync and timing data are kept**
-- automatic checks: Whisper listens to every line and flags wrong or garbled words, runaway takes are
-  regenerated, and a local studio lets you listen, flag, retake and pick lines in English and Korean
+Not affiliated with the game's developer or publisher.
 
-Not affiliated with the game's developer or publisher. This repository contains **no game data**: the
-dialogue, Korean audio and game assets are read from your own install at build time.
+## What it covers
 
-## Installing the mod
+- **Story and quest dialogue:** about 8,300 subtitled lines across nearly 100 speakers, from the main cast to
+  background NPCs. These play through the game's own voice system, exactly where the Korean lines played.
+- **The characters' voice banks:** about 4,300 clips: combat shouts and grunts, skill callouts, the emote wheel,
+  switching characters, arena start, victory and defeat lines, opening chests, loot, cooking, equipping gear and idle
+  chatter.
+- **Lines the Korean release never voiced:** some dialogue has no Korean voice at all. The game can only play a voice
+  through a line's row in its voice table, so these need our own approach:
+  - **Empty voice rows.** The game ships some rows with no clip (Grandpa's letter, for example). The mod fills them,
+    so those lines play like any other.
+  - **The voice mod** *(coming in a later release)*. Most unvoiced dialogue has no row at all, and adding rows
+    doesn't make the game play them. So a small companion mod watches the dialogue box, recognises the line on
+    screen and plays its English clip itself. A proof of concept works in game; it will cover the remaining ~16,000
+    unvoiced lines.
 
-You only need this section to play with a ready-made pak; building it yourself is described below.
+### Known limitations
+
+- **Lip-sync** still follows the Korean mouth shapes, stretched to the length of each English line so nothing gets
+  cut off. Proper English lip-sync is the focus of the next release.
+- Lines with no voice row stay silent until the voice mod ships.
+- A few monster voices stay Korean on purpose.
+
+## Installing
 
 1. Download `zz_EnglishVO-WindowsClient_P.pak` from the
    [Releases](https://github.com/xKirtle/DragonSword-EnglishVoiceOver/releases) page.
 2. Close the game.
 3. Copy the pak into the game's `DS\Content\Paks\` folder. In Steam: right-click DragonSword Awakening →
    **Manage → Browse local files**, then open `DS\Content\Paks`. With the default Steam library that is
-   `C:\Program Files (x86)\Steam\steamapps\common\DragonSword  Awakening\DS\Content\Paks` (the folder name
-   has two spaces).
-4. Start the game. Keep the game's voice language on Korean: the mod replaces the Korean voice clips, so
-   English voices play wherever the Korean ones would.
+   `C:\Program Files (x86)\Steam\steamapps\common\DragonSword  Awakening\DS\Content\Paks` (the folder name has two
+   spaces).
+4. Start the game. Keep the game's voice language on Korean: the mod replaces the Korean clips, so English plays
+   wherever Korean would.
 
-**Uninstall:** delete the pak from `DS\Content\Paks`. **Update:** replace it with the newer one. If Steam
-verifies or updates the game files, check the pak is still there.
+**Uninstall:** delete the pak from `DS\Content\Paks`. **Update:** replace it with the newer one. If Steam verifies
+or updates the game files, check the pak is still there.
 
-Lines the mod doesn't cover yet (a few monster voices, for example) stay in Korean.
+## How it's made
 
-## What you need
+Every voice starts from a single **reference clip**: a few seconds of a character's voice, designed to fit their
+portrait and personality. You can make one with any voice-design tool, for example
+[Qwen3-TTS VoiceDesign](https://github.com/QwenLM/Qwen3-TTS) (runs locally) or
+[ElevenLabs Voice Design](https://elevenlabs.io/voice-design). From there, the pipeline voices every line with
+[CosyVoice 3](https://github.com/FunAudioLLM/CosyVoice), which clones the reference clip:
 
-- Windows, an NVIDIA GPU (developed on an RTX 4090, 24 GB; generation needs roughly 6–8 GB per worker)
-- the game, installed from Steam
-- PowerShell 7 (`pwsh`), Python 3.11+ for the tools
-- [CosyVoice 3](https://github.com/FunAudioLLM/CosyVoice) (`Fun-CosyVoice3-0.5B-2512`, speech generation) in its own
-  Python 3.10 venv; its number normalisation needs four files of
-  [pengzhendong/wetext](https://www.modelscope.cn/models/pengzhendong/wetext) (`en/tn` and `zh/tn`, `tagger.fst` and
-  `verbalizer.fst`) in `wetext_dir`
-- [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) VoiceDesign in a separate venv (designing voices, crowd lines),
-  which also runs [Whisper large-v3-turbo](https://huggingface.co/openai/whisper-large-v3-turbo) via 🤗 Transformers for the checks,
-  the [wav2vec2-base-960h](https://huggingface.co/facebook/wav2vec2-base-960h) aligner (pause and stress markers) and
-  `praat-parselmouth` (reference clean-up, the `[stress]` marker)
-- optional: [IndexTTS](https://github.com/index-tts/index-tts) in its own `uv` environment, for voices set to it
-- Unreal Engine **5.3** (Epic Games Launcher): `tools/VOEncoder` uses it to encode Bink Audio
-- [vgmstream](https://github.com/vgmstream/vgmstream) CLI in `tools/vgmstream/` (decodes the Korean clips)
-- an Oodle decompression DLL (`oo2core_9_win64.dll`) to read the game's paks. It is not included; many
-  Unreal Engine games ship one in their install folder.
+1. **Read the game.** The dialogue, the speakers and the original Korean clips come from your own install. The
+   repository contains no game data.
+2. **Generate.** CosyVoice 3 speaks each English line in its character's voice. Lines without subtitles (combat
+   shouts, emotes) are transcribed from the Korean first, and the English is written to match.
+3. **Check.** Whisper listens to every take and flags wrong, missing or garbled words, and lines far longer or
+   shorter than the Korean.
+4. **Level.** Every voice is brought to the same loudness as the Korean voices, with a limiter so nothing clips.
+5. **Put it in the game.** The audio is encoded to the game's own format (Bink Audio, through Unreal Engine 5.3) and
+   placed inside the game's original sound assets. The timing data stays intact, and the lip-sync keys are stretched
+   to the English length. Everything is then packed into a single mod pak.
 
-## Setup
+### The tooling
 
-1. Copy `config.example.json` to `config.local.json` and fill it in (game folder, tool and model paths). That file
-   is ignored by git.
-2. **AES key**: the game's paks are encrypted. Get the key from your own copy of the game, for example with
-   [AESDumpster](https://github.com/GHFear/AESDumpster) run on the game's `*-Win64-Shipping.exe`, and put it
-   in `aes_key` (`0x` + 64 hex digits). The key is not distributed here.
-3. Build the line list from your game: `python -I tools/build_lines.py` (writes `voiced_lines.csv`).
+A big part of this project is the tooling around the voices, not just the voices themselves:
 
-## Making the voice-over
+- **VO Studio** (`tools/studio.py`) is a local web app for reviewing the whole voice-over. It lists every line with
+  its English and Korean audio side by side, plus Whisper's transcript and automatic hints. From there you can flag
+  lines, make new takes with different wording or delivery and pick the best one. It also has a casting page for
+  designing and comparing character voices, and a page for checking how names are pronounced. It runs in your browser,
+  on your PC or from another device on your network.
+- **Working with the game's files:** reading the encrypted paks, writing new ones, grafting English audio into the
+  game's sound assets (including streamed and per-language copies), retiming lip-sync, and editing the voice tables.
+- **A UE4SS probe** that worked out how the dialogue box draws its text, which made the voice mod possible.
 
-```
-python -I tools/run_fast.py            # voice everything; resumable after a crash or power cut
-python -I tools/run_fast.py --status   # progress
-python -I tools/run_fast.py --rescan   # after changing voices, overrides or text rules
-python -I tools/run_fast.py --quest C2_MQ012 --generate-only   # one quest folder, for review in the studio
-```
-Each line goes through **select → extract → decode → generate → encode → graft**, and the result is packed as
-`build/zz_EnglishVO-WindowsClient_P.pak`. Copy it to `<game>/DS/Content/Paks/` with the game closed;
-delete it to uninstall. Every step skips work that is already up to date, so reruns only redo what changed.
+To build the voice-over yourself, see **[DEVELOPMENT.md](DEVELOPMENT.md)**.
 
-| Step | What it does | Tool |
-|---|---|---|
-| select | lines with English text and a cast voice; applies the overrides below and the engine's text rules | `vo_batch.py` |
-| extract, decode | the original Korean clips (length checks; IndexTTS follows their emotion) | `paktool.ps1`, `binka_to_ueba.py`, vgmstream |
-| generate | English speech, two workers per engine sharing the GPU; runaway takes are retried | `cosy_line.py`, `tts_line.py` |
-| encode | Bink Audio through a minimal UE 5.3 project | `VOEncoder/encode.ps1` |
-| graft | English audio into the game's own SoundWave assets | `graft_voice.py` |
-| pack | the mod pak (and the voice table, for lines the Korean game never voiced) | `pakwriter.py` |
+## Roadmap
 
-**Engines.** Each voice uses the engine its `voice.json` names (`"generation": {"engine": "CosyVoice-3"}` or
-`"IndexTTS-2.5"`); `--engine cosyvoice|indextts` uses one for every voice. CosyVoice copies its reference clip
-closely (pitch, recording quality, "s" sounds), so the reference is what to fix when a voice sounds off. Its text
-rules (`clean_text_cosy` in `tools/vo_batch.py`) drop dashes and stutters, write all-caps words in normal case,
-turn written laughter into `[laughter]` (four takes; the extras go to the studio to pick from) and respell names
-from `voices/pronounce_cosy.csv`.
+1. **0.1.0:** story and quest dialogue, the voice banks, and the empty voice rows.
+2. **Lip-sync:** English mouth shapes made from the English audio.
+3. **The voice mod:** voicing the dialogue the Korean release never narrated.
 
-**Your picks.** A take you choose is pinned and kept until its line's text changes. Generation is random, so
-picks cannot be remade by rerunning; back them up:
-```
-python -I tools/vo_batch.py export-picks picked_takes.zip
-python -I tools/vo_batch.py import-picks picked_takes.zip
-```
+## Credits
 
-## Reviewing: the studio
-
-```
-python -I tools/studio.py              # http://127.0.0.1:8766/  (--host 0.0.0.0 to use it from another PC)
-```
-- **Lines**: every line with its English and Korean audio, automatic hints (length far off the Korean, words
-  Whisper heard differently) and your flags, notes and "revisit later" marks. For the selected line you can make
-  new takes (text, engine, delivery instruction or emotion, how many); each is transcribed by Whisper and shown
-  next to the others. **Use** puts a take in place and pins it (`work/wav`, the old take kept in
-  `work/prev_takes`, the wording in `voices/spoken_text.csv`); nothing is packed until `run_fast.py --rescan`.
-- **Names**: one voice says every name in `voices/names_check.txt`; mark the wrong ones, try respellings and
-  save the one that works to `voices/pronounce_cosy.csv`.
-- **Casting**: each character's portrait, description and reference clip, with versions of the clip to compare
-  (`tools/clean_reference.py`: de-essed, lower pitch). **Try all versions** makes CosyVoice takes of each;
-  **Use this** makes one the reference. The NPC pool is listed too.
-- **Queue**: takes being generated or scored, and failures.
-
-The engines run as workers that keep their model loaded (2–4 s a take) and stop after 20 idle minutes.
-Text tricks for a take: `[pause 0.4]` (silence there), `[natural 0.25]` (keep only takes that pause there by
-themselves), `*word*` (keep only takes that stress the word), `[laughter]`, `first | second` (IndexTTS: said
-apart, then joined). Scripts add takes with `tools/studio_cli.py` (`gen spec.json`, `add <line> <wav>`,
-`wait <label>`).
-
-From the command line:
-```
-<voice-design venv>\Scripts\python.exe -I tools/asr_check.py   # Whisper check of every new line
-python -I tools/fix_lines.py           # regenerate the lines you flagged: best of 4 takes, picked by Whisper
-```
-
-## The cast and the overrides
-
-| File | What it holds |
-|---|---|
-| `voices/<name>/reference.wav`, `voice.json` | each character's voice (synthetic, designed with Qwen3-TTS VoiceDesign), its transcript and engine |
-| `voices/cast.json` | all characters and their voice descriptions |
-| `voices/npc_pool.json`, `voices/pool/` | which NPCs share a pool voice; `npc_voices.py` derives per-NPC variants |
-| `voices/line_speakers.csv` | lines whose subtitle names the wrong speaker ("???") |
-| `voices/spoken_text.csv` | wording, emotion or delivery an engine says better than the subtitle (the subtitle is unchanged); a row is for one engine |
-| `voices/pronounce_cosy.csv` | respellings CosyVoice pronounces right ("Aria" → "Ahria") |
-| `voices/line_text.csv` | text for clips whose subtitle is empty in the game |
-| `voices/extra_lines.csv` | lines the Korean game never voiced (new assets, added to the voice table) |
-| `voices/crowd_lines.json` | crowd lines, mixed from several designed voices (`crowd_lines.py`) |
-
-## Third-party software
-
-This repository only calls these projects; it does not include them or their models. Please follow their
-licences, in particular for the model weights:
-[CosyVoice](https://github.com/FunAudioLLM/CosyVoice),
-[IndexTTS](https://github.com/index-tts/index-tts),
-[wav2vec2](https://huggingface.co/facebook/wav2vec2-base-960h),
-[Parselmouth / Praat](https://github.com/YannickJadoul/Parselmouth) (GPL-3.0),
-[Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS),
-[Whisper](https://github.com/openai/whisper),
-[vgmstream](https://github.com/vgmstream/vgmstream),
-Unreal Engine (Epic Games EULA), Oodle (RAD Game Tools / Epic Games).
-
-`studio/web/vendor/preact-htm.js` is the standalone build of [htm](https://github.com/developit/htm)
-(Apache-2.0) with [Preact](https://github.com/preactjs/preact) (MIT), included unchanged.
+Built on [CosyVoice](https://github.com/FunAudioLLM/CosyVoice), [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS),
+[Whisper](https://github.com/openai/whisper), [vgmstream](https://github.com/vgmstream/vgmstream),
+[UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) and Unreal Engine. The full list, with licences, is in
+[DEVELOPMENT.md](DEVELOPMENT.md#third-party-software).
 
 DragonSword Awakening and its content belong to their respective owners.
