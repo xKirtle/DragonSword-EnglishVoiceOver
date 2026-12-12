@@ -123,6 +123,19 @@ from the game's text, so it isn't committed). How the dialogue panel is read is 
 `main.lua`; `tools/ue4ss/VOProbe` is the probe that found it. To try it, install UE4SS into
 `<game>\DS\Binaries\Win64\` and copy the `EnglishVO` folder into UE4SS's `Mods\` with an empty `enabled.txt`.
 
+## Cutscenes
+
+Each cutscene plays one mixed voice track (`Sound/Cutscene/<scene>/DS_VOC_<scene>_<date>`), not per-line clips.
+`tools/cutscenes.py` voices it: `scan` and `transcribe` read the tracks, `plan <track> <scene>` matches the subtitles
+to the Korean speech (sounds with no subtitle become "effort" lines, and `who` guesses their speaker), the studio
+takes the picks, `mix <track>` puts the English takes in place over the Korean track and `build` grafts the result.
+The tracks are stereo: the encoder and the graft keep each asset's channel count.
+
+**Playing a cutscene on demand:** `tools/ue4ss/CutscenePlayer` is a development mod (not in the release). Copy it into
+UE4SS's `Mods\` with an empty `enabled.txt`, then in the game console type `cs` to list the cutscenes, `cs <part of a
+name>` to play one, `cs stop` to stop it; F7 replays the last one. The sound is right anywhere; the scenery only near
+where the scene takes place. `python -I tools/cutscenes.py ue4ss` regenerates its list.
+
 ## Reviewing: the studio
 
 ```

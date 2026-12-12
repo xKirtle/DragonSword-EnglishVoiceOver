@@ -12,6 +12,7 @@ Usage:
   <voice-design python> -I tools/cutscenes.py plan <track> <scene>   split a scene track into lines (lines.json)
   <IndexTTS python> -I tools/cutscenes.py who <track>              guess who makes each wordless sound
   <voice-design python> -I tools/cutscenes.py mix <track>            the English scene track from the picked takes
+  python -I tools/cutscenes.py ue4ss                                 the cutscene list for the CutscenePlayer dev mod
   python -I tools/cutscenes.py build                                 encode and graft the mixed tracks into build/root
 """
 import glob, json, os, re, shutil, subprocess, sys
@@ -360,6 +361,24 @@ def config_get(k):
     return config.get(k)
 
 
+def ue4ss_list():
+    """tools/ue4ss/CutscenePlayer/Scripts/cutscenes.lua: every cutscene sequence that plays a scene voice track, for
+    the development mod that plays a cutscene on demand (asset paths only, no game text)."""
+    seqs = {}
+    for t in json.load(open(TRACKS, encoding="utf-8")):
+        for u in t.get("used_by") or []:
+            path = "/Game/" + u[:-len(".uasset")]; name = path.rsplit("/", 1)[1]
+            seqs.setdefault(name, {"path": f"{path}.{name}", "tracks": []})["tracks"].append(t["v"].rsplit("/", 1)[1])
+    out = os.path.join(ROOT, "tools", "ue4ss", "CutscenePlayer", "Scripts", "cutscenes.lua")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
+        f.write("-- Written by tools/cutscenes.py ue4ss: the cutscenes that play a scene voice track.\nreturn {\n")
+        for n in sorted(seqs):
+            f.write(f'    {{ name = "{n}", path = "{seqs[n]["path"]}", voice = "{", ".join(seqs[n]["tracks"])}" }},\n')
+        f.write("}\n")
+    print(f"{out}: {len(seqs)} cutscenes")
+
+
 def entries(seconds):
     """Line-list entries for the studio (the fields of build_line_review.build), folder "CS_<scene>".
     The Korean length shown ("ks") is the line's slot: from its Korean start to the next sound in the scene, the
@@ -387,6 +406,6 @@ if __name__ == "__main__":
         sys.path.insert(0, os.path.join(ROOT, "tools")); who(sys.argv[2]); sys.exit()
     if len(sys.argv) == 3 and sys.argv[1] == "mix":
         mix(sys.argv[2]); sys.exit()
-    cmds = {"scan": scan, "transcribe": transcribe, "build": build}
+    cmds = {"scan": scan, "transcribe": transcribe, "build": build, "ue4ss": ue4ss_list}
     if len(sys.argv) < 2 or sys.argv[1] not in cmds: sys.exit(__doc__)
     cmds[sys.argv[1]]()
