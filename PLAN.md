@@ -89,13 +89,20 @@ Options, cheapest first:
 
 ## Later
 
-- **55 profile monologues stay Korean in the first draft (12 Dec):** the System Like/Hate/Hobby/Relationship/Worry
-  clips are streamed SoundWaves whose audio is split into several bulk chunks, and `graft_voice.py` only grafts
-  single-chunk assets. Their English takes are picked; `vo_batch.bank_lines` skips them (`chunked()`). To include
-  them, graft with the chunk table rewritten (the .uexp lists each chunk's size; the .uasset has one bulk entry per
-  chunk) or encode them with the same chunking as the game.
+- **Verify in game (fixed 12 Dec, untested):**
+  - Character-switch lines played Korean because the playable characters' voice banks also ship as localized copies
+    (`L10N/en`, `ja-JP`, `ko-KR`: 4,051 each) and the game loads the one for its language. `vo_batch.extract`/`graft`
+    now graft every copy.
+  - English lines longer than the Korean were cut off at the Korean length: the game stops a line's sound when its
+    lip-sync keys (`<voice>_KO`, GeppettoDataAsset) end. `vo_batch.graft_lipsync` ships them retimed to the English
+    take (`tools/lipsync.py`); 6 assets don't parse and stay as they were.
+- **1,719 playable-character clips have no English yet** (found 12 Dec): they exist as localized assets
+  (`L10N/<culture>/Sound/Voice/PC_*`, listed in `work/l10n_voice_list.tsv`) but aren't in `work/voice_banks/clips.json`.
+  By folder: 15_Emotion/15_Emontion 722, 16_Common 365, 05_Arena 286, 00_Battle 204, 11_Mumble 46, others 96.
+  Add them to the bank list (transcribe the Korean, write English, voice per character like the other banks).
 
-- Lip-sync: the `_KO` GeppettoDataAssets hold timed phonemes. Not started.
+
+- Lip-sync: the `_KO` GeppettoDataAssets hold timed mouth-shape keys; ours are the Korean keys stretched to the English length (see tools/lipsync.py). Real English visemes would need the keys made from our audio.
 - The 36 quest clips that no dialogue table references.
 
 ## Done

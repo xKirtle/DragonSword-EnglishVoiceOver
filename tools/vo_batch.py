@@ -323,7 +323,8 @@ def select(a, voices):
 
 def chunked(base):
     """A streamed SoundWave whose audio is split into several bulk chunks (the long profile monologues in the
-    voice banks): its .uasset has no single bulk-size pair matching the .ubulk. False if not extracted yet."""
+    voice banks): its .uasset has no single bulk-size pair matching the .ubulk. False if not extracted yet.
+    graft_voice.py handles these (graft_chunked); kept for checks."""
     if not os.path.exists(base + ".uasset") or not os.path.exists(base + ".ubulk"): return False
     pair = struct.pack("<Q", os.path.getsize(base + ".ubulk")) * 2
     return open(base + ".uasset", "rb").read().count(pair) != 1
@@ -339,7 +340,6 @@ def bank_lines(voices, speaker=None):
         if not os.path.exists(side) or not os.path.exists(p(WORK, "wav", v + ".wav")): continue
         meta = json.load(open(side))
         if not meta.get("pinned"): continue
-        if chunked(p(WORK, "game", v)): continue   # graft_voice.py can't graft streamed (multi-chunk) clips yet
         who = voice_banks.name(c["bank"]).replace(" (awakened)", "")
         if speaker and who != speaker: continue
         out.append({"voice": v, "speaker": who, "text": meta["text"], "reaction": False, "bank": True})
@@ -358,7 +358,44 @@ def load_extra():
 MISSING = set()   # voice paths the game has no clip for (filled by extract)
 
 
+L10N_LIST = p(WORK, "l10n_voice_list.tsv")   # paktool list of DS/Content/L10N/<culture>/Sound/Voice/*.uasset
+
+
+def l10n_variants():
+    """{voice path: [cultures]}: clips the game also ships as localized assets (L10N/en, ja-JP, ko-KR: the playable
+    characters' voice banks, 4,051 each). The game loads the copy for its current language, so each copy is grafted."""
+    if not os.path.exists(L10N_LIST):
+        with open(L10N_LIST, "w", encoding="utf-8") as f:
+            subprocess.run(["pwsh", "-NoProfile", "-File", p(T, "paktool.ps1"), "list", "-Pattern",
+                            r"^DS/Content/L10N/[^/]+/Sound/Voice/.*\.uasset$", "-PakFilter", "pakchunk20*"], stdout=f, check=True)
+    out = {}
+    for line in open(L10N_LIST, encoding="utf-8"):
+        m = re.match(r"[^\t]*\tDS/Content/L10N/([^/]+)/(Sound/Voice/.+)\.uasset\t", line)
+        if m: out.setdefault(m.group(2), []).append(m.group(1))
+    return out
+
+
 def extract(lines):
+    extract_base(lines)
+    var = l10n_variants()
+    need = [(c, l["voice"]) for l in lines if l["voice"] not in MISSING for c in var.get(l["voice"], [])
+            if not all(os.path.exists(p(WORK, "game", "L10N", c, l["voice"] + e)) for e in EXTS)]
+    if not need:
+        return
+    print(f"extract: {len(need)} localized copies from the game paks", flush=True)
+    # the whole localized voice folder (12k assets, most of them ours): a list of names would pass Windows' command-line limit
+    sh(["pwsh", "-NoProfile", "-File", p(T, "paktool.ps1"), "extract", "-Pattern", r"^DS/Content/L10N/[^/]+/Sound/Voice/",
+        "-OutDir", p(WORK, "game_raw"), "-PakFilter", "pakchunk20*"])
+    for c, v in need:
+        for e in EXTS:
+            src = p(WORK, "game_raw", "DS", "Content", "L10N", c, v + e)
+            if not os.path.exists(src):
+                sys.exit(f"missing after extract: {src}")
+            os.makedirs(os.path.dirname(p(WORK, "game", "L10N", c, v + e)), exist_ok=True)
+            shutil.copyfile(src, p(WORK, "game", "L10N", c, v + e))
+
+
+def extract_base(lines):
     need = [l for l in lines if not l.get("extra") and not all(os.path.exists(p(WORK, "game", l["voice"] + e)) for e in EXTS)]
     if not need:
         return
@@ -515,6 +552,9 @@ def run_jobs(lines, jobs):
             print("generate: FLAGGED for listening (no clean take):\n  " + open(flags, encoding="utf-8").read().replace("\n", "\n  "), flush=True)
 
 
+LEVEL_VERSION = "limiter -15"   # part of the cook key: changing how level.py shapes audio re-encodes
+
+
 def level_gains(lines):
     """{voice: gain dB} from tools/level.py: one gain per voice design (engine + reference), peaks kept under -1 dBFS."""
     voices = load_voices(); job = {"all": []}
@@ -543,7 +583,7 @@ def encode(lines, quality):
     for l in lines:
         l["gain"] = gain.get(l["voice"], 0.0)
         side = p(WORK, "cooked", l["voice"] + ".json")
-        key = sha(l["hash"], quality, l["gain"])
+        key = sha(l["hash"], quality, l["gain"], LEVEL_VERSION)
         l["ckey"] = key
         if not (os.path.exists(side) and json.load(open(side))["key"] == key):
             stale.append(l)
@@ -572,16 +612,54 @@ def encode(lines, quality):
         json.dump({"key": l["ckey"]}, open(p(WORK, "cooked", l["voice"] + ".json"), "w"))
 
 
+LIPSYNC_RAW = p(WORK, "lipsync_raw", "DS", "Content")   # the game's Korean lip-sync assets (<voice>_KO)
+
+
+def bink_seconds(base):
+    k = open(base + ".uexp", "rb").read(); t = k.find(b"ABEU")
+    rate, n = struct.unpack_from("<II", k, t + 8)
+    return n / rate
+
+
+def graft_lipsync(lines):
+    """Ship each dialogue line's lip-sync asset retimed to the English take. The game stops a line's sound when its
+    lip-sync keys end (at the Korean length), which cut off English lines that run longer (1,498 of them, Dec 2026)."""
+    import lipsync
+    if not os.path.isdir(p(LIPSYNC_RAW, "Sound", "Voice", "Quest_Voice")):
+        sh(["pwsh", "-NoProfile", "-File", p(T, "paktool.ps1"), "extract", "-Pattern", r"/Quest_Voice/.*_KO\.(uasset|uexp)$",
+            "-OutDir", p(WORK, "lipsync_raw"), "-PakFilter", "pakchunk8*"])
+    n = skipped = 0
+    for l in lines:
+        src = p(LIPSYNC_RAW, l["voice"] + "_KO")
+        if l.get("extra") or l["voice"] in MISSING or not os.path.exists(src + ".uexp"): continue
+        ko, en = bink_seconds(p(WORK, "game", l["voice"])), bink_seconds(p(WORK, "cooked", l["voice"]))
+        e = open(src + ".uexp", "rb").read()
+        try:
+            out = lipsync.retime(e, en / ko)
+            if lipsync.times(out)[-1] < en + 0.1:   # the sound plays until the last key: end it after the English
+                out = lipsync.set_last(out, en + 0.1)
+        except AssertionError:
+            skipped += 1; continue
+        dst = p(BUILD, "root", l["voice"] + "_KO"); os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copyfile(src + ".uasset", dst + ".uasset"); open(dst + ".uexp", "wb").write(out); n += 1
+    print(f"lip-sync: {n} assets retimed to the English length ({skipped} unreadable, left Korean)", flush=True)
+
+
 def graft(lines):
+    import graft_voice
+    var = l10n_variants(); n = 0
     for l in lines:
         out = p(BUILD, "root", l["voice"]); os.makedirs(os.path.dirname(out), exist_ok=True)
         if l.get("extra"):   # no game asset to graft into: the editor-cooked asset is complete
             for e in EXTS:
                 shutil.copyfile(p(WORK, "cooked", l["voice"] + e), out + e)
             continue
-        subprocess.run([sys.executable, "-I", p(T, "graft_voice.py"), p(WORK, "game", l["voice"]),
-                        p(WORK, "cooked", l["voice"]), out], check=True, stdout=subprocess.DEVNULL)
-    print(f"graft: {len(lines)} lines placed in build/root", flush=True)
+        graft_voice.graft_any(p(WORK, "game", l["voice"]), p(WORK, "cooked", l["voice"]), out)
+        for c in var.get(l["voice"], []):   # the localized copies the game loads instead, per its language
+            graft_voice.graft_any(p(WORK, "game", "L10N", c, l["voice"]), p(WORK, "cooked", l["voice"]),
+                                  p(BUILD, "root", "L10N", c, l["voice"])); n += 1
+    print(f"graft: {len(lines)} lines placed in build/root, plus {n} localized copies", flush=True)
+    graft_lipsync(lines)
 
 
 VOC_TABLE = "Design/GameData/NPCDialogVocData.table"

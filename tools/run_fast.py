@@ -72,7 +72,7 @@ def main():
             def stale(l):
                 side = vb.p(vb.WORK, "cooked", l["voice"] + ".json")
                 return not os.path.exists(side) or \
-                    json.load(open(side))["key"] != vb.sha(l["hash"], a.quality, gain.get(l["voice"], 0.0))
+                    json.load(open(side))["key"] != vb.sha(l["hash"], a.quality, gain.get(l["voice"], 0.0), vb.LEVEL_VERSION)
             busy = {j["voice"].split("/")[-2] for j in jobs} | {l["voice"].split("/")[-2] for l in lines if stale(l)}
             lines = [l for l in lines if l["voice"].split("/")[-2] in busy]
             log(f"  rescan: {len(busy)} folders need work: {' '.join(sorted(busy))}")
