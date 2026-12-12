@@ -31,14 +31,14 @@ Not affiliated with the game's developer or publisher.
 
 ## Installing
 
-**With Vortex:** click **Mod Manager Download** on the mod's [Nexus Mods](https://www.nexusmods.com) page, then
-enable the mod in Vortex.
+**With Vortex:** click **Mod Manager Download** on the mod's [Nexus Mods page](https://www.nexusmods.com/dragonswordawakening/mods/351), then enable the mod
+in Vortex.
 
 **By hand:**
 
 1. Download `DragonSword-EnglishVoiceOver-<version>.zip` from the
-   [Releases](https://github.com/xKirtle/DragonSword-EnglishVoiceOver/releases) page or from Nexus Mods (the same
-   file).
+   [Releases](https://github.com/xKirtle/DragonSword-EnglishVoiceOver/releases) page or from
+   [Nexus Mods](https://www.nexusmods.com/dragonswordawakening/mods/351) (the same file).
 2. Close the game.
 3. Extract the zip into the game's main folder, the one that contains the `DS` folder. In Steam: right-click
    DragonSword Awakening → **Manage → Browse local files**. The pak ends up in `DS\Content\Paks\`. With the default
