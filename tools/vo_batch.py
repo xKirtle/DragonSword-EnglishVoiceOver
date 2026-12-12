@@ -21,7 +21,7 @@ They can't be remade by rerunning (generation is random), so back them up:
 Wordless lines ('.....') become short reactions ('Haah...', 'Hmm...', 'Uh...', 'Hm?') chosen per line in
 voices/reactions.csv (default by rule); a line with no text in either language keeps the Korean original.
 """
-import argparse, csv, hashlib, json, os, re, shutil, subprocess, sys, time
+import struct, argparse, csv, hashlib, json, os, re, shutil, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config  # noqa: E402  (config.local.json)
 
@@ -321,6 +321,14 @@ def select(a, voices):
     return lines, keep_ko, uncast
 
 
+def chunked(base):
+    """A streamed SoundWave whose audio is split into several bulk chunks (the long profile monologues in the
+    voice banks): its .uasset has no single bulk-size pair matching the .ubulk. False if not extracted yet."""
+    if not os.path.exists(base + ".uasset") or not os.path.exists(base + ".ubulk"): return False
+    pair = struct.pack("<Q", os.path.getsize(base + ".ubulk")) * 2
+    return open(base + ".uasset", "rb").read().count(pair) != 1
+
+
 def bank_lines(voices, speaker=None):
     """Voice-bank clips (callouts, grunts: Sound/Voice/PC_*, Mon_*...) whose English take is in use in the studio:
     packed like dialogue, at their character's dialogue level. Clips with no take in use keep the Korean."""
@@ -331,6 +339,7 @@ def bank_lines(voices, speaker=None):
         if not os.path.exists(side) or not os.path.exists(p(WORK, "wav", v + ".wav")): continue
         meta = json.load(open(side))
         if not meta.get("pinned"): continue
+        if chunked(p(WORK, "game", v)): continue   # graft_voice.py can't graft streamed (multi-chunk) clips yet
         who = voice_banks.name(c["bank"]).replace(" (awakened)", "")
         if speaker and who != speaker: continue
         out.append({"voice": v, "speaker": who, "text": meta["text"], "reaction": False, "bank": True})

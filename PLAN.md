@@ -89,6 +89,12 @@ Options, cheapest first:
 
 ## Later
 
+- **55 profile monologues stay Korean in the first draft (12 Dec):** the System Like/Hate/Hobby/Relationship/Worry
+  clips are streamed SoundWaves whose audio is split into several bulk chunks, and `graft_voice.py` only grafts
+  single-chunk assets. Their English takes are picked; `vo_batch.bank_lines` skips them (`chunked()`). To include
+  them, graft with the chunk table rewritten (the .uexp lists each chunk's size; the .uasset has one bulk entry per
+  chunk) or encode them with the same chunking as the game.
+
 - Lip-sync: the `_KO` GeppettoDataAssets hold timed phonemes. Not started.
 - The 36 quest clips that no dialogue table references.
 
