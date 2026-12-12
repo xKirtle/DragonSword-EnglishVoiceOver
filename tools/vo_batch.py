@@ -316,7 +316,25 @@ def select(a, voices):
             uncast[r["speaker"]] = uncast.get(r["speaker"], 0) + 1
         else:
             lines.append(r)
+    if getattr(a, "banks", False) and not (a.quest or a.wordless_only):
+        lines += bank_lines(voices, a.speaker)
     return lines, keep_ko, uncast
+
+
+def bank_lines(voices, speaker=None):
+    """Voice-bank clips (callouts, grunts: Sound/Voice/PC_*, Mon_*...) whose English take is in use in the studio:
+    packed like dialogue, at their character's dialogue level. Clips with no take in use keep the Korean."""
+    import voice_banks
+    out = []
+    for c in voice_banks.load():
+        v = c["v"]; side = p(WORK, "wav", v + ".json")
+        if not os.path.exists(side) or not os.path.exists(p(WORK, "wav", v + ".wav")): continue
+        meta = json.load(open(side))
+        if not meta.get("pinned"): continue
+        who = voice_banks.name(c["bank"]).replace(" (awakened)", "")
+        if speaker and who != speaker: continue
+        out.append({"voice": v, "speaker": who, "text": meta["text"], "reaction": False, "bank": True})
+    return out
 
 
 def load_extra():
@@ -374,6 +392,15 @@ def generate(lines, voices, force):
     run_jobs(lines, jobs)
 
 
+def same_words(a, b):
+    """Texts equal but for the engine's tags: ElevenLabs takes say [laughs]/[exhales] where CosyVoice text has
+    [laughter]/[breath], and the "|" segment marks are CosyVoice's alone."""
+    n = lambda t: re.sub(r"\s+", " ", (t or "").replace("[laughter]", "[laughs]").replace("[breath]", "[exhales]").replace("|", " ")).strip()
+    if n(a) == n(b): return True
+    import difflib   # a respelling or a capital letter ("Tsk" said as "Tesk") is not a new line: keep the pick
+    return difflib.SequenceMatcher(None, n(a).lower(), n(b).lower()).ratio() >= 0.95
+
+
 def plan(lines, voices, force, keep_pinned=True):
     """Set each line's hash, write silent lines and crowd mixes, and return the TTS jobs still to do."""
     crowd = [l for l in lines if l.get("crowd")]
@@ -384,6 +411,8 @@ def plan(lines, voices, force, keep_pinned=True):
     jobs = []
     for l in lines:
         if l.get("crowd"): continue
+        if l.get("bank"):   # a voice-bank take picked in the studio (bank_lines): nothing to generate
+            l["hash"] = json.load(open(p(WORK, "wav", l["voice"] + ".json")))["hash"]; continue
         v = voices[l["speaker"]]; g = v["generation"]
         ko = p(WORK, "ko", l["voice"] + ".wav")
         cosy = engine_of(v) == "cosyvoice"
@@ -408,7 +437,7 @@ def plan(lines, voices, force, keep_pinned=True):
                             *([l.get("seg_emo"), l.get("gap")] if "|" in l["text"] else []))
         side = p(WORK, "wav", l["voice"] + ".json")
         meta = json.load(open(side)) if os.path.exists(side) else {}
-        if keep_pinned and meta.get("pinned") and meta.get("text") == l["text"] and os.path.exists(p(WORK, "wav", l["voice"] + ".wav")):
+        if keep_pinned and meta.get("pinned") and same_words(meta.get("text"), l["text"]) and os.path.exists(p(WORK, "wav", l["voice"] + ".wav")):
             l["hash"] = meta["hash"]; continue   # a take the user approved: keep it until its text changes
         if not force and meta.get("hash") == l["hash"] \
                 and os.path.exists(p(WORK, "wav", l["voice"] + ".wav")):
@@ -480,16 +509,23 @@ def run_jobs(lines, jobs):
 def level_gains(lines):
     """{voice: gain dB} from tools/level.py: one gain per voice design (engine + reference), peaks kept under -1 dBFS."""
     voices = load_voices(); job = {"all": []}
-    for l in lines:
+    # each voice's median comes from ALL its lines, not just the ones being encoded now (encode() runs a batch of
+    # folders at a time, and a gain must not depend on which batch a line falls in)
+    class Every: quest = None; speaker = None; wordless_only = False; banks = True
+    want = {l["voice"] for l in lines}
+    every = {l["voice"]: l for l in select(Every, voices)[0]}
+    every.update({l["voice"]: l for l in lines})
+    for l in every.values():
         side = p(WORK, "wav", l["voice"] + ".json")
         eng = (json.load(open(side)).get("engine") if os.path.exists(side) else None) or "batch"
         ref = voices.get(l.get("speaker"), {}).get("ref_path")
         group = None if l.get("crowd") or not ref else f"{eng}:{os.path.dirname(ref)}"
-        job["all"].append({"voice": l["voice"], "group": group})
+        job["all"].append({"voice": l["voice"], "group": group, "follow": bool(l.get("bank"))})
     f = p(WORK, "level_job.json"); json.dump(job, open(f, "w"))
     r = subprocess.run([VOICEDESIGN_PY, "-I", p(T, "level.py"), "gains", f], capture_output=True, text=True)
     if r.returncode: sys.exit("level.py failed: " + r.stderr[-500:])
-    return json.loads(r.stdout.strip().splitlines()[-1])
+    out = json.loads(r.stdout.strip().splitlines()[-1])
+    return {v: g for v, g in out.items() if v in want}
 
 
 def encode(lines, quality):

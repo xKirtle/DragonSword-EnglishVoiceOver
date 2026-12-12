@@ -23,7 +23,7 @@ from run_all import DONE, FLAGS, log, folders
 
 
 class A:
-    quest = None; speaker = None; wordless_only = False
+    quest = None; speaker = None; wordless_only = False; banks = True   # banks: in-use voice-bank takes too
 
 
 def ready(l):
@@ -68,9 +68,11 @@ def main():
         vb.decode(lines)
         jobs = vb.plan(lines, voices, False)
         if a.rescan:   # keep only folders with something to generate or re-encode
+            gain = vb.level_gains(lines)   # the cook key includes each line's leveling gain (vb.encode)
             def stale(l):
                 side = vb.p(vb.WORK, "cooked", l["voice"] + ".json")
-                return not os.path.exists(side) or json.load(open(side))["key"] != vb.sha(l["hash"], a.quality)
+                return not os.path.exists(side) or \
+                    json.load(open(side))["key"] != vb.sha(l["hash"], a.quality, gain.get(l["voice"], 0.0))
             busy = {j["voice"].split("/")[-2] for j in jobs} | {l["voice"].split("/")[-2] for l in lines if stale(l)}
             lines = [l for l in lines if l["voice"].split("/")[-2] in busy]
             log(f"  rescan: {len(busy)} folders need work: {' '.join(sorted(busy))}")

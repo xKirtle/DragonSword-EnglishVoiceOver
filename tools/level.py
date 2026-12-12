@@ -40,14 +40,14 @@ def gains(job):
         if not os.path.exists(p): continue
         m = os.path.getmtime(p); c = cache.get(it["voice"])
         if not c or c[0] != m: c = cache[it["voice"]] = [m, *measure(p)]
-        lv[it["voice"]] = (it["group"], c[1], c[2])
+        lv[it["voice"]] = (it["group"], c[1], c[2], it.get("follow"))
     json.dump(cache, open(CACHE + ".tmp", "w")); os.replace(CACHE + ".tmp", CACHE)
     by = {}
-    for g, s, _ in lv.values():
-        if g and s is not None: by.setdefault(g, []).append(s)
+    for g, s, _, follow in lv.values():   # voice-bank clips (follow) take their voice's dialogue gain
+        if g and s is not None and not follow: by.setdefault(g, []).append(s)
     voice_gain = {g: float(np.clip(TARGET - np.median(s), -MAX_GAIN, MAX_GAIN)) for g, s in by.items() if len(s) >= 5}
     out = {}
-    for v, (g, s, peak) in lv.items():
+    for v, (g, s, peak, _) in lv.items():
         gain = voice_gain.get(g, 0.0) if s is not None else 0.0
         if peak is not None: gain = min(gain, CEILING - peak)
         out[v] = float(np.floor(gain * 10) / 10)   # rounded down: never past the ceiling

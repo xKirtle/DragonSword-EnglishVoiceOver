@@ -15,6 +15,25 @@ subtitles; this pipeline voices every subtitled line in English and packs it as 
 Not affiliated with the game's developer or publisher. This repository contains **no game data**: the
 dialogue, Korean audio and game assets are read from your own install at build time.
 
+## Installing the mod
+
+You only need this section to play with a ready-made pak; building it yourself is described below.
+
+1. Download `zz_EnglishVO-WindowsClient_P.pak` from the
+   [Releases](https://github.com/xKirtle/DragonSword-EnglishVoiceOver/releases) page.
+2. Close the game.
+3. Copy the pak into the game's `DS\Content\Paks\` folder. In Steam: right-click DragonSword Awakening →
+   **Manage → Browse local files**, then open `DS\Content\Paks`. With the default Steam library that is
+   `C:\Program Files (x86)\Steam\steamapps\common\DragonSword  Awakening\DS\Content\Paks` (the folder name
+   has two spaces).
+4. Start the game. Keep the game's voice language on Korean: the mod replaces the Korean voice clips, so
+   English voices play wherever the Korean ones would.
+
+**Uninstall:** delete the pak from `DS\Content\Paks`. **Update:** replace it with the newer one. If Steam
+verifies or updates the game files, check the pak is still there.
+
+Lines the mod doesn't cover yet (a few monster voices, for example) stay in Korean.
+
 ## What you need
 
 - Windows, an NVIDIA GPU (developed on an RTX 4090, 24 GB; generation needs roughly 6–8 GB per worker)
