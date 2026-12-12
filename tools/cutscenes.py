@@ -151,6 +151,62 @@ def hangul(s):
     return re.sub(r"[^가-힣A-Za-z0-9]", "", s)
 
 
+SPLIT_OVER = 6.0    # a speech run longer than this (seconds) is split at Whisper's sentence timestamps
+MEMOS = os.path.join(WORK, "cutscenes", "memos.json")   # track -> its subtitle scene(s); table labels, so not in git
+
+
+def plan_all():
+    """plan every used track not planned yet, with its subtitle scenes from memos.json."""
+    memos = json.load(open(MEMOS, encoding="utf-8"))
+    done = {l["track"] for l in (json.load(open(LINES, encoding="utf-8")) if os.path.exists(LINES) else [])}
+    for t in json.load(open(TRACKS, encoding="utf-8")):
+        if t.get("used_by") and t["v"] not in done:
+            print(f"\n== {t['v'].rsplit('/', 1)[1]} ({t['sec']:.1f} s) scenes: {memos.get(t['v'], '') or '(none)'}", flush=True)
+            plan(t["v"], memos.get(t["v"], ""))
+
+
+CLIP_MIN = 0.75     # a source clip correlating this well with part of a track is placed there
+
+
+def _minus(a, b, taken, shortest=0.15):
+    """The parts of [a, b] outside every (start, end) in taken, each at least `shortest` long."""
+    parts = [(a, b)]
+    for c, d in taken:
+        parts = [p for x, y in parts for p in ((x, min(y, c)), (max(x, d), y)) if p[1] - p[0] > 0]
+    return [(x, y) for x, y in parts if y - x >= shortest]
+
+
+def clip_runs(w, sr):
+    """Where the source clips (CutVoc_<speaker>, clips.json, with their Whisper text) sit in a track: runs
+    {start, end, ko, clip} for each clip found at CLIP_MIN or better, overlapping ones dropped (best first)."""
+    import numpy as np, librosa
+    tr = librosa.resample(np.asarray(w, dtype="float32"), orig_sr=sr, target_sr=8000)
+    c2 = np.concatenate([[0], np.cumsum(tr.astype("float64") ** 2)]); c1 = np.concatenate([[0], np.cumsum(tr.astype("float64"))])
+    found = []
+    for c in json.load(open(CLIPS, encoding="utf-8")):
+        seg = _mono(os.path.join(WORK, "ko", c["v"] + ".wav")); n = len(seg)
+        if n < 400 or n >= len(tr): continue
+        seg = seg - seg.mean(); es = float(seg @ seg)
+        L = 1 << int(np.ceil(np.log2(len(tr) + n)))
+        x = np.fft.irfft(np.fft.rfft(tr, L) * np.conj(np.fft.rfft(seg, L)), L)[:len(tr) - n + 1]
+        var = (c2[n:] - c2[:-n]) - (c1[n:] - c1[:-n]) ** 2 / n
+        r = np.abs(x / (np.sqrt(np.maximum(var, 0.1 * es)) * np.sqrt(es))); i = int(r.argmax())
+        if r[i] >= CLIP_MIN:
+            # the clip's own sound inside it (its file has silence around the speech)
+            a, b = voice_banks_span(seg) or (0, n / 8000)
+            found.append({"start": round(i / 8000 + a, 2), "end": round(i / 8000 + b, 2), "ko": c.get("ko", ""),
+                          "clip": c["v"], "score": round(float(r[i]), 3)})
+    out = []
+    for f in sorted(found, key=lambda f: -f["score"]):
+        if all(f["end"] <= o["start"] or f["start"] >= o["end"] for o in out): out.append(f)
+    return sorted(out, key=lambda f: f["start"])
+
+
+def voice_banks_span(seg, sr=8000):
+    sys.path.insert(0, os.path.join(ROOT, "tools")); import voice_banks
+    return voice_banks.sound_span(seg, sr)
+
+
 def plan(track, memo):
     """Split a scene track into lines: its speech runs, matched to the scene's subtitle rows by their Korean text.
     Rows in the same run by the same speaker are one line; a run no row matches is wordless (a scream, a gasp) and
@@ -161,14 +217,24 @@ def plan(track, memo):
     from transformers import pipeline
     asr = pipeline("automatic-speech-recognition", model=config.get("whisper_model"), dtype=torch.float16, device="cuda")
     w, sr = sf.read(os.path.join(WORK, "ko", track + ".wav")); w = w.mean(1) if w.ndim > 1 else w
-    runs = []
-    for a, b in speech_runs(w, sr):
+    runs = clip_runs(w, sr)   # source clips found in the track: exact place, clean transcript
+    taken = [(r["start"], r["end"]) for r in runs]
+    for a, b in (piece for a0, b0 in speech_runs(w, sr) for piece in _minus(a0, b0, taken)):
         x = librosa.resample(w[int(max(0, a - 0.1) * sr):int((b + 0.1) * sr)].astype("float32"), orig_sr=sr, target_sr=16000)
         x = np.concatenate([np.zeros(8000, "float32"), x, np.zeros(8000, "float32")])   # Whisper misses very short clips
-        text = asr({"raw": x, "sampling_rate": 16000}, return_timestamps=b - a > 28,
-                   generate_kwargs={"language": "korean", "task": "transcribe"})["text"].strip()
-        runs.append({"start": a, "end": b, "ko": text})
-    rows = scene_rows(memo)
+        long = b - a > SPLIT_OVER
+        out = asr({"raw": x, "sampling_rate": 16000}, return_timestamps=long,
+                  generate_kwargs={"language": "korean", "task": "transcribe"})
+        if not long:
+            runs.append({"start": a, "end": b, "ko": out["text"].strip()}); continue
+        # a long run (sound under the voices never drops out): split it at Whisper's sentence timestamps
+        zero = max(0, a - 0.1) - 0.5   # where x's time 0 sits in the track
+        for c in out.get("chunks") or []:
+            t0, t1 = c["timestamp"]
+            s0 = min(max(a, zero + (t0 or 0)), b); s1 = min(max(s0, zero + t1 if t1 is not None else b), b)
+            if c["text"].strip() and s1 - s0 >= 0.08: runs.append({"start": round(s0, 2), "end": round(s1, 2), "ko": c["text"].strip()})
+    runs.sort(key=lambda r: r["start"])
+    rows = [r for m in memo.split("+") if m for r in scene_rows(m)]   # several scenes ("a+b") or none ("")
     # character-level alignment of the rows' Korean against the runs' transcripts
     R, r_of = "", []
     for i, r in enumerate(rows):
@@ -321,38 +387,110 @@ def build(quality=80):
     print(f"built {len(tracks)} scene tracks into build/root; run  python -I tools/vo_batch.py pack  next")
 
 
-WHO_MIN = 0.35      # below this the effort sounds like none of the scene's speakers (a monster? someone off-screen?)
-WHO_MARGIN = 0.05   # a best guess closer than this to the runner-up is marked for checking
+WHO_MIN = 0.35      # voice similarity below this: none of the candidates (a monster? someone off-screen?)
+WHO_MARGIN = 0.05   # a voice guess closer than this to the runner-up is marked for checking
+SOURCE_MIN = 0.8    # a source clip correlating this well (and SOURCE_MARGIN over any other speaker) is the speaker
+SOURCE_MARGIN = 0.25
+SEQS = os.path.join(WORK, "cutscenes", "seq")   # the cutscene sequences (extracted by sequence_characters)
+CLIP_SPEAKERS = {"gawron": "gauron", "onette": "ornette"}   # CutVoc_<name> spellings that differ from the voice key
+NAME_IN_ASSETS = {"gauron": ["gauron", "gawron"]}   # spellings in asset names, when not the voice key
+
+
+def _mono(path, a=None, b=None, sr_out=8000):
+    import librosa, numpy as np, soundfile as sf
+    w, sr = sf.read(path); w = w.mean(1) if w.ndim > 1 else w
+    if a is not None: w = w[int(a * sr):int(b * sr)]
+    return librosa.resample(np.asarray(w, dtype="float32"), orig_sr=sr, target_sr=sr_out)
+
+
+def _ncc(seg, clip):
+    """Best normalised cross-correlation of seg anywhere in clip (or clip in seg, when the clip is shorter)."""
+    import numpy as np
+    if len(clip) < len(seg): seg, clip = clip, seg
+    n = len(seg); seg = seg - seg.mean(); es = float(seg @ seg)
+    if n < 80 or es <= 0: return 0.0
+    L = 1 << int(np.ceil(np.log2(len(clip) + n)))
+    x = np.fft.irfft(np.fft.rfft(clip, L) * np.conj(np.fft.rfft(seg, L)), L)[:len(clip) - n + 1]
+    c2 = np.concatenate([[0], np.cumsum(clip ** 2)]); c1 = np.concatenate([[0], np.cumsum(clip)])
+    var = (c2[n:] - c2[:-n]) - (c1[n:] - c1[:-n]) ** 2 / n
+    return float(np.abs(x / (np.sqrt(np.maximum(var, 0.1 * es)) * np.sqrt(es))).max())   # quiet windows can't match
+
+
+def sequence_characters(track):
+    """The voice keys named (as whole words) in the cutscene sequences that play this track, plus lute (the player,
+    bound at run time, so never named). Extracts the sequences into SEQS the first time."""
+    import re
+    t = next(x for x in json.load(open(TRACKS, encoding="utf-8")) if x["v"] == track)
+    found = {"lute"}
+    for u in t.get("used_by") or []:
+        f = os.path.join(SEQS, "DS", "Content", u)
+        if not os.path.exists(f):
+            subprocess.run(["pwsh", "-NoProfile", "-File", os.path.join(ROOT, "tools", "paktool.ps1"), "extract",
+                            "-Pattern", re.escape(u[:-len("uasset")]) + "u", "-OutDir", SEQS], check=True, capture_output=True)
+        if not os.path.exists(f): continue
+        b = (open(f, "rb").read() + open(f[:-6] + "uexp", "rb").read()).lower()
+        for k in set(SPEAKERS.values()):
+            for name in NAME_IN_ASSETS.get(k, [k]):
+                if re.search(rb"(?<![a-z])" + name.encode() + rb"(?![a-z])", b): found.add(k)
+    return found
 
 
 def who(track):
-    """Guess who makes each wordless sound in a scene: CAMPPlus speaker embeddings (tools/voice_similarity.py,
-    run in the IndexTTS environment) of the sound, against each of the scene's speakers' Korean voice (their lines
-    in this scene and up to 8 of their Korean dialogue clips). Writes speaker and who = {candidate: similarity}."""
+    """Who makes each wordless sound (effort line) in a scene, most certain source first:
+      1. source clip: the 167 per-speaker clips the scene tracks were mixed from (CutVoc_<speaker>); a sound found in
+         one (normalised cross-correlation >= SOURCE_MIN) is that speaker's, for certain
+      2. voice: CAMPPlus speaker embeddings (tools/voice_similarity.py; run this in the IndexTTS environment) against
+         the candidates: the scene's subtitle speakers, its source clips' speakers and the characters its sequences
+         spawn. Weak on screams and pants, so these are marked who_check for the user's ear.
+    (The cutscene lip-sync tracks only replay the source clips' _lip assets, so they add nothing to 1.)
+    A speaker the user set (speaker_by "user") is kept. Writes speaker, who_by, who (scores) and who_check."""
     import random
     import numpy as np
-    here = os.getcwd(); os.chdir(config_get("indextts_dir"))   # voice_similarity's checkpoint path is relative
-    import voice_similarity as vs
-    model = vs.load_model(); os.chdir(here)
+    sys.stdout.reconfigure(encoding="utf-8")
     all_lines = json.load(open(LINES, encoding="utf-8"))
     scene = [l for l in all_lines if l["track"] == track]
-    refs = {}
-    for spk in sorted({l["speaker"] for l in scene if l.get("kind", "line") == "line" and l["speaker"]}):
-        fs = [os.path.join(WORK, "ko", l["key"] + ".wav") for l in scene if l["speaker"] == spk and l.get("kind", "line") == "line"]
-        dlg = glob.glob(os.path.join(WORK, "ko", "Sound", "Voice", "Quest_Voice", "*", f"*_{spk.replace('_', ' ').title().replace(' ', '')}.wav"))
-        random.Random(0).shuffle(dlg); fs += dlg[:8]
-        e = np.mean([vs.embed(model, f) for f in fs], axis=0); refs[spk] = e / np.linalg.norm(e)
-    sys.stdout.reconfigure(encoding="utf-8")
-    for l in scene:
-        if l.get("kind") != "effort" or not refs or l.get("speaker_by") == "user": continue   # the user's ear wins
-        e = vs.embed(model, os.path.join(WORK, "ko", l["key"] + ".wav"))
-        sims = {k: round(float(e @ v), 3) for k, v in refs.items()}
-        best = sorted(sims, key=sims.get, reverse=True)
-        l["who"] = sims
-        l["speaker"] = best[0] if sims[best[0]] >= WHO_MIN else ""
-        close = len(best) > 1 and sims[best[0]] - sims[best[1]] < WHO_MARGIN
-        l["who_check"] = bool(close or not l["speaker"])
-        print(f"{l['key'][-3:]} {l['ko']:12} -> {l['speaker'] or '(none of them)':10} {sims}{'  CHECK' if l['who_check'] else ''}")
+    efforts = [l for l in scene if l.get("kind") == "effort" and l.get("speaker_by") != "user"]
+    if not efforts: return
+    tw = os.path.join(WORK, "ko", track + ".wav")
+    clips = json.load(open(CLIPS, encoding="utf-8"))
+    cw = {c["v"]: _mono(os.path.join(WORK, "ko", c["v"] + ".wav")) for c in clips}
+    spk_of = {c["v"]: CLIP_SPEAKERS.get(c["speaker"].lower(), c["speaker"].lower()) for c in clips}
+    scene_name = track.split("/")[2]
+    cands = sequence_characters(track) | {l["speaker"] for l in scene if l.get("kind", "line") == "line" and l["speaker"]}
+    cands |= {spk_of[c["v"]] for c in clips if c["scene"] == scene_name}
+    undecided = []
+    for l in efforts:
+        seg = _mono(tw, l["start"], l["end"])
+        best = {}
+        for v, w in cw.items():
+            best[spk_of[v]] = max(best.get(spk_of[v], 0.0), _ncc(seg, w))
+        top = sorted(best, key=best.get, reverse=True)
+        if best[top[0]] >= SOURCE_MIN and best[top[0]] - best[top[1]] >= SOURCE_MARGIN:
+            l.update(speaker=top[0], who_by="source clip", who={top[0]: round(best[top[0]], 3)}, who_check=False)
+        else:
+            undecided.append(l)
+    if undecided:
+        here = os.getcwd(); os.chdir(config_get("indextts_dir"))   # voice_similarity's checkpoint path is relative
+        import voice_similarity as vs
+        model = vs.load_model(); os.chdir(here)
+        refs = {}
+        for k in sorted(cands):
+            fs = [os.path.join(WORK, "ko", l["key"] + ".wav") for l in scene if l["speaker"] == k and l.get("kind", "line") == "line"]
+            fs += [os.path.join(WORK, "ko", v + ".wav") for v in cw if spk_of[v] == k]
+            dlg = [f for name in NAME_IN_ASSETS.get(k, [k]) for f in
+                   glob.glob(os.path.join(WORK, "ko", "Sound", "Voice", "Quest_Voice", "*", f"*_{name.replace('_', ' ').title().replace(' ', '')}.wav"))]
+            random.Random(0).shuffle(dlg); fs += dlg[:8]
+            if fs:
+                e = np.mean([vs.embed(model, f) for f in fs[:16]], axis=0); refs[k] = e / np.linalg.norm(e)
+        for l in undecided:
+            e = vs.embed(model, os.path.join(WORK, "ko", l["key"] + ".wav"))
+            sims = {k: round(float(e @ v), 3) for k, v in refs.items()}
+            top = sorted(sims, key=sims.get, reverse=True)
+            ok = bool(top) and sims[top[0]] >= WHO_MIN
+            l.update(speaker=top[0] if ok else "", who_by="voice" if ok else "none", who=sims, who_check=True)
+    for l in efforts:
+        print(f"{l['key'][-3:]} {l['start']:6.2f} {l['ko'][:10]:10} -> {l['speaker'] or '(no one: stays Korean?)':12} "
+              f"by {l['who_by']:11} {l['who']}")
     json.dump(all_lines, open(LINES, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
@@ -402,6 +540,8 @@ def entries(seconds):
 if __name__ == "__main__":
     if len(sys.argv) == 4 and sys.argv[1] == "plan":
         plan(sys.argv[2], sys.argv[3]); sys.exit()
+    if sys.argv[1:] == ["plan-all"]:
+        plan_all(); sys.exit()
     if len(sys.argv) == 3 and sys.argv[1] == "who":
         sys.path.insert(0, os.path.join(ROOT, "tools")); who(sys.argv[2]); sys.exit()
     if len(sys.argv) == 3 and sys.argv[1] == "mix":

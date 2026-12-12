@@ -39,6 +39,28 @@ What is left to voice, which engine does it, and in what order. Kept up to date 
 
 **A character is done when their dialogue and their voice banks (spoken callouts and grunts) are all voiced.** While a character's voice-bank scripts are being written, ElevenLabs keeps working on the next character's dialogue. One character at a time. A single task keeps the 10-at-once limit nearly full; when it finishes, the next character starts. The 11-12 Dec run split four characters over 16 agents, overflowed the limit (429s), and each agent ran out of context after about 40 lines.
 
+## On hold (12 Dec 2026): waiting for the official English VO
+
+An official English voice-over was announced for 17 Dec 2026. Spend no more ElevenLabs credits until it is out and
+the user has seen what it covers:
+- If it voices the quest dialogue, cutscenes and lip-sync, this project shifts entirely to what the game never voiced:
+  the empty voice rows (Grandpa's letter and the like) and the ~16k lines with no voice row (the UE4SS voice mod,
+  priority 5 below).
+- If it leaves gaps, pick the cutscene work up where it stopped (next section).
+
+Where the cutscene work stopped:
+- All 49 used scene tracks are planned (`cutscenes.py plan-all`, source clips placed first, then Whisper):
+  333 lines and 569 wordless sounds in `work/cutscenes/lines.json` (git-ignored, like `memos.json`, the track ->
+  subtitle scene map). The pilot (Castella's entrance) is built, accepted in game and in the local test pak.
+- `who` has run on every track: 23 sounds settled by a source clip, 289 guessed from the voice (weak, leans Lute),
+  255 close to no one. Open decision: voice only sounds with a known or guessed speaker, or all of them.
+- Ewald's 39 lines are generated (work/el_cutscenes, ~1,560 credits) and in the studio, label "cutscenes: Ewald",
+  not yet picked. Next characters one at a time; Largo and young Lute need designed voices; Viola, the Order soldier
+  and the crowd go to pools; ysera -> npc_saintess_ysera, alex -> npc_alex, grandpa -> ropie.
+- The intro flashback (young Lute and his grandfather): no Korean speech found in any intro track and its source
+  clips match nowhere. Check by ear with `cs intro` whether it is spoken at all.
+- Unplaced subtitle rows are mostly never spoken in the tracks the game plays (e.g. most of Ornette's eulogy).
+
 ## Priority order
 
 ### Top priority: cutscene voices (found 12 Dec 2026: not voiced in 0.1.0)
