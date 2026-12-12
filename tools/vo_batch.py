@@ -419,6 +419,16 @@ def extract_base(lines):
             shutil.copyfile(src, p(WORK, "game", l["voice"] + e))
 
 
+def game_channels(l):
+    """How many channels the game's asset for a line has (byte 5 of its Bink header), 1 when there's no asset.
+    Nearly all are mono; a cutscene scene track and one of Johnny's laughs are stereo, and a mono stream grafted into
+    a stereo SoundWave plays nothing at all."""
+    f = game_asset(l) + ".uexp"
+    if l.get("extra") or not os.path.exists(f): return 1
+    e = open(f, "rb").read(); k = e.find(b"ABEU")
+    return e[k + 5] if k >= 0 else 1
+
+
 def game_asset(l):
     """The game's asset for a line (no extension). Some voice-bank clips ship only as localized copies
     (L10N/<culture>/Sound/Voice/PC_*: 1,719 emotes, system, arena and skill lines, the same Korean audio in every
@@ -596,9 +606,9 @@ def encode(lines, quality):
     stale = []
     gain = level_gains(lines)
     for l in lines:
-        l["gain"] = gain.get(l["voice"], 0.0)
+        l["gain"] = gain.get(l["voice"], 0.0); l["channels"] = game_channels(l)
         side = p(WORK, "cooked", l["voice"] + ".json")
-        key = sha(l["hash"], quality, l["gain"], LEVEL_VERSION)
+        key = sha(l["hash"], quality, l["gain"], LEVEL_VERSION, *([f"{l['channels']}ch"] if l["channels"] != 1 else []))
         l["ckey"] = key
         if not (os.path.exists(side) and json.load(open(side))["key"] == key):
             stale.append(l)
@@ -607,7 +617,7 @@ def encode(lines, quality):
         return
     stage = p(os.environ["TEMP"], "VOEnc_src")
     shutil.rmtree(stage, ignore_errors=True)
-    job = {"stage": stage, "items": [{"voice": l["voice"], "gain": l["gain"]} for l in stale]}   # levelled copies
+    job = {"stage": stage, "items": [{"voice": l["voice"], "gain": l["gain"], "channels": l["channels"]} for l in stale]}   # levelled copies
     f = p(WORK, "level_job.json"); json.dump(job, open(f, "w"))
     r = subprocess.run([VOICEDESIGN_PY, "-I", p(T, "level.py"), "apply", f], capture_output=True, text=True)
     if r.returncode: sys.exit("level.py failed: " + r.stderr[-500:])

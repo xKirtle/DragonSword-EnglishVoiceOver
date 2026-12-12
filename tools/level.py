@@ -75,6 +75,9 @@ def apply(job):
         w, sr = sf.read(os.path.join(WAV, it["voice"] + ".wav"))
         dst = os.path.join(job["stage"], it["voice"] + ".wav"); os.makedirs(os.path.dirname(dst), exist_ok=True)
         x = limit(w * 10 ** (it["gain"] / 20), sr)
+        ch = it.get("channels", 1)   # the game asset's channel count: a mismatch plays silent in game
+        if ch > 1 and x.ndim == 1: x = np.repeat(x[:, None], ch, axis=1)
+        elif ch == 1 and x.ndim > 1: x = x.mean(1)
         sf.write(dst, np.clip(x, -1, 1), sr, subtype="PCM_16")
 
 

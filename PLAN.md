@@ -6,10 +6,15 @@ What is left to voice, which engine does it, and in what order. Kept up to date 
 
 1. **0.1.0:** everything so far: dialogue and voice banks on ElevenLabs, the 1,719 localized-only bank clips, the 18
    lines filled into the empty voice rows, -13 dB leveling, lip-sync retimed to the English length. The pak only; the
-   UE4SS voice mod waits for release 3. Test in game, then replace the draft's asset (still the Anne/Modan test pak)
+   UE4SS voice mod waits for release 4. Test in game, then replace the draft's asset (still the Anne/Modan test pak)
    and rewrite its notes.
-2. **Lip-sync:** English visemes made from our audio instead of the Korean keys stretched (see Later).
-3. **The voice mod at scale** (priority 5): the ~16k lines with no voice row, with UE4SS install steps.
+2. **Cutscenes dialogue:** the 49 scene voice tracks (see "Top priority: cutscene voices"). Pilot: Castella's
+   entrance, built and installed 12 Dec, waiting for the in-game test.
+3. **Lip-sync:** English visemes made from our audio instead of the Korean keys stretched (see Later). Shelved
+   12 Dec for the cutscene voices: the work is in `git stash` ("lip-sync: English visemes from MFA..."): asset
+   writer, `tools/visemes.py` (Montreal Forced Aligner, installed in the conda env `mfa`), `graft_lipsync` changes
+   and notes.
+4. **The voice mod at scale** (priority 5): the ~16k lines with no voice row, with UE4SS install steps.
 
 ## Engines
 
@@ -35,6 +40,62 @@ What is left to voice, which engine does it, and in what order. Kept up to date 
 **A character is done when their dialogue and their voice banks (spoken callouts and grunts) are all voiced.** While a character's voice-bank scripts are being written, ElevenLabs keeps working on the next character's dialogue. One character at a time. A single task keeps the 10-at-once limit nearly full; when it finishes, the next character starts. The 11-12 Dec run split four characters over 16 agents, overflowed the limit (429s), and each agent ran out of context after about 40 lines.
 
 ## Priority order
+
+### Top priority: cutscene voices (found 12 Dec 2026: not voiced in 0.1.0)
+
+Cutscenes play in Korean: the mod never replaced their audio. `tools/cutscenes.py` (`scan`, `transcribe`) has extracted
+and transcribed everything below into `work/cutscenes/` (`tracks.json`, `clips.json`).
+
+**What plays.** Each cutscene's master LevelSequence (e.g. `Art/Cinema/World01/PC/Chap01_PC/C1_MQ01_Meet_Castella`)
+plays **one voice track for the whole scene**: `Sound/Cutscene/<scene>/DS_VOC_<scene>_<date>` (a Bink SoundWave,
+through its `_Cue`), with every line mixed in at its moment. Music and effects are a separate `DS_BGM_SFX_` track, so
+the voice track can be replaced as a whole. The master also has a SubtitleTrack (SubtitleID events) and a LipSyncTrack
+(`DsGeppettoCineLipSync`, one asset per character for the scene).
+- **Wordless sounds are voiced too** ("effort" lines E01..: screams, pants), so a redesigned voice never sits
+  next to its Korean original. `cutscenes.py who` guesses the speaker from the voice, but in the pilot it was
+  wrong on both (scream -> Lute, really Castella; panting undecided): treat it as a hint, generate an effort in
+  each likely voice and let the user's pick (saved as speaker_by "user") decide. An effort longer than its slot
+  fades out where the next line starts; it never pushes dialogue. Pilot accepted in game 12 Dec.
+- **The scene tracks are stereo.** A mono stream grafted into a stereo SoundWave plays nothing (the pilot's first
+  build was silent). `vo_batch.encode` now stages every take with the game asset's channel count, `graft_voice`
+  refuses a mismatch, and `cutscenes.mix` keeps the Korean track's channels. The same fault had left one 0.1.0
+  clip silent: Johnny's `Summon_Johnny_Voc_Laugh_01` (fixed in the next pak).
+- **54 scene tracks, 49 in use (55.4 minutes).** The 5 unreferenced ones are 2024 drafts. `tracks.json` lists which
+  assets reference each track (`used_by`).
+- The `CutVoc_<speaker>/` folders hold **167 per-line clips** (with `_lip` Geppetto assets) for about half the scenes.
+  These are sources, not what the game plays, but they're clean single-speaker audio with exact lengths: handy for
+  placing lines.
+
+**The text.** `Design/GameData/StringSceneData.table`: Memo1 = scene ("|" = same as above), Memo2 = speaker (Korean),
+SourceString = Korean, En = English (and the other languages). **390 rows in 31 scenes, 12,286 English characters**,
+plus 14 rows marked unused (미사용 대사). A row is often half a sentence ("I'm Castella." / "A mercenary."): voice
+runs of rows by the same speaker as one utterance.
+- Speakers by rows: Johnny 46, Ewald 39, Lute 37, Ysera 31, Aria 29, Ursula 29, Castella 28, Barduk 24, Alvwyn 23,
+  Ornette 21, Gauron 18, Largo 11, Lute's grandfather 10, young Lute 10, Ropie 6, Order soldier 4, King Kalsion 4,
+  Roxy 3, Alex 3, Viola 3, Kalien 3, "text cutscene" 2, Noden 2, crowd 3, Theresia 1. Check which have saved
+  ElevenLabs voices (Ewald, Largo, Ropie, Viola and Noden may not). Young Lute follows the children rule: a light
+  young adult voice.
+- 49 used tracks but only 31 subtitled scenes: find out what the other tracks hold (efforts and screams only?
+  subtitles in another table, such as StringReminiscenceData?).
+
+**Placing the lines.** Whisper on each track (with timestamps, in `tracks.json`) reads the same lines in the same
+order as the subtitle rows, but its times are rough (whole seconds, and sometimes one segment covers 30 s). Get exact
+onsets from silence detection on the track, cross-checked against the CutVoc clips where a scene has them.
+
+**Building a scene.**
+1. Pair each subtitle run with its Korean utterance (onset, length, speaker).
+2. Generate the English on ElevenLabs with the speaker's voice. That's about 12k characters, roughly 6k credits
+   through MCP or 12k through the API, before retakes. Pick takes in the studio, as for dialogue.
+3. Fit each take into its slot: it starts at the Korean onset and should end before the next line starts.
+   Options for a take that runs long: a small speed-up (up to ~10%), running into the silence after it, or a shorter
+   script.
+4. Mix the scene track (silence + the English lines at their onsets), level it to the Korean track's loudness, and
+   graft it into `DS_VOC_<scene>` with `graft_voice` (the long tracks are probably streamed: `graft_chunked`).
+5. Test in game, scene by scene.
+
+**Later: lip-sync in cutscenes.** The cine lip-sync assets follow the Korean timing, so mouths will be off under
+English. It's the same problem as the dialogue lip-sync (release 2, stashed), in a different asset
+(`Art/Cinema/.../lipsync/<char>/`).
 
 ### 0. NPC voices on ElevenLabs (in progress, 12 Dec 2026)
 

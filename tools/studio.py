@@ -26,6 +26,7 @@ import config  # noqa: E402
 import vo_batch as vb  # noqa: E402
 import build_line_review as blr  # noqa: E402
 import voice_banks  # noqa: E402
+import cutscenes  # noqa: E402
 
 ROOT = config.ROOT
 WEB = os.path.join(ROOT, "studio", "web")
@@ -187,7 +188,8 @@ class Studio:
         class A: quest = None; speaker = None; wordless_only = False
         sel = vb.select(A, self.voices)
         self.plan_lines = {l["voice"]: l for l in sel[0]}
-        self.lines = blr.build(self.voices, sel) + voice_banks.entries(blr.seconds)   # quest lines, then the banks' clips
+        # quest lines, then the banks' clips, then the cutscene lines
+        self.lines = blr.build(self.voices, sel) + voice_banks.entries(blr.seconds) + cutscenes.entries(blr.seconds)
         self.by_v = {x["v"]: x for x in self.lines}
         for x in self.lines: x["em"] = en_stamp(x["v"])
         os.makedirs(AUDIO_DIR, exist_ok=True)

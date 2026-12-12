@@ -10,6 +10,8 @@ Layout of this game's cooked BINKA SoundWave (UE 5.3), found by comparing assets
            properties are present, so found by value); 28-byte UEBA header at the 'ABEU' tag
            (usually 0x4A); a u32 pair after it = bulk size
   .ubulk   the audio (SEEK chunk + Bink frames)
+The UEBA header's byte 5 is the channel count; the game asset's properties say the same, so the donor must match
+(a mono stream in a stereo SoundWave plays nothing).
 Offsets are checked against the target's real bulk size before patching.
 """
 import os, struct, sys
@@ -34,6 +36,7 @@ def graft(target, donor, out):
     # (and the SampleRate/Duration/TotalSamples properties) later; those are found by value
     assert 0x40 <= tk <= 0x80, "unexpected UEBA header position in target"
     assert dk >= 0, "donor has no UEBA header (not Bink Audio?)"
+    assert t_exp[tk + 5] == d_exp[dk + 5], f"channels differ (game {t_exp[tk + 5]}, ours {d_exp[dk + 5]}): it would play silent"
     assert d_bulk[:4] == b"SEEK", "donor .ubulk is not a SEEK-chunk Bink stream"
     t_rate, t_n = struct.unpack_from("<II", t_exp, tk + 8)
     d_rate, d_n = struct.unpack_from("<II", d_exp, dk + 8)
@@ -94,6 +97,7 @@ def graft_chunked(target, donor, out):
     assert sum(s for _, s in drecs) == len(d_bulk), "donor .ubulk is not its chunks back to back"
     assert d_bulk[:4] == b"SEEK", "donor .ubulk is not a SEEK-chunk Bink stream"
     tk, dk = t_exp.find(b"ABEU"), d_exp.find(b"ABEU")
+    assert t_exp[tk + 5] == d_exp[dk + 5], f"channels differ (game {t_exp[tk + 5]}, ours {d_exp[dk + 5]}): it would play silent"
     # the SoundWave properties before the chunk table describe the new audio (as in graft())
     t_rate, t_n = struct.unpack_from("<II", t_exp, tk + 8)
     d_rate, d_n = struct.unpack_from("<II", d_exp, dk + 8)
