@@ -25,9 +25,10 @@ Not affiliated with the game's developer or publisher.
 ### Roadmap
 
 1. **0.1.0 (out now):** story and quest dialogue, the voice banks, and the empty voice rows.
-2. **English lip-sync:** mouths currently follow the Korean mouth shapes, stretched to the length of each English
-   line. The next release replaces them with mouth shapes made from the English audio.
-3. **The voice mod:** voicing the ~16,000 lines the Korean release never narrated, which are silent for now.
+2. **Cutscenes dialogue:** cutscenes have stricter timings for voice overs, and need additional care.
+3. **English lip-sync:** mouths currently follow the Korean mouth shapes, stretched to the length of each English
+   line. A later release replaces them with mouth shapes made from the English audio.
+4. **The voice mod:** voicing the ~16,000 lines the Korean release never narrated, which are silent for now.
 
 ## Installing
 
