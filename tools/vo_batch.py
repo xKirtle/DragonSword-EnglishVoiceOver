@@ -552,7 +552,7 @@ def run_jobs(lines, jobs):
             print("generate: FLAGGED for listening (no clean take):\n  " + open(flags, encoding="utf-8").read().replace("\n", "\n  "), flush=True)
 
 
-LEVEL_VERSION = "limiter -15"   # part of the cook key: changing how level.py shapes audio re-encodes
+LEVEL_VERSION = "limiter -13"   # part of the cook key: changing how level.py shapes audio re-encodes
 
 
 def level_gains(lines):
@@ -663,41 +663,116 @@ def graft(lines):
 
 
 VOC_TABLE = "Design/GameData/NPCDialogVocData.table"
+DLG_TABLE = "Design/GameData/NPCDialogData.table"
+VOC_XML = "__GeneratedGameData__/Server/XML/GameData/NPCDialogVocData.xml"
+
+
+def game_xml(rel):
+    """The game's server XML copy of a table (pakchunk109, at its GameData// path)."""
+    src = p(WORK, "game_raw", "DS", "Content", rel.replace("GameData/", "GameData//"))
+    if not os.path.exists(src):
+        name = rel.split("/")[-1]
+        sh(["pwsh", "-NoProfile", "-File", p(T, "paktool.ps1"), "extract", "-Pattern", rf"XML/GameData//{re.escape(name)}$",
+            "-OutDir", p(WORK, "game_raw"), "-PakFilter", "pakchunk109*"])
+    return open(src, encoding="utf-8", newline="").read()
+
+
+def game_table(rel):
+    """The game's copy of a data table (extracted once from its pak's Design/GameData// path)."""
+    src = p(WORK, "game", rel)
+    if not os.path.exists(src):
+        name = rel.split("/")[-1]
+        sh(["pwsh", "-NoProfile", "-File", p(T, "paktool.ps1"), "extract", "-Pattern", rf"GameData//{re.escape(name)}$",
+            "-OutDir", p(WORK, "game_raw"), "-PakFilter", "pakchunk108*"])
+        os.makedirs(os.path.dirname(src), exist_ok=True)
+        shutil.copyfile(p(WORK, "game_raw", "DS", "Content", "Design", "GameData", "", name), src)
+    return open(src, encoding="utf-8-sig", newline="").read()
+
+
+def int32(n):
+    return (n + 2 ** 31) % 2 ** 32 - 2 ** 31
 
 
 def patch_table():
-    """Point the voice table's empty rows at the new assets of extra lines that are built."""
+    """Point the game at the new assets of extra lines (voices/extra_lines.csv) that are built. route:
+      ""      fill the line's existing empty row in NPCDialogVocData (key = dialog ID * 100 + position; Grandpa's letter)
+      add     add that row (a conversation with no voice rows at all)
+      row64   add that row under a key past int32 (10-digit dialog IDs: tested 12 Dec, silent)
+      row32   add the row under the key wrapped to int32 (tested 12 Dec, silent)
+      unit    set the line's own NpcDlgVoc in NPCDialogData (tested 12 Dec, silent)
+    dlg_id is the row key, or for the other routes "dialog ID:position:string ID"."""
     extra = [l for l in load_extra() if os.path.exists(p(BUILD, "root", l["voice"] + ".uasset"))]
-    out = p(BUILD, "root", VOC_TABLE)
+    outs = {t: p(BUILD, "root", t) for t in (VOC_TABLE, DLG_TABLE)}
+    for o in outs.values():
+        if os.path.exists(o): os.remove(o)
     if not extra:
-        for f in (out,):
-            if os.path.exists(f): os.remove(f)
         return
-    src = p(WORK, "game", VOC_TABLE)
-    if not os.path.exists(src):
-        sh(["pwsh", "-NoProfile", "-File", p(T, "paktool.ps1"), "extract", "-Pattern", r"GameData//NPCDialogVocData\.table$",
-            "-OutDir", p(WORK, "game_raw"), "-PakFilter", "pakchunk108*"])
-        os.makedirs(os.path.dirname(src), exist_ok=True)
-        shutil.copyfile(p(WORK, "game_raw", "DS", "Content", VOC_TABLE), src)
-    text = open(src, encoding="utf-8-sig", newline="").read()
+    text = {VOC_TABLE: game_table(VOC_TABLE)}
     for l in extra:
         name = l["voice"].split("/")[-1]
         ref = f"/Script/Engine.SoundWave'/Game/{l['voice']}.{name}'"
+        route = l.get("route") or ""
+        if route == "unit":
+            if DLG_TABLE not in text: text[DLG_TABLE] = game_table(DLG_TABLE)
+            sid = l["dlg_id"].split(":")[2]
+            row = re.compile(r'("DlgString": %s,\s*"NpcDlgVoc": )"([^"]*)"' % sid)
+            hits = row.findall(text[DLG_TABLE])
+            if len(hits) != 1: sys.exit(f"dialog table: string {sid} found {len(hits)} times")
+            text[DLG_TABLE] = row.sub(lambda m: m.group(1) + json.dumps(ref), text[DLG_TABLE])
+            continue
+        if route in ("add", "row64", "row32"):
+            d, pos, _ = l["dlg_id"].split(":")
+            key = int(d) * 100 + int(pos)
+            if route == "row32": key = int32(key)
+            t = text[VOC_TABLE]
+            if f'"{key}": {{' in t: sys.exit(f"table: row {key} already exists")
+            nl = "\r\n" if "\r\n" in t else "\n"
+            entry = (f'    "{key}": {{{nl}      "ID": {key},{nl}      "NpcDlgVoc": {json.dumps(ref)},{nl}'
+                     f'      "NpcDlgLipSync": "",{nl}      "LipSyncNpcID": 0{nl}    }}')
+            end = t.rstrip().rstrip("}").rstrip().rstrip("}").rstrip()   # before the closing of "Data" and the file
+            text[VOC_TABLE] = end + "," + nl + entry + nl + "  }" + nl + "}" + t[len(t.rstrip()):]
+            continue
+        t = text[VOC_TABLE]
         row = re.compile(r'("ID": %s,\s*"NpcDlgVoc": )"([^"]*)"' % l["dlg_id"])
-        m = row.search(text)
+        m = row.search(t)
         if not m:
             sys.exit(f"table: no row for {l['dlg_id']}")
         if m.group(2).endswith(f"'/Game/{l['voice']}.{name}'"):
             continue   # the table already names this asset (a clip the game listed but never shipped)
         if m.group(2) != "":
             sys.exit(f"table: {l['dlg_id']} already has a voice ({m.group(2)}); not overriding")
-        text = text[:m.start()] + m.group(1) + json.dumps(ref) + text[m.end():]
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    open(out, "w", encoding="utf-8-sig", newline="").write(text)
-    # Tested in-game (2026-12-11): the game reads the table at the single-slash path above.
+        text[VOC_TABLE] = t[:m.start()] + m.group(1) + json.dumps(ref) + t[m.end():]
+    added = [l for l in extra if (l.get("route") or "") in ("add", "row64", "row32")]
+    xml_out = p(BUILD, "root", VOC_XML); alias = p(BUILD, "root", "_pakaliases.txt")
+    for o in (xml_out, alias):
+        if os.path.exists(o): os.remove(o)
+    if added:   # the server XML copy lists the rows by ID too: a new row may need to be there to be looked up
+        x = game_xml(VOC_XML)
+        close = "</ns3:NPCDialogVocDataMap>"
+        assert x.rstrip().endswith(close)
+        nl = "\r\n" if "\r\n" in x else "\n"
+        rows = ""
+        for l in added:
+            d, pos, _ = l["dlg_id"].split(":"); key = int(d) * 100 + int(pos)
+            if l["route"] == "row32": key = int32(key)
+            name = l["voice"].split("/")[-1]
+            ref = f"/Script/Engine.SoundWave'/Game/{l['voice']}.{name}'"
+            rows += (f'\t<ns3:NPCDialogVocData ns3:ID="{key}" ns3:Memo="" ns3:NpcDlgVoc="{ref}"'
+                     f' ns3:NpcDlgLipSync="" ns3:LipSyncNpcID="" ns3:Memo2=""/>{nl}')
+        i = x.rstrip().rindex(close)
+        x = x[:i] + rows + x[i:]
+        os.makedirs(os.path.dirname(xml_out), exist_ok=True)
+        open(xml_out, "w", encoding="utf-8", newline="").write(x)
+        # ship it at the pak's own double-slash path too (pakwriter aliases)
+        open(alias, "w", encoding="utf-8").write(f"{VOC_XML}\t{VOC_XML.replace('GameData/', 'GameData//')}\n")
+    for rel, t in text.items():
+        json.loads(t.lstrip("﻿"))   # still valid JSON
+        os.makedirs(os.path.dirname(outs[rel]), exist_ok=True)
+        open(outs[rel], "w", encoding="utf-8-sig", newline="").write(t)
+    # Tested in-game (2026-12-11): the game reads the tables at the single-slash path above.
     # The pak's own copy sits at Design/GameData//<name>, which the game does NOT read when overridden,
     # and with all copies shipped the server XML copies were not the ones heard, so only this one is shipped.
-    print(f"table: {len(extra)} new lines added to NPCDialogVocData", flush=True)
+    print(f"table: {len(extra)} new lines added ({', '.join(sorted({l.get('route') or 'fill' for l in extra}))})", flush=True)
 
 
 def pack():

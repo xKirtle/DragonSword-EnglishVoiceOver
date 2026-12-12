@@ -17,7 +17,7 @@ import numpy as np, soundfile as sf
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WAV = os.path.join(ROOT, "work", "wav")
 CACHE = os.path.join(ROOT, "work", "levels.json")
-TARGET = -15.0     # dB, RMS over speech frames: the Korean voice-over's median (-14.8); -18 played too quiet in game
+TARGET = -13.0     # dB, RMS over speech frames: 2 dB over the Korean median (-14.8); at -15 English still sounded ~1 dB quieter (LUFS) in game
 CEILING = -1.0     # dBFS sample peak after gain
 MAX_GAIN = 9.0     # never move a voice by more than this
 

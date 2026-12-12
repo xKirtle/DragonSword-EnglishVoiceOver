@@ -96,6 +96,16 @@ Options, cheapest first:
   - English lines longer than the Korean were cut off at the Korean length: the game stops a line's sound when its
     lip-sync keys (`<voice>_KO`, GeppettoDataAsset) end. `vo_batch.graft_lipsync` ships them retimed to the English
     take (`tools/lipsync.py`); 6 assets don't parse and stay as they were.
+- **Dialogue Korean never voiced (counted 12 Dec): only rows that ship empty can be voiced.**
+  Voice row key = dialog ID * 100 + the line's position. Tested in game 12 Dec, all silent:
+  - Lofai (10-digit dialog ID): the line's own NpcDlgVoc in NPCDialogData, a row under the 12-digit key, a row under
+    the int32-wrapped key.
+  - Anne's and Modan's greetings (dialogs 102/104): a new row in NPCDialogVocData.table, then also in the server XML
+    copy (`__GeneratedGameData__/Server/XML/GameData//NPCDialogVocData.xml`, both slash paths).
+  So the ~16k lines with no row (12,250 short-ID, 3,984 10-digit) stay unvoiced. The game ships 24 empty rows; 7 are
+  Grandpa's letter (works). Still fillable: Ornette 100150413, Lute 201099801, Ninian 201141301, Johnny/Lute
+  100691001-005 and 100691201-202 (11 lines; the rest are roars, narration or rows with no line).
+  `vo_batch.patch_table` keeps the tested routes (`route` column of extra_lines.csv) for reference.
 - **1,719 playable-character clips have no English yet** (found 12 Dec): they exist as localized assets
   (`L10N/<culture>/Sound/Voice/PC_*`, listed in `work/l10n_voice_list.tsv`) but aren't in `work/voice_banks/clips.json`.
   By folder: 15_Emotion/15_Emontion 722, 16_Common 365, 05_Arena 286, 00_Battle 204, 11_Mumble 46, others 96.

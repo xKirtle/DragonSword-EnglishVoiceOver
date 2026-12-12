@@ -15,7 +15,7 @@ Format, as reverse-engineered from the shipped paks:
     are XOR'd with popcount(20)^1 = 0x03 like any other byte array (verified on 3 paks;
     the game crashes with "Corrupt pak index" if they're wrong).
 """
-import hashlib, os, struct, sys
+import hashlib, json, mmap, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config  # noqa: E402  (config.local.json)
 from ctypes import byref, c_ulong, c_void_p, c_wchar_p, create_string_buffer, windll
@@ -66,13 +66,27 @@ ALIASES = "_pakaliases.txt"
 
 
 def main(root: str, out: str):
-    files = []
+    # Incremental: <out>.json records each file's size, mtime and place in the last pak, so an unchanged file is
+    # copied out of that pak (one sequential read) instead of opened again: opening 69k freshly written files is
+    # most of a pack's time. Any change in size or mtime (every graft rewrites its files) reads the file itself.
+    manifest = out + ".json"
+    prev = json.load(open(manifest)) if os.path.exists(manifest) and os.path.exists(out) else {}
+    old = open(out, "rb") if prev else None
+    old_map = mmap.mmap(old.fileno(), 0, access=mmap.ACCESS_READ) if old else None
+    files, stamp, reused = [], {}, 0
     for dp, _, fns in os.walk(root):
         for fn in sorted(fns):
-            rel = os.path.relpath(os.path.join(dp, fn), root).replace("\\", "/")
+            path = os.path.join(dp, fn)
+            rel = os.path.relpath(path, root).replace("\\", "/")
             if rel == ALIASES:
                 continue
-            files.append((rel, open(os.path.join(dp, fn), "rb").read()))
+            st = os.stat(path); stamp[rel] = [st.st_size, st.st_mtime_ns]
+            pv = prev.get(rel)
+            if pv and pv[:2] == stamp[rel]:
+                data = old_map[pv[2]:pv[2] + pv[0]]; reused += 1
+            else:
+                data = open(path, "rb").read()
+            files.append((rel, data))
     # extra pak paths a disk folder cannot express, e.g. the game's data tables live under
     # "Design/GameData//" (doubled slash): <root>/_pakaliases.txt lines "disk path<TAB>pak path"
     alias_file = os.path.join(root, ALIASES)
@@ -90,6 +104,7 @@ def main(root: str, out: str):
         # serialized FPakEntry header in front of the data (uncompressed, unencrypted)
         hdr = struct.pack("<qqqi", 0, len(data), len(data), 0) + hashlib.sha1(data).digest() + struct.pack("<BI", 0, 0)
         body += hdr + data
+        if rel in stamp: stamp[rel].append(off + len(hdr))   # where the data sits, for the next pack
         locs[rel] = len(encoded)
         flags = (1 << 31) | (1 << 30) | (1 << 29)  # offset/usize/size fit in 32 bits; method 0; 0 blocks
         encoded += struct.pack("<III", flags, off, len(data))
@@ -126,9 +141,12 @@ def main(root: str, out: str):
 
     footer = bytes(16) + b"\x01" + struct.pack("<Iiqq", 0x5A6F12E1, VERSION, idx_off, len(prim_enc)) + prim_hash
     footer += bytes(160)  # five compression-method name slots, none used
-    with open(out, "wb") as f:
+    if old_map: old_map.close(); old.close()
+    with open(out + ".tmp", "wb") as f:
         f.write(body); f.write(prim_enc); f.write(phi_enc); f.write(fdi_enc); f.write(footer)
-    print(f"wrote {out}: {len(files)} files, {os.path.getsize(out)} bytes")
+    os.replace(out + ".tmp", out)
+    json.dump({r: v for r, v in stamp.items() if len(v) == 3}, open(manifest, "w"))
+    print(f"wrote {out}: {len(files)} files ({reused} unchanged, copied from the last pak), {os.path.getsize(out)} bytes")
 
 
 if __name__ == "__main__":
