@@ -1,0 +1,25 @@
+{
+  "character": "Village Child",
+  "variant_of": "Child",
+  "semitones": 0,
+  "generation": {
+    "engine": "CosyVoice-3",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0,
+    "indextts_engine_until": "2026-12-11"
+  },
+  "reference_text": "Well… I was playing tag with my friends and ended up going all the way outside the castle walls… I suddenly ran into a goblin, sniff, and that kid suddenly... sniff, threw a rock... This is terrible! That girl lured the goblins away so they wouldn't chase us!",
+  "description": "Voiced by a young adult with a very light, high, airy voice (as for Tarte and Ninian); tearful here.",
+  "reference_wav": "reference.wav",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview1",
+      "at": "2026-12-12 02:44:07"
+    }
+  ],
+  "reference_from": "el_preview1",
+  "reference_text_original": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
+}

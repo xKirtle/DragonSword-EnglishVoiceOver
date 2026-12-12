@@ -1,0 +1,24 @@
+{
+  "generation": {
+    "engine": "elevenlabs",
+    "speaker": "reference.wav"
+  },
+  "character": "Pool M_adult",
+  "description": "Shared voice for small roles: an ordinary man in his late thirties, friendly clear baritone.",
+  "reference_wav": "reference.wav",
+  "reference_text": "Alright, everyone, today's new beer chugging contest! The winner gets—get this!—free beer at the bar for a whole month! Yes, just pay the entry fee here, and if you collapse midway, you'll have to pay for all the beer you've drunk. Ah, no… I'm not really sure…",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview2",
+      "at": "2026-12-12 02:45:40"
+    },
+    {
+      "from": "el_preview2",
+      "to": "el_preview1",
+      "at": "2026-12-12 02:45:44"
+    }
+  ],
+  "reference_from": "el_preview1",
+  "reference_text_original": "Alright, everyone, today's new beer chugging contest! The winner gets—get this!—free beer at the bar for a whole month! Yes, just pay the entry fee here, and if you collapse midway, you'll have to pay for all the beer you've drunk. Ah, no… I'm not really sure…"
+}

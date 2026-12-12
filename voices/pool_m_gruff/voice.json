@@ -1,0 +1,19 @@
+{
+  "generation": {
+    "engine": "elevenlabs",
+    "speaker": "reference.wav"
+  },
+  "character": "Pool M_gruff",
+  "description": "Shared voice for small roles: a tough, grumpy mercenary in his forties, low and punchy.",
+  "reference_wav": "reference.wav",
+  "reference_text": "It's already not paying well, and now the rift we didn't want to deal with has become dangerous—what are you going to do about it, you jerk? I heard they were there during the fight with the Origin Dragon that appeared at the fortress? Isn't everything fine?",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview1",
+      "at": "2026-12-12 02:45:55"
+    }
+  ],
+  "reference_from": "el_preview1",
+  "reference_text_original": "It's already not paying well, and now the rift we didn't want to deal with has become dangerous—what are you going to do about it, you jerk? I heard they were there during the fight with the Origin Dragon that appeared at the fortress? Isn't everything fine?"
+}

@@ -1,0 +1,17 @@
+{
+  "generation": {
+    "engine": "elevenlabs",
+    "speaker": "reference.wav"
+  },
+  "character": "Othello",
+  "description": "A cold, hardened rebel commander in his late twenties, a deadly ice spearman: clear, firm baritone, controlled and quietly intense, icy calm over suppressed rage.",
+  "reference_wav": "reference.wav",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview1",
+      "at": "2026-12-12 02:25:30"
+    }
+  ],
+  "reference_from": "el_preview1"
+}

@@ -14,5 +14,12 @@
     "duration_factor": 1.0,
     "indextts_engine_until": "2026-12-11"
   },
-  "reference_from": "el_preview1"
+  "reference_from": "el_preview7",
+  "reference_history": [
+    {
+      "from": "el_preview1",
+      "to": "el_preview7",
+      "at": "2026-12-12 02:16:00"
+    }
+  ]
 }

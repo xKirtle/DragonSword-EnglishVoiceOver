@@ -1,0 +1,25 @@
+{
+  "character": "Port Merchant",
+  "variant_of": "M_adult",
+  "semitones": -1.5,
+  "generation": {
+    "engine": "CosyVoice-3",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 0.95,
+    "indextts_engine_until": "2026-12-11"
+  },
+  "reference_text": "Ah, I can't accept a gift like this without giving you something in return. Hey, you there. Are you looking after this kid today? Well, it's fine for you to have a little as the guardian, but make sure you give it to Ninian, okay? I'll be checking later.",
+  "description": "A friendly harbour-market merchant in his fifties: warm, fatherly, a bit bossy.",
+  "reference_wav": "reference.wav",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview1",
+      "at": "2026-12-12 02:44:56"
+    }
+  ],
+  "reference_from": "el_preview1",
+  "reference_text_original": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
+}

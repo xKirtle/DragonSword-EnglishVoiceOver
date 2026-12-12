@@ -1,0 +1,17 @@
+{
+  "generation": {
+    "engine": "elevenlabs",
+    "speaker": "reference.wav"
+  },
+  "character": "Sion",
+  "description": "A devout young man raised in a cathedral, shield-bearer for the Saintess: light, clear, gentle tenor, polite, earnest, a little anxious but brave.",
+  "reference_wav": "reference.wav",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview1",
+      "at": "2026-12-12 02:25:14"
+    }
+  ],
+  "reference_from": "el_preview1"
+}

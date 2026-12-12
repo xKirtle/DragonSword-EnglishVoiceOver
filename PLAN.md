@@ -8,9 +8,9 @@ What is left to voice, which engine does it, and in what order. Kept up to date 
 |---|---|---|
 | Grunts and efforts (attacks, hits, deaths, chest straining) | **ElevenLabs v4**, sound tags such as `[pained grunt] Ngh!` | CosyVoice and IndexTTS conversion both failed the Lute grunt test (Dec 2026) |
 | Lute's dialogue | **ElevenLabs v4** | Noticeably better than CV3 in the chapter 1 A/B test |
-| Other characters' dialogue | CV3 (local) by default; ElevenLabs case by case, per character | Decided one character at a time, weighing cost against quality |
+| Other characters' dialogue | **ElevenLabs v4** | The whole named cast was done on ElevenLabs by 12 Dec 2026 |
 | Spoken callouts (skill shouts, party swaps, dungeon, level up, profile monologues) | **ElevenLabs v4** | Decided 12 Dec 2026 after the Pro upgrade: local CV3 is dropped for callouts |
-| NPC pool / crowd voices | ElevenLabs, later | Not started |
+| NPC pool / crowd voices | **ElevenLabs v4** | Started 12 Dec 2026: see "NPC voices" below |
 
 ## Limits
 
@@ -26,6 +26,17 @@ What is left to voice, which engine does it, and in what order. Kept up to date 
 **A character is done when their dialogue and their voice banks (spoken callouts and grunts) are all voiced.** While a character's voice-bank scripts are being written, ElevenLabs keeps working on the next character's dialogue. One character at a time. A single task keeps the 10-at-once limit nearly full; when it finishes, the next character starts. The 11-12 Dec run split four characters over 16 agents, overflowed the limit (429s), and each agent ran out of context after about 40 lines.
 
 ## Priority order
+
+### 0. NPC voices on ElevenLabs (in progress, 12 Dec 2026)
+
+Minor NPCs leave the CosyVoice pools (pitch-shifted copies of 9 pool voices) for ElevenLabs. **Every NPC line gets an ElevenLabs voice, the shared pool voices included, not just the named characters.**
+
+- **Own voice:** each speaker with about 8+ lines gets a designed voice of their own, in `voices/npc_<name>/` (shown in the Casting tab). The user hears 3 previews in Casting before any voice is saved; "robotic" previews get another round. Done: Merchant Official, Survivor, Seafood Chef, Drunk Mercenary, Suspicious Person, Merchant, Shanoa, Gauron (dialogue + voice bank); Suspicious Old Man uses Barduk's voice.
+- **Shared pool voices:** the speakers with fewer lines share ElevenLabs versions of the pools: `pool:M_adult`, `pool:M_gruff`, `pool:M_young`, `pool:W_adult`, `pool:W_young` (and `pool:Sinister`, `pool:W_old`, `pool:M_old` if any speaker is left on them). Not started.
+- **Still to design (8–19 lines):** Barbecue vendor, Cautious Mercenary, Leisurely Old Woman, Rubens, Carter, Organa Acolyte, Dragon Worshipper, The Old Man at the Port, Merchant Bodyguard, Village Child, A cynical mercenary, Ordinary Mercenary, Port Merchant, Orbis Resident.
+- **Children** (Village Child): a young adult with a light, high voice, as for Tarte and Ninian; never a child's voice or a fake age.
+- **Voice banks still missing:** Othello, Sion, Charlotte (also the Informant's 8 lines), Alex (also his 5 story lines), Ysera (48 grunts, plus Saintess Ysera's one story line). Previews are in Casting (12 Dec); after the picks, write their callout and grunt scripts and generate. Monster banks (goblins, gnolls, ghouls...) are skipped.
+- **Switching a recast voice:** `tools/use_default.py --label "<new label>" --replace` (whole voice) or `--replace --lines <file>` (only listed lines).
 
 ### 1. Grunts on ElevenLabs
 
@@ -80,7 +91,6 @@ Options, cheapest first:
 
 - Lip-sync: the `_KO` GeppettoDataAssets hold timed phonemes. Not started.
 - The 36 quest clips that no dialogue table references.
-- NPC pool voices on ElevenLabs.
 
 ## Done
 

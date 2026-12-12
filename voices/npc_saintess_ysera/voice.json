@@ -1,0 +1,24 @@
+{
+  "character": "Saintess Ysera",
+  "variant_of": "W_adult",
+  "semitones": 1.5,
+  "generation": {
+    "engine": "CosyVoice-3",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0,
+    "indextts_engine_until": "2026-12-11"
+  },
+  "reference_text": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately.",
+  "description": "A former Saintess, mature woman in her late thirties: dignified, regal, rich clear mezzo of authority, twisted by cold fury.",
+  "reference_wav": "reference.wav",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview1",
+      "at": "2026-12-12 02:26:42"
+    }
+  ],
+  "reference_from": "el_preview1"
+}

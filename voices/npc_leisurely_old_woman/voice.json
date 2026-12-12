@@ -1,0 +1,25 @@
+{
+  "character": "Leisurely Old Woman",
+  "variant_of": "W_old",
+  "semitones": 0,
+  "generation": {
+    "engine": "CosyVoice-3",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0,
+    "indextts_engine_until": "2026-12-11"
+  },
+  "reference_text": "I understand, but from our perspective, the most important thing is... that whenever she docks at our village, she spends an enormous amount of money. So that's why the town is practically in a festive mood. Do you see why everyone's all over the place now?",
+  "description": "A relaxed, chatty harbour-village woman in her seventies: warm, unhurried, gently gossipy.",
+  "reference_wav": "reference.wav",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview1",
+      "at": "2026-12-12 02:47:01"
+    }
+  ],
+  "reference_from": "el_preview1",
+  "reference_text_original": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
+}

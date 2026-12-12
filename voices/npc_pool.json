@@ -10,8 +10,8 @@
   "lines": 57
  },
  "Merchant Official": {
-  "voice": "pool:M_adult",
-  "why": "DsNPC_Villager_Male_Noble",
+  "voice": "own:Merchant Official",
+  "why": "DsNPC_Villager_Male_Noble; own ElevenLabs voice (2026-12-12)",
   "lines": 56
  },
  "???": {
@@ -20,8 +20,8 @@
   "lines": 1
  },
  "Survivor": {
-  "voice": "pool:W_adult",
-  "why": "models include female and male survivors; mostly one speaker",
+  "voice": "own:Survivor",
+  "why": "models include female and male survivors; mostly one speaker; own ElevenLabs voice (2026-12-12)",
   "lines": 42
  },
  "Hooded Person": {
@@ -30,63 +30,63 @@
   "lines": 33
  },
  "Seafood Chef": {
-  "voice": "pool:W_adult",
-  "why": "DsNPC_Villager_Female_Citizen",
+  "voice": "own:Seafood Chef",
+  "why": "DsNPC_Villager_Female_Citizen; own ElevenLabs voice (2026-12-12)",
   "lines": 30
  },
  "Drunk Mercenary": {
-  "voice": "pool:M_gruff",
-  "why": "DsNPC_Mercenary",
+  "voice": "own:Drunk Mercenary",
+  "why": "DsNPC_Mercenary; own ElevenLabs voice (2026-12-12)",
   "lines": 26
  },
  "Suspicious Person": {
-  "voice": "pool:W_young",
-  "why": "female in Ninian quest, mercenary model elsewhere: check",
+  "voice": "own:Suspicious Person",
+  "why": "female in Ninian quest, mercenary model elsewhere: check; own ElevenLabs voice (2026-12-12)",
   "lines": 24
  },
  "Merchant": {
-  "voice": "pool:M_young",
-  "why": "DsNPC_Villager_Male_Traveler / Amber guard",
+  "voice": "own:Merchant",
+  "why": "DsNPC_Villager_Male_Traveler / Amber guard; own ElevenLabs voice (2026-12-12)",
   "lines": 23
  },
  "Shanoa": {
-  "voice": "pool:W_young",
-  "why": "alchemist (own model, name reads female): check",
+  "voice": "own:Shanoa",
+  "why": "alchemist (own model, name reads female): check; own ElevenLabs voice (2026-12-12)",
   "lines": 21
  },
  "Barbecue vendor": {
-  "voice": "pool:M_adult",
-  "why": "no model found: check",
+  "voice": "own:Barbecue vendor",
+  "why": "Own ElevenLabs voice (8+ lines, round 2)",
   "lines": 19
  },
  "Cautious Mercenary": {
-  "voice": "pool:M_gruff",
-  "why": "mercenary, low pitch",
+  "voice": "own:Cautious Mercenary",
+  "why": "Own ElevenLabs voice (8+ lines, round 2)",
   "lines": 17
  },
  "Leisurely Old Woman": {
-  "voice": "pool:W_old",
-  "why": "name",
+  "voice": "own:Leisurely Old Woman",
+  "why": "Own ElevenLabs voice (8+ lines, round 2)",
   "lines": 13
  },
  "Rubens": {
-  "voice": "pool:M_adult",
-  "why": "Calagon cult leader (DsNPC_Rubens)",
+  "voice": "own:Rubens",
+  "why": "Own ElevenLabs voice (8+ lines, round 2)",
   "lines": 13
  },
  "Carter": {
-  "voice": "pool:M_adult",
-  "why": "DsNPC_Mercenary",
+  "voice": "own:Carter",
+  "why": "Own ElevenLabs voice (8+ lines, round 2)",
   "lines": 13
  },
  "Organa Acolyte": {
-  "voice": "pool:Sinister",
-  "why": "Order soldier, low pitch",
+  "voice": "own:Organa Acolyte",
+  "why": "Own ElevenLabs voice (8+ lines, round 2)",
   "lines": 12
  },
  "Dragon Worshipper": {
-  "voice": "pool:Sinister",
-  "why": "DsNPC_DragonFanatic",
+  "voice": "own:Dragon Worshipper",
+  "why": "Own ElevenLabs voice (8+ lines, round 2)",
   "lines": 11
  },
  "Gauron": {
@@ -95,13 +95,13 @@
   "lines": 11
  },
  "The Old Man at the Port": {
-  "voice": "pool:M_old",
-  "why": "name",
+  "voice": "own:The Old Man at the Port",
+  "why": "Own ElevenLabs voice (8+ lines, round 2)",
   "lines": 11
  },
  "Merchant Bodyguard": {
-  "voice": "pool:M_adult",
-  "why": "DsNPC_Amber_Guard",
+  "voice": "own:Merchant Bodyguard",
+  "why": "Own ElevenLabs voice (8+ lines, round 2)",
   "lines": 10
  },
  "Suspicious Old Man": {
@@ -115,33 +115,33 @@
   "lines": 10
  },
  "Village Child": {
-  "voice": "pool:Child",
-  "why": "DsNPC_Villager_Child_Male",
+  "voice": "own:Village Child",
+  "why": "Own ElevenLabs voice (8+ lines, round 2)",
   "lines": 10
  },
  "A cynical mercenary": {
-  "voice": "pool:M_adult",
-  "why": "DsNPC_Mercenary",
+  "voice": "own:A cynical mercenary",
+  "why": "Own ElevenLabs voice (8+ lines, round 2)",
   "lines": 9
  },
  "Ordinary Mercenary": {
-  "voice": "pool:M_gruff",
-  "why": "mercenary",
+  "voice": "own:Ordinary Mercenary",
+  "why": "Own ElevenLabs voice (8+ lines, round 2)",
   "lines": 9
  },
  "Port Merchant": {
-  "voice": "pool:M_adult",
-  "why": "DsNPC_Villager_Male_Noble",
+  "voice": "own:Port Merchant",
+  "why": "Own ElevenLabs voice (8+ lines, round 2)",
   "lines": 9
  },
  "Informant": {
-  "voice": "pool:W_young",
+  "voice": "own:Charlotte",
   "why": "is Charlotte at first meeting (DsNPC_Charlotte)",
   "lines": 8
  },
  "Orbis Resident": {
-  "voice": "pool:W_adult",
-  "why": "no model found, mid pitch: check",
+  "voice": "own:Orbis Resident",
+  "why": "Own ElevenLabs voice (8+ lines, round 2)",
   "lines": 8
  },
  "Busy Man": {
@@ -190,7 +190,7 @@
   "lines": 5
  },
  "Alex": {
-  "voice": "pool:M_adult",
+  "voice": "own:Alex",
   "why": "Red Fox mercenary (DsNPC_Alex)",
   "lines": 5
  },
@@ -310,7 +310,7 @@
   "lines": 2
  },
  "Saintess Ysera": {
-  "voice": "pool:W_adult",
+  "voice": "own:Saintess Ysera",
   "why": "1 line",
   "lines": 1
  },

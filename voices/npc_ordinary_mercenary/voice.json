@@ -1,0 +1,30 @@
+{
+  "character": "Ordinary Mercenary",
+  "variant_of": "M_gruff",
+  "semitones": -2,
+  "generation": {
+    "engine": "CosyVoice-3",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.05,
+    "indextts_engine_until": "2026-12-11"
+  },
+  "reference_text": "Did it go according to plan? Well, since the goal was to shoot and hit it, I guess it worked. Back then, he definitely… It'll be okay, right? His Majesty did tell me to keep quiet, but… But who fired it, anyway? Come to think of it, who was in charge of that?",
+  "description": "A good-natured young mercenary in his mid-twenties: talkative, a bit nervous, light baritone.",
+  "reference_wav": "reference.wav",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview3",
+      "at": "2026-12-12 02:46:18"
+    },
+    {
+      "from": "el_preview3",
+      "to": "el_preview2",
+      "at": "2026-12-12 02:46:27"
+    }
+  ],
+  "reference_from": "el_preview2",
+  "reference_text_original": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
+}

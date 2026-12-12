@@ -1,0 +1,19 @@
+{
+  "generation": {
+    "engine": "elevenlabs",
+    "speaker": "reference.wav"
+  },
+  "character": "Pool W_adult",
+  "description": "Shared voice for small roles: a woman in her forties, warm clear mezzo.",
+  "reference_wav": "reference.wav",
+  "reference_text": "You can enjoy a sweetness infused with the scent of flowers. I recommend the strawberry. It's a dessert made by lightly freezing pureed fruit and adding our own special syrup. Come on, it's just grilled mushrooms—why is it so expensive? Give us a discount.",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview1",
+      "at": "2026-12-12 02:45:30"
+    }
+  ],
+  "reference_from": "el_preview1",
+  "reference_text_original": "You can enjoy a sweetness infused with the scent of flowers. I recommend the strawberry. It's a dessert made by lightly freezing pureed fruit and adding our own special syrup. Come on, it's just grilled mushrooms—why is it so expensive? Give us a discount."
+}

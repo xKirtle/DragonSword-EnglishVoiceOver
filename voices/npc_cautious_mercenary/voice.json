@@ -1,0 +1,30 @@
+{
+  "character": "Cautious Mercenary",
+  "variant_of": "M_gruff",
+  "semitones": 2,
+  "generation": {
+    "engine": "CosyVoice-3",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 0.95,
+    "indextts_engine_until": "2026-12-11"
+  },
+  "reference_text": "…So far, we've somehow managed to stick to the plan. Now we need to gather the Knights and mercenaries for a full-scale assault underground… Even at full strength, victory isn't guaranteed. If we go down now, we'll just get picked off one by one.",
+  "description": "A careful, sceptical veteran mercenary in his forties: calm, measured, low but clear.",
+  "reference_wav": "reference.wav",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview1",
+      "at": "2026-12-12 02:49:27"
+    },
+    {
+      "from": "el_preview1",
+      "to": "el_preview1",
+      "at": "2026-12-12 02:51:09"
+    }
+  ],
+  "reference_from": "el_preview1",
+  "reference_text_original": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
+}

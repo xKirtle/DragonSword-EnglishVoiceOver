@@ -1,0 +1,25 @@
+{
+  "character": "A cynical mercenary",
+  "variant_of": "M_adult",
+  "semitones": 1.5,
+  "generation": {
+    "engine": "CosyVoice-3",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0,
+    "indextts_engine_until": "2026-12-11"
+  },
+  "reference_text": "Whether they make it official or not doesn't matter. Once they can point to your refusal, do you think they'll keep giving you work? Hmph, how many mercenaries in Orbis are even from here? What do they expect an official notice like this to accomplish?",
+  "description": "A jaded mercenary in his late thirties: dry, world-weary, sardonic.",
+  "reference_wav": "reference.wav",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview3",
+      "at": "2026-12-12 02:48:45"
+    }
+  ],
+  "reference_from": "el_preview3",
+  "reference_text_original": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
+}

@@ -1,0 +1,24 @@
+{
+  "character": "Merchant",
+  "variant_of": "M_young",
+  "semitones": 0,
+  "generation": {
+    "engine": "CosyVoice-3",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0,
+    "indextts_engine_until": "2026-12-11"
+  },
+  "reference_text": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately.",
+  "description": "A smooth-talking travelling merchant man in his thirties: charming, slick, theatrical; bright tenor with a salesman's sing-song patter.",
+  "reference_wav": "reference.wav",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview1",
+      "at": "2026-12-12 02:07:33"
+    }
+  ],
+  "reference_from": "el_preview1"
+}

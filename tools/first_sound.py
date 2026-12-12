@@ -53,7 +53,7 @@ def main():
     dry = "--dry-run" in sys.argv
     takes = json.load(urllib.request.urlopen(B + "/api/takes?label=ElevenLabs v4".replace(" ", "%20")))
     done = set(open(DONE).read().split()) if os.path.exists(DONE) else set()
-    todo = [t for t in takes if t["label"] == "ElevenLabs v4" and "/Quest_Voice/" not in t["v"] and t["v"].startswith("Sound/Voice/")
+    todo = [t for t in takes if t["label"].startswith("ElevenLabs v4") and "(first sound)" not in t["label"] and "/Quest_Voice/" not in t["v"] and t["v"].startswith("Sound/Voice/")
             and t.get("heard") is not None and repeated(t) and t["id"] not in done]
     print(f"{len(todo)} repeated takes to cut")
     if dry: return

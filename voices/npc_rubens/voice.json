@@ -1,0 +1,25 @@
+{
+  "character": "Rubens",
+  "variant_of": "M_adult",
+  "semitones": -2,
+  "generation": {
+    "engine": "CosyVoice-3",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.05,
+    "indextts_engine_until": "2026-12-11"
+  },
+  "reference_text": "I'm sorry. But I'm putting so much effort into the preparations, so please forgive me. They probably don't even know why the barrier they created can stop an Origin Dragon. Are you sure you don't want to wait for Ursula? She'll be sad if she finds out.",
+  "description": "Leader of the dragon cult, in his forties: silky, soft-spoken, unsettlingly polite.",
+  "reference_wav": "reference.wav",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview1",
+      "at": "2026-12-12 02:44:43"
+    }
+  ],
+  "reference_from": "el_preview1",
+  "reference_text_original": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
+}

@@ -1,0 +1,25 @@
+{
+  "character": "Barbecue vendor",
+  "variant_of": "M_adult",
+  "semitones": 2,
+  "generation": {
+    "engine": "CosyVoice-3",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 0.95,
+    "indextts_engine_until": "2026-12-11"
+  },
+  "reference_text": "I got a wild boar as big as a mountain, so I just threw in whatever was left over. Don't feel bad about it—just enjoy it with the little lady. You probably don't even have time to practice, so I'll share one of my secret recipes with you!",
+  "description": "A big-hearted street-food vendor in his forties: loud, warm, jolly hawker's voice.",
+  "reference_wav": "reference.wav",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview2",
+      "at": "2026-12-12 02:48:33"
+    }
+  ],
+  "reference_from": "el_preview2",
+  "reference_text_original": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
+}

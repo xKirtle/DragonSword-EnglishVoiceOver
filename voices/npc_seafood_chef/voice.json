@@ -1,0 +1,24 @@
+{
+  "character": "Seafood Chef",
+  "variant_of": "W_adult",
+  "semitones": 2,
+  "generation": {
+    "engine": "CosyVoice-3",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 0.95,
+    "indextts_engine_until": "2026-12-11"
+  },
+  "reference_text": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately.",
+  "description": "A confident professional woman chef in her late thirties: warm, friendly, a little teasing; self-assured, slightly husky alto with a big-sister manner.",
+  "reference_wav": "reference.wav",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview1",
+      "at": "2026-12-12 02:05:17"
+    }
+  ],
+  "reference_from": "el_preview1"
+}

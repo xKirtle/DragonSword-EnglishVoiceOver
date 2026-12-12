@@ -1,0 +1,34 @@
+{
+  "character": "Drunk Mercenary",
+  "variant_of": "M_gruff",
+  "semitones": 0,
+  "generation": {
+    "engine": "CosyVoice-3",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0,
+    "indextts_engine_until": "2026-12-11"
+  },
+  "reference_text": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately.",
+  "description": "A burly, middle-aged mercenary who has had a few too many: rough, gravelly baritone, loud, boastful, slightly slurred and rambling.",
+  "reference_wav": "reference.wav",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview1",
+      "at": "2026-12-12 02:08:17"
+    },
+    {
+      "from": "el_preview1",
+      "to": "el_preview4",
+      "at": "2026-12-12 02:11:41"
+    },
+    {
+      "from": "el_preview4",
+      "to": "el_preview6",
+      "at": "2026-12-12 02:11:46"
+    }
+  ],
+  "reference_from": "el_preview6"
+}

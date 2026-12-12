@@ -5,8 +5,11 @@ Lines whose ElevenLabs takes are still being scored are left for a later run; a 
 the user or by an earlier run) is never touched. The studio must be running; the previous English audio is kept in
 work/prev_takes/ by the studio's "use".
 
-  python -I tools/use_default.py [--dry-run] [--banks]
+  python -I tools/use_default.py [--dry-run] [--banks] [--label "ElevenLabs v4 (new Castella)" --replace]
 Quest dialogue only (chapters, episode quests); --banks also does voice-bank clips (only once they are trimmed).
+--label: choose only among takes whose label starts with this (default "ElevenLabs v4"). --replace: also switch lines
+whose take in use has another label (a recast voice); a take in use that already has this label is kept.
+--lines <file>: only the lines (voice paths, one per line) listed in the file.
 """
 import collections, json, os, re, sys, urllib.request
 
@@ -27,6 +30,8 @@ def repeated(t):
 
 def main():
     dry = "--dry-run" in sys.argv
+    a = sys.argv; label = a[a.index("--label") + 1] if "--label" in a else "ElevenLabs v4"; replace = "--replace" in a
+    only = set(open(a[a.index("--lines") + 1], encoding="utf-8").read().split()) if "--lines" in a else None
     global DONE
     f = os.path.join(ROOT, "work", "el_first_sound", "done.txt")
     DONE = set(open(f).read().split()) if os.path.exists(f) else set()
@@ -35,10 +40,10 @@ def main():
     for t in takes: by[t["v"]].append(t)
     n = wait = skip = 0; picks = []
     for v, ts in sorted(by.items()):
-        el = [t for t in ts if t["label"].startswith("ElevenLabs v4")]
-        if not el: continue
+        el = [t for t in ts if t["label"].startswith(label)]
+        if not el or (only is not None and v not in only): continue
         if "/Quest_Voice/" not in v and "--banks" not in sys.argv: continue
-        if any(t.get("used") for t in ts): skip += 1; continue
+        if any(t.get("used") and (not replace or t["label"].startswith(label)) for t in ts): skip += 1; continue
         if any(t["status"] == "scoring" for t in el): wait += 1; continue
         ready = [t for t in el if t["status"] == "ready"]
         if not ready: continue

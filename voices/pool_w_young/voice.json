@@ -1,0 +1,19 @@
+{
+  "generation": {
+    "engine": "elevenlabs",
+    "speaker": "reference.wav"
+  },
+  "character": "Pool W_young",
+  "description": "Shared voice for small roles: a young woman in her early twenties, bright and friendly.",
+  "reference_wav": "reference.wav",
+  "reference_text": "It's the meatball fish cake soup that's all the rage these days. It's a dish sailors especially love. I was wondering why a little kid was wandering around alone, but it looks like she snuck out. Oh my, isn't that Tarte? Did you come out to play again today?",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview1",
+      "at": "2026-12-12 02:45:05"
+    }
+  ],
+  "reference_from": "el_preview1",
+  "reference_text_original": "It's the meatball fish cake soup that's all the rage these days. It's a dish sailors especially love. I was wondering why a little kid was wandering around alone, but it looks like she snuck out. Oh my, isn't that Tarte? Did you come out to play again today?"
+}

@@ -1,0 +1,24 @@
+{
+  "character": "Charlotte",
+  "variant_of": "W_young",
+  "semitones": -2,
+  "generation": {
+    "engine": "CosyVoice-3",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.05,
+    "indextts_engine_until": "2026-12-11"
+  },
+  "reference_text": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately.",
+  "description": "A young adult woman, former assassin and spy: quiet, composed, polite but cool; soft, slightly breathy mezzo with hidden warmth.",
+  "reference_wav": "reference.wav",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview1",
+      "at": "2026-12-12 02:25:44"
+    }
+  ],
+  "reference_from": "el_preview1"
+}

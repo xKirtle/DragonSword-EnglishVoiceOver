@@ -477,11 +477,28 @@ def run_jobs(lines, jobs):
             print("generate: FLAGGED for listening (no clean take):\n  " + open(flags, encoding="utf-8").read().replace("\n", "\n  "), flush=True)
 
 
+def level_gains(lines):
+    """{voice: gain dB} from tools/level.py: one gain per voice design (engine + reference), peaks kept under -1 dBFS."""
+    voices = load_voices(); job = {"all": []}
+    for l in lines:
+        side = p(WORK, "wav", l["voice"] + ".json")
+        eng = (json.load(open(side)).get("engine") if os.path.exists(side) else None) or "batch"
+        ref = voices.get(l.get("speaker"), {}).get("ref_path")
+        group = None if l.get("crowd") or not ref else f"{eng}:{os.path.dirname(ref)}"
+        job["all"].append({"voice": l["voice"], "group": group})
+    f = p(WORK, "level_job.json"); json.dump(job, open(f, "w"))
+    r = subprocess.run([VOICEDESIGN_PY, "-I", p(T, "level.py"), "gains", f], capture_output=True, text=True)
+    if r.returncode: sys.exit("level.py failed: " + r.stderr[-500:])
+    return json.loads(r.stdout.strip().splitlines()[-1])
+
+
 def encode(lines, quality):
     stale = []
+    gain = level_gains(lines)
     for l in lines:
+        l["gain"] = gain.get(l["voice"], 0.0)
         side = p(WORK, "cooked", l["voice"] + ".json")
-        key = sha(l["hash"], quality)
+        key = sha(l["hash"], quality, l["gain"])
         l["ckey"] = key
         if not (os.path.exists(side) and json.load(open(side))["key"] == key):
             stale.append(l)
@@ -490,9 +507,10 @@ def encode(lines, quality):
         return
     stage = p(os.environ["TEMP"], "VOEnc_src")
     shutil.rmtree(stage, ignore_errors=True)
-    for l in stale:
-        dst = p(stage, l["voice"] + ".wav"); os.makedirs(os.path.dirname(dst), exist_ok=True)
-        shutil.copyfile(p(WORK, "wav", l["voice"] + ".wav"), dst)
+    job = {"stage": stage, "items": [{"voice": l["voice"], "gain": l["gain"]} for l in stale]}   # levelled copies
+    f = p(WORK, "level_job.json"); json.dump(job, open(f, "w"))
+    r = subprocess.run([VOICEDESIGN_PY, "-I", p(T, "level.py"), "apply", f], capture_output=True, text=True)
+    if r.returncode: sys.exit("level.py failed: " + r.stderr[-500:])
     log = p(WORK, "encode.log")
     with open(log, "w", encoding="utf-8", errors="replace") as f:
         r = subprocess.run(["pwsh", "-NoProfile", "-File", p(T, "VOEncoder", "encode.ps1"), "-WavRoot", stage,

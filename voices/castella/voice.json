@@ -2,7 +2,7 @@
   "character": "Castella",
   "chosen": "Cas_low",
   "seed": 3,
-  "description": "A rowdy young female elf warrior. Low, husky, raspy contralto with grit, a rough, tough-girl voice; loud, blunt and cheeky, with a light Irish lilt. Clean studio recording.",
+  "description": "A rowdy young female elf warrior in her mid-20s. Recorded close to the microphone: crisp, present and dry. A clear, bright-edged mid-range voice with a firm, punchy chest tone and a cheeky grin in it; loud, blunt and playful. Light Irish lilt.",
   "reference_text": "Hah! You call that a plan? Fine, fine. We'll do it your way... but if this blows up in our faces, the drinks are on you tonight.",
   "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
   "reference_wav": "reference.wav",

@@ -1,0 +1,25 @@
+{
+  "character": "Organa Acolyte",
+  "variant_of": "Sinister",
+  "semitones": 0,
+  "generation": {
+    "engine": "CosyVoice-3",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0,
+    "indextts_engine_until": "2026-12-11"
+  },
+  "reference_text": "Naturally, only a priest of the Order can open the entrance leading to the Barrier Stone, but... By the way... I'd appreciate it if you could  watch your tone a bit around Lady Ornette. The Dragon Worshippers have even approached the Order's Barrier Stone.",
+  "description": "A young acolyte of the Order in his twenties: formal, dutiful, a little stiff.",
+  "reference_wav": "reference.wav",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview1",
+      "at": "2026-12-12 02:46:11"
+    }
+  ],
+  "reference_from": "el_preview1",
+  "reference_text_original": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
+}

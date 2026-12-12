@@ -1,0 +1,25 @@
+{
+  "character": "Dragon Worshipper",
+  "variant_of": "Sinister",
+  "semitones": 2,
+  "generation": {
+    "engine": "CosyVoice-3",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 0.95,
+    "indextts_engine_until": "2026-12-11"
+  },
+  "reference_text": "I never thought they'd chase us all the way here... Aren't they overestimating their abilities? Soon... the Dragon will return to this land to set the world right. Maybe they were just a bunch of lunatics. ...But it doesn't matter.",
+  "description": "A fanatical dragon cultist in his thirties: hushed, intense, eerie.",
+  "reference_wav": "reference.wav",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview2",
+      "at": "2026-12-12 02:48:02"
+    }
+  ],
+  "reference_from": "el_preview2",
+  "reference_text_original": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
+}

@@ -1,0 +1,25 @@
+{
+  "character": "The Old Man at the Port",
+  "variant_of": "M_old",
+  "semitones": 0,
+  "generation": {
+    "engine": "CosyVoice-3",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.0,
+    "indextts_engine_until": "2026-12-11"
+  },
+  "reference_text": "A colleague of yours, I take it? I hear Gnolls have been running wild on the hill lately—I wonder if he'll be all right. Hahaha! Don't worry, young lady. I actually just happened to see someone like that today! Well, not a human—it was an elf, actually, hahaha!",
+  "description": "A jovial old man in his seventies by the harbour: teasing, warm, hearty laugh.",
+  "reference_wav": "reference.wav",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview1",
+      "at": "2026-12-12 02:44:24"
+    }
+  ],
+  "reference_from": "el_preview1",
+  "reference_text_original": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
+}

@@ -1,0 +1,25 @@
+{
+  "character": "Orbis Resident",
+  "variant_of": "W_adult",
+  "semitones": -2,
+  "generation": {
+    "engine": "CosyVoice-3",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 1.05,
+    "indextts_engine_until": "2026-12-11"
+  },
+  "reference_text": "I don't really like sweets anymore, so I set this aside— take it and eat it. Oh, come to think of it, there were some leftovers from yesterday... Wait a second. Should big sis just keep taking without giving back? Oh my, is this from Ninian? Thank you.",
+  "description": "A kind townswoman in her early thirties, big sister to the neighbourhood: warm, cheerful mezzo.",
+  "reference_wav": "reference.wav",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview3",
+      "at": "2026-12-12 02:46:38"
+    }
+  ],
+  "reference_from": "el_preview3",
+  "reference_text_original": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
+}

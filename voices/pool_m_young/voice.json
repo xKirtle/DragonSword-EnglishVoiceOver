@@ -1,0 +1,19 @@
+{
+  "generation": {
+    "engine": "elevenlabs",
+    "speaker": "reference.wav"
+  },
+  "character": "Pool M_young",
+  "description": "Shared voice for small roles: a young man in his early twenties, energetic, clear light baritone.",
+  "reference_wav": "reference.wav",
+  "reference_text": "What sounds fun? Hm? Fun? I think skewering you on a pointy rock and putting you on display would be pretty good! And honestly, I'm getting bored just watching you now. It was kind of cute at first, seeing you work so hard… Cough!! Please... please help him...",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview3",
+      "at": "2026-12-12 02:45:18"
+    }
+  ],
+  "reference_from": "el_preview3",
+  "reference_text_original": "What sounds fun? Hm? Fun? I think skewering you on a pointy rock and putting you on display would be pretty good! And honestly, I'm getting bored just watching you now. It was kind of cute at first, seeing you work so hard… Cough!! Please... please help him..."
+}

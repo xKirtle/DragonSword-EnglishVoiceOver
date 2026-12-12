@@ -1,0 +1,25 @@
+{
+  "character": "Carter",
+  "variant_of": "M_adult",
+  "semitones": 1,
+  "generation": {
+    "engine": "CosyVoice-3",
+    "speaker": "reference.wav",
+    "emotion": "korean_line",
+    "emo_alpha": 0.6,
+    "duration_factor": 0.92,
+    "indextts_engine_until": "2026-12-11"
+  },
+  "reference_text": "Hey, old man. Your reputation has been in the gutter for ages. Why are you making such a fuss now? They ask you to bring stuff for them, but when things go wrong, they blame the mercenary. ...I never thought I'd get lectured by a kid. I'll be more careful.",
+  "description": "A cocky, street-smart mercenary in his late twenties: sarcastic, bright, confident.",
+  "reference_wav": "reference.wav",
+  "reference_history": [
+    {
+      "from": "original",
+      "to": "el_preview1",
+      "at": "2026-12-12 02:48:22"
+    }
+  ],
+  "reference_from": "el_preview1",
+  "reference_text_original": "Hey, you there! If you're heading out past the gate, be careful. Strange things have been happening on the road lately."
+}
