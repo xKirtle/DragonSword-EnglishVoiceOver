@@ -3,7 +3,7 @@
   "chosen": "Orbis_Soldier_s3",
   "seed": 3,
   "description": "A generic adult male soldier in a full helmet. Plain, sturdy mid-range voice, dutiful. American English, natural and expressive, clean studio recording.",
-  "reference_text": "Wait, you're not reinforcements? I naturally assumed Astria had requested reinforcements...",
+  "reference_text": "It's only this bad because we're in the rear. I heard it's like a war zone every day over at the Steelheart Fortress.",
   "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
   "reference_wav": "reference.wav",
   "generation": {
@@ -13,5 +13,7 @@
     "emo_alpha": 0.6,
     "duration_factor": 1.0,
     "indextts_engine_until": "2026-12-11"
-  }
+  },
+  "reference_from": "el_preview1",
+  "reference_text_original": "Wait, you're not reinforcements? I naturally assumed Astria had requested reinforcements..."
 }

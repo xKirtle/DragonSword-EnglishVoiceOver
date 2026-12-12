@@ -96,6 +96,13 @@ def build(voices=None, selected=None):
 
     for l in lines: add(l)
     for v in keep_ko: add(dict(rows_by_voice.get(v, {"voice": v}), voice=v), keep=True)
+    # The game sometimes reuses a recording stored under another quest's folder (Lute's reply in scene 1000301 lives
+    # in C1_MQ001 while the scene is in C1_MQ002): file each line under the folder most of its scene's lines use.
+    by_d = {}
+    for x in out: by_d.setdefault(x["d"], []).append(x["f"])
+    for x in out:
+        fs = by_d[x["d"]]
+        x["f"] = max(set(fs), key=lambda f: (fs.count(f), f == x["f"]))
     out.sort(key=lambda x: (x["f"], x["n"], x["v"]))
     save_cache()
     return out

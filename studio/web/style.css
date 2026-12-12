@@ -55,6 +55,7 @@ button.icon { font-size:12px; color:var(--muted); }
 .chips { display:flex; gap:4px; flex-wrap:wrap; }
 .count { background:var(--take); color:#fff; border-radius:8px; padding:0 5px; font-size:11px; }
 .keys { font-size:12px; color:var(--muted); cursor:help; border-bottom:1px dotted var(--muted); }
+.playon { display:flex; gap:4px; align-items:center; }
 .stat { margin-left:auto; color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; }
 
 .folders { overflow:auto; background:var(--panel); padding:4px 0; }

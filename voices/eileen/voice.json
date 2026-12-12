@@ -2,8 +2,8 @@
   "character": "Eileen",
   "chosen": "Eileen_s1",
   "seed": 1,
-  "description": "A noble teenage girl about 16, an apprentice knight. Bright, quick, slightly breathless voice with a light, posh British accent; eager and flustered. Clean studio recording.",
-  "reference_text": "Ah, yes! Most of the monsters on the outskirts of the Skyridge Uplands have been taken care of.",
+  "description": "A noble young woman of 18, an apprentice knight (voiced as a young adult). Bright, quick, slightly breathless voice with a light, posh British accent; eager and flustered. Clean studio recording.",
+  "reference_text": "Since you mercenaries are so strong, that huge boulder blocking the entrance shouldn't be a problem, right?",
   "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
   "reference_wav": "reference.wav",
   "generation": {
@@ -13,5 +13,7 @@
     "emo_alpha": 0.6,
     "duration_factor": 1.0,
     "indextts_engine_until": "2026-12-11"
-  }
+  },
+  "reference_from": "el_ellie3",
+  "reference_text_original": "Ah, yes! Most of the monsters on the outskirts of the Skyridge Uplands have been taken care of."
 }

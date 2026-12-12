@@ -9,5 +9,6 @@
   "review_host": "127.0.0.1",
   "cosyvoice_dir": "%USERPROFILE%\\cosyvoice",
   "cosyvoice_model": "%USERPROFILE%\\models\\Fun-CosyVoice3-0.5B-2512",
-  "wetext_dir": "%USERPROFILE%\\models\\wetext"
+  "wetext_dir": "%USERPROFILE%\\models\\wetext",
+  "elevenlabs_api_key": "<your ElevenLabs API key, only for tools/el_batch.py>"
 }

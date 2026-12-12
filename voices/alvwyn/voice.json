@@ -15,5 +15,6 @@
     "exclaim_pause": true,
     "why": "review 2026-12-11: ran fast (EN 0.75 of KO) and ignored '!'; A/B on 12 lines: 1.3 + '! ...' -> pause after '!' 11/18 (was 0/18), EN/KO 0.95, wer 0.046",
     "indextts_engine_until": "2026-12-11"
-  }
+  },
+  "reference_from": "el_preview3"
 }

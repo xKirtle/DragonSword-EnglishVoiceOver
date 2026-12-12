@@ -3,7 +3,7 @@
   "chosen": "Karina_s1",
   "seed": 1,
   "description": "A pirate captain in her late 20s. Husky, playful, teasing voice with a light West Country English accent; confident and flirtatious. Clean studio recording.",
-  "reference_text": "Well, that's perfect! It just so happens there's a chance for you to help me out a little more.",
+  "reference_text": "What I want you to do is simple. Get rid of the guys who are interfering with my smuggling... I mean, my trade business.",
   "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
   "reference_wav": "reference.wav",
   "generation": {
@@ -13,5 +13,7 @@
     "emo_alpha": 0.6,
     "duration_factor": 1.0,
     "indextts_engine_until": "2026-12-11"
-  }
+  },
+  "reference_from": "el_preview4",
+  "reference_text_original": "Well, that's perfect! It just so happens there's a chance for you to help me out a little more."
 }

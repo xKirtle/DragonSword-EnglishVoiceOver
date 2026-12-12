@@ -3,7 +3,7 @@
   "chosen": "Anne_s2",
   "seed": 2,
   "description": "The mercenary guild's quest receptionist, a friendly, efficient woman in her mid-20s. Bright, clear, polished mezzo-soprano, warm and professional, quick and cheerful. General American accent. Clean studio recording.",
-  "reference_text": "Ah, yes! As soon as the Order tells us you've completed the quest, we'll process it right away.",
+  "reference_text": "Most of the quests these days are Subjugation missions, so the work can be rough. Is that all right with you?",
   "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
   "reference_wav": "reference.wav",
   "generation": {
@@ -13,5 +13,7 @@
     "emo_alpha": 0.6,
     "duration_factor": 1.0,
     "indextts_engine_until": "2026-12-11"
-  }
+  },
+  "reference_from": "el_preview1",
+  "reference_text_original": "Ah, yes! As soon as the Order tells us you've completed the quest, we'll process it right away."
 }

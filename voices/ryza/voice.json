@@ -3,7 +3,7 @@
   "chosen": "Ryza_s1",
   "seed": 1,
   "description": "A proud, ageless elven warrior. Cool, elegant, smooth mid-low female voice with a refined light Irish lilt; dignified and unhurried. Clean studio recording.",
-  "reference_text": "But now that I've come this far, I think I know where it is, so I won't follow you any further.",
+  "reference_text": "First, let me set the record straight. I didn't come here because I was worried about you. I just happened to have some business in this area.",
   "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
   "reference_wav": "reference.wav",
   "generation": {
@@ -13,5 +13,7 @@
     "emo_alpha": 0.6,
     "duration_factor": 1.0,
     "indextts_engine_until": "2026-12-11"
-  }
+  },
+  "reference_from": "el_preview1",
+  "reference_text_original": "But now that I've come this far, I think I know where it is, so I won't follow you any further."
 }

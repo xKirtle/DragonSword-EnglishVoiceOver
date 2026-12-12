@@ -1,6 +1,7 @@
 """Cleaned-up versions of a voice's reference clip, to pick from in the studio's Casting tab.
 
   <voicedesign_dir>\\.venv\\Scripts\\python.exe -I tools/clean_reference.py [voice ...]   (default: every main voice)
+  ... tools/clean_reference.py --import <voice folder> <audio file> <id> <label> [text]   (e.g. an ElevenLabs design)
 
 CosyVoice copies its reference closely: pitch, bandwidth and how the "s" sounds are rendered (the Qwen3 voice
 design makes them sizzle). IndexTTS hid much of that (its Korean emotion guidance pulled every voice lower).
@@ -98,7 +99,27 @@ def candidates_for(d):
     return vj["character"], cands
 
 
+def import_clip(voice, src, cid, label, text=None):
+    """Add a clip made elsewhere (an ElevenLabs voice design, any audio format librosa reads) as a candidate of
+    voices/<voice>: decoded to 44.1 kHz mono WAV, measured, listed. text: what the clip says, if not the voice's
+    reference_text (the studio clones from candidates with the voice's transcript, so they should match)."""
+    d = os.path.join(VOICES, voice)
+    out = os.path.join(d, "candidates"); os.makedirs(out, exist_ok=True)
+    if not os.path.exists(os.path.join(out, "original.wav")):   # keep the as-cast clip before anything replaces it
+        vj = json.load(open(os.path.join(d, "voice.json"), encoding="utf-8"))
+        shutil.copyfile(os.path.join(d, vj["reference_wav"]), os.path.join(out, "original.wav"))
+    w, sr = librosa.load(src, sr=44100, mono=True)
+    sf.write(os.path.join(out, cid + ".wav"), norm(w), sr, subtype="PCM_16")
+    cf = os.path.join(out, "candidates.json")
+    cands = json.load(open(cf, encoding="utf-8")) if os.path.exists(cf) else {}
+    cands[cid] = dict(label=label, **({"text": text} if text else {}), **measure(w, sr))
+    json.dump(cands, open(cf + ".tmp", "w", encoding="utf-8"), ensure_ascii=False, indent=1); os.replace(cf + ".tmp", cf)
+    print(f"{voice}: {cid} imported ({label}): {cands[cid]}")
+
+
 def main():
+    if sys.argv[1:2] == ["--import"]:   # --import <voice> <file> <id> <label> [<what the clip says>]
+        return import_clip(*sys.argv[2:7])
     want = {a.lower() for a in sys.argv[1:]}
     for name in sorted(os.listdir(VOICES)):
         d = os.path.join(VOICES, name)

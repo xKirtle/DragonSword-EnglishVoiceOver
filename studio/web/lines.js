@@ -1,23 +1,32 @@
 // Lines view: browse every line, flag it, and make / compare / use takes for the selected one.
 import { html, useEffect, useMemo, useRef, useState } from "./vendor/preact-htm.js";
 import { S, useStore, changed, markHeard, isHeard, toggleTag, setNote, toggleRevisit, hasFlag, markSeen, takesOf,
-         waitingTakes, pendingTakes, generate, useTake, hideTake, play, isPlaying, audioUrl, takeUrl, sec } from "./store.js";
+         waitingTakes, pendingTakes, generate, useTake, hideTake, play, player, isPlaying, audioUrl, takeUrl, sec } from "./store.js";
 
-const HINT_INFO = {"silent": "wordless line, silent for now", "new": "new line (no Korean original)",
+const HINT_INFO = {"check": "unclear in the Korean (often a skill name): the English is a guess, confirm it by ear", "silent": "wordless line, silent for now", "new": "new line (no Korean original)",
   "kept Korean": "keeps the Korean audio", "regenerated": "regenerated after your flag: listen again", "crowd": "crowd mix",
   "pinned": "a take you picked", "words differ": "Whisper heard different words", "long": "English much longer than Korean",
   "short": "English much shorter than Korean", "very long": "over 20 s"};
-const INFO_HINTS = new Set(["silent", "new", "kept Korean", "crowd", "pinned", "regenerated"]);
+const INFO_HINTS = new Set(["silent", "new", "kept Korean", "crowd", "pinned", "regenerated", "grunt", "spoken"]);
+// voice-bank clips (folders "VB_<character>"): grunts and spoken callouts, filtered with KINDS
+const KINDS = [["", "Grunts and callouts"], ["grunt", "Grunts only"], ["spoken", "Callouts only"]];
+const isBank = f => f?.startsWith("VB_");
+const folderName = f => isBank(f) ? f.slice(3) : f;
 const FILTERS = [["all", "All"], ["unheard", "Not heard"], ["hints", "Auto hints"], ["mine", "My flags"],
-  ["takes", "Takes to review"], ["revisit", "Revisit later"]];
+  ["takes", "Takes to review"], ["revisit", "Revisit later"], ["check", "Unclear words"]];
 const EMOS = ["happy", "angry", "sad", "afraid", "disgusted", "melancholic", "surprised", "calm"];
 const norm = s => String(s || "").replace(/\s+/g, " ").replace(/[…⋯]+/g, "...").trim();
 const pct = w => Math.min(100, Math.round((w || 0) * 100));
+// what "Play on" plays for each line: the take in use, or the first take with a label (an A/B test of two engines);
+// a line with no such take plays the take in use
+const SOURCES = [["", "take in use"], ["CV3 batch", "CV3 batch"], ["ElevenLabs v4", "ElevenLabs v4"]];
+const labelled = (v, label) => takesOf(v).filter(t => t.label === label && t.status === "ready" && !t.hidden).at(-1);
 
 function groupOf(f) {
   const m = f.match(/^C(\d+)_/); if (m) return "Chapter " + m[1];
   if (f.startsWith("EQ")) return "Episode quests";
   if (f.startsWith("Mon_")) return "Monsters";
+  if (isBank(f)) return "Voice banks";
   return "Other";
 }
 
@@ -25,10 +34,14 @@ export function LinesView() {
   useStore();
   const [folder, setFolder] = useState(() => localStorage.getItem("studio.folder") || S.lines[0]?.f);
   const [filter, setFilter] = useState("all");
+  const [kind, setKind] = useState("");
   const [q, setQ] = useState("");
   const [spk, setSpk] = useState("");
   const [selV, setSelV] = useState(() => localStorage.getItem("studio.line"));
   const chain = useRef(false);
+  const [src, setSrc] = useState(() => localStorage.getItem("studio.playSrc") || "");
+  const [, setChaining] = useState(false);   // re-render the Play on / Stop button
+  const setChain = on => { chain.current = on; setChaining(on); };
   const [navW, setNavW] = useState(() => +localStorage.getItem("studio.navW") || 290);
   const [navOpen, setNavOpen] = useState(() => localStorage.getItem("studio.navOpen") !== "0");
   const toggleNav = () => { localStorage.setItem("studio.navOpen", navOpen ? "0" : "1"); setNavOpen(!navOpen); };
@@ -45,6 +58,7 @@ export function LinesView() {
 
   const pass = x => {
     if (spk && x.sp !== spk) return false;
+    if (kind && x.k && x.k !== kind) return false;
     const qq = q.trim().toLowerCase();
     if (qq && !(x.en + " " + (x.heard || "") + " " + x.t + " " + x.ko + " " + x.sp + " " + x.as + " " + x.v).toLowerCase().includes(qq)) return false;
     if (filter === "unheard" && (isHeard(x) || x.es == null)) return false;
@@ -52,6 +66,7 @@ export function LinesView() {
     if (filter === "mine" && !hasFlag(x.v)) return false;
     if (filter === "takes" && !waitingTakes(x.v).length && !pendingTakes(x.v).length) return false;
     if (filter === "revisit" && !S.revisit.has(x.v)) return false;
+    if (filter === "check" && !x.h.includes("check")) return false;
     return true;
   };
   const shown = (global ? S.lines.filter(pass) : S.lines.filter(x => x.f === folder && pass(x))).slice(0, 1500);
@@ -63,15 +78,19 @@ export function LinesView() {
     if (scroll) requestAnimationFrame(() => document.querySelector(`.row[data-v="${CSS.escape(v)}"]`)?.scrollIntoView({block: "nearest"}));
   };
   const playLine = (x, kind) => {
-    if ((kind === "en" ? x.es : x.ks) == null) { if (chain.current) playNext(x); return; }
+    const alt = kind === "en" && chain.current && src ? labelled(x.v, src) : null;
+    if (!alt && (kind === "en" ? x.es : x.ks) == null) { if (chain.current) playNext(x); return; }
     select(x.v, chain.current);
-    play(kind + ":" + x.v, audioUrl(kind, x.v), () => chain.current && playNext(x));
+    if (alt) { play("take:" + alt.id, takeUrl(alt.id), () => chain.current && playNext(x)); markSeen(alt.id); }
+    else play(kind + ":" + x.v, audioUrl(kind, x.v), () => chain.current && playNext(x));
     if (kind === "en") markHeard(x);
   };
   const playNext = x => {
     const i = shown.findIndex(y => y.v === x.v);
-    if (i + 1 < shown.length) setTimeout(() => playLine(shown[i + 1], "en"), 350); else chain.current = false;
+    if (i + 1 < shown.length) setTimeout(() => chain.current && playLine(shown[i + 1], "en"), 350); else setChain(false);
   };
+  const playOn = () => { if (chain.current) { setChain(false); player.pause(); return; }
+    if (sel) { setChain(true); playLine(sel, "en"); } };
 
   useEffect(() => {   // on opening: bring the remembered line into view
     if (selV) requestAnimationFrame(() => document.querySelector(`.row[data-v="${CSS.escape(selV)}"]`)?.scrollIntoView({block: "center"}));
@@ -89,9 +108,9 @@ export function LinesView() {
       if (k === "ArrowDown" || k === "ArrowUp") {
         e.preventDefault(); const j = idx + (k === "ArrowDown" ? 1 : -1);
         if (shown[j]) select(shown[j].v);
-      } else if (k === " ") { e.preventDefault(); chain.current = false; playLine(sel, "en"); }
-      else if (k === "k" || k === "K") { chain.current = false; playLine(sel, "ko"); }
-      else if (k === "Enter") { chain.current = true; playLine(sel, "en"); }
+      } else if (k === " ") { e.preventDefault(); setChain(false); playLine(sel, "en"); }
+      else if (k === "k" || k === "K") { setChain(false); playLine(sel, "ko"); }
+      else if (k === "Enter") { e.preventDefault(); playOn(); }
       else if (k >= "1" && k <= "6") { toggleTag(sel.v, S.issues[+k - 1]); }
       else if (k === "r" || k === "R") { toggleRevisit(sel.v); }
       else if (k === "g" || k === "G") { e.preventDefault(); document.getElementById("gen-text")?.focus(); }
@@ -113,9 +132,14 @@ export function LinesView() {
       <button class="icon" title=${navOpen ? "Hide the folder list" : "Show the folder list"} onClick=${toggleNav}>${navOpen ? "◀" : "▶"} Folders</button>
       <input type="search" placeholder="Search text or speaker (all folders)" value=${q} onInput=${e => setQ(e.target.value)} />
       <select value=${spk} onChange=${e => setSpk(e.target.value)}><option value="">All speakers</option>
-        ${speakers.map(s => html`<option>${s}</option>`)}</select>
+        ${speakers.map(s => html`<option value=${s}>${s}</option>`)}</select>
+      ${isBank(folder) ? html`<select value=${kind} onChange=${e => setKind(e.target.value)}>${KINDS.map(([k, t]) => html`<option value=${k}>${t}</option>`)}</select>` : ""}
       <span class="chips">${FILTERS.map(([k, t]) => html`<button class=${k === filter ? "on" : ""} onClick=${() => setFilter(k)}>${t}${k === "takes" && waiting ? html` <b class="count">${waiting}</b>` : ""}</button>`)}</span>
-      <span class="keys" title=${"↑ ↓  move between lines\nSpace  play the English take in use\nK  play the Korean original\nEnter  play on from here\nT  play the newest take\nG  write a new take\n1–6  flag an issue\nR  revisit later\nCtrl+Enter  generate (in the text box)"}>⌨ Keys</span>
+      <span class="playon" title="Play the lines one after another from the selected line (Enter); a line with no take of the chosen kind plays the take in use">
+        <button class=${chain.current ? "playing" : ""} disabled=${!sel} onClick=${playOn}>${chain.current ? "■ Stop" : "▶ Play on"}</button>
+        <select value=${src} onChange=${e => { setSrc(e.target.value); localStorage.setItem("studio.playSrc", e.target.value); }}>
+          ${SOURCES.map(([k, t]) => html`<option value=${k}>${t}</option>`)}</select></span>
+      <span class="keys" title=${"↑ ↓  move between lines\nSpace  play the English take in use\nK  play the Korean original\nEnter  play on from here (Play on), again to stop\nT  play the newest take\nG  write a new take\n1–6  flag an issue\nR  revisit later\nCtrl+Enter  generate (in the text box)"}>⌨ Keys</span>
       <span class="stat">${S.lines.filter(isHeard).length} of ${S.lines.filter(x => x.es != null).length} voiced lines heard · ${flagged} flagged${S.revisit.size ? ` · ${S.revisit.size} to revisit` : ""}${global ? ` · ${shown.length} shown` : ""}</span>
     </div>
     ${navOpen ? html`<${Folders} folder=${folder} onPick=${f => { setFolder(f); localStorage.setItem("studio.folder", f); setQ(""); setSpk(""); setFilter("all"); }} />` : html`<div></div>`}
@@ -123,11 +147,11 @@ export function LinesView() {
       title=${navOpen ? "Drag to resize, double-click to hide" : "Show the folder list"}></div>
     <div class="list">
       ${shown.length ? shown.map((x, i) => html`
-        ${(i === 0 || x.d !== shown[i - 1].d) ? html`<div class="scene">${global ? x.f + " · " : ""}scene ${x.d}</div>` : ""}
-        <${Row} x=${x} sel=${sel && x.v === sel.v} onSelect=${() => select(x.v, false)} onPlay=${k => { chain.current = false; playLine(x, k); }} />`)
+        ${(i === 0 || x.d !== shown[i - 1].d || x.f !== shown[i - 1].f) ? html`<div class="scene">${global ? folderName(x.f) + " · " : ""}${x.k ? x.d : "scene " + x.d}</div>` : ""}
+        <${Row} x=${x} sel=${sel && x.v === sel.v} onSelect=${() => select(x.v, false)} onPlay=${k => { setChain(false); playLine(x, k); }} />`)
         : html`<div class="empty">No lines match.</div>`}
     </div>
-    ${sel ? html`<${Detail} key=${sel.v} x=${sel} onPlay=${k => { chain.current = false; playLine(sel, k); }} />` : html`<div class="detail empty">Pick a line.</div>`}
+    ${sel ? html`<${Detail} key=${sel.v} x=${sel} onPlay=${k => { setChain(false); playLine(sel, k); }} />` : html`<div class="detail empty">Pick a line.</div>`}
   </div>`;
 }
 
@@ -142,7 +166,7 @@ function Folders({folder, onPick}) {
     const head = groupOf(f) !== g ? (g = groupOf(f), html`<div class="grp">${g}</div>`) : "";
     const h = xs.filter(isHeard).length, m = xs.filter(x => hasFlag(x.v)).length, voiced = xs.filter(x => x.es != null).length;
     const w = xs.filter(x => waitingTakes(x.v).length).length;
-    return html`${head}<a class=${(f === folder ? "cur " : "") + (voiced && h === voiced ? "done" : "")} onClick=${() => onPick(f)}><span class="name">${f}</span>
+    return html`${head}<a class=${(f === folder ? "cur " : "") + (voiced && h === voiced ? "done" : "")} onClick=${() => onPick(f)}><span class="name">${folderName(f)}</span>
       <small>${w ? html`<span class="tag newtake">${w}</span> ` : ""}${m ? html`<span class="tag mine">${m}</span> ` : ""}<span title=${voiced ? `heard ${h} of ${voiced} voiced lines (${xs.length} in all)` : `no English yet (${xs.length} lines)`}>${voiced ? `${h}/${voiced}` : `–/${xs.length}`}</span></small></a>`;
   })}</nav>`;
 }
@@ -156,7 +180,7 @@ function Row({x, sel, onSelect, onPlay}) {
       <button disabled=${x.ks == null} class=${isPlaying("ko:" + x.v) ? "playing" : ""} onClick=${e => { e.stopPropagation(); onPlay("ko"); }}>KO</button>
     </div>
     <div class="who">${x.sp}${x.as ? html`<small>as ${x.as}</small>` : ""}</div>
-    <div class="txt">${x.en}
+    <div class="txt">${x.k ? html`<span class="tag info">${x.k === "grunt" ? "grunt" : "callout"} · ${x.d}</span> ` : ""}${x.en}
       ${x.h.filter(h => !INFO_HINTS.has(h) || h === "regenerated").map(h => html`<span class=${"tag " + (h === "regenerated" ? "fixed" : "")} title=${HINT_INFO[h] || h}>${h}</span>`)}
       ${tags.map(t => html`<span class="tag mine">${t}</span>`)}
       ${n.note ? html`<span class="tag mine" title=${n.note}>note</span>` : ""}
@@ -172,10 +196,11 @@ function Detail({x, onPlay}) {
   const n = S.notes[x.v] || {tags: [], note: ""};
   const spoken = x.t && norm(x.t) !== norm(x.en) && x.t !== "(silent)";
   return html`<aside class="detail">
-    <div class="dhead"><b>${x.sp}</b>${x.as ? html` <small>shown as ${x.as}</small>` : ""}<span class="muted"> · ${x.f} · scene ${x.d} · ${x.v.split("/").pop()}</span></div>
+    <div class="dhead"><b>${x.sp}</b>${x.as ? html` <small>shown as ${x.as}</small>` : ""}<span class="muted"> · ${folderName(x.f)} · ${x.k ? (x.k === "grunt" ? "grunt" : "callout") + ": " + x.d : "scene " + x.d} · ${x.v.split("/").pop()}</span></div>
     <div class="sub">${x.en}</div>
     <div class="ko">${x.ko}</div>
     ${x.h.length ? html`<div>${x.h.map(h => html`<span class=${"tag first " + (h === "regenerated" ? "fixed" : INFO_HINTS.has(h) ? "info" : "")} title=${HINT_INFO[h] || h}>${h}</span>`)}</div>` : ""}
+    ${x.note ? html`<div class="muted">script note: ${x.note}</div>` : ""}
     ${spoken ? html`<div class="muted">spoken: ${x.t}</div>` : ""}
     ${x.heard != null && x.wer > 0.1 ? html`<div class="muted">heard: ${x.heard} <span class="tag">${pct(x.wer)}% off</span></div>` : ""}
     <div class="btns">

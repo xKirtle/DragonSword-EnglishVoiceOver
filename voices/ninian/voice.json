@@ -3,7 +3,7 @@
   "chosen": "Ninian_s2",
   "seed": 2,
   "description": "A small girl about 6 who calls Lute 'Dad'. Sweet, high, energetic child's voice, sincere and affectionate. General American accent. Clean studio recording.",
-  "reference_text": "Something amazing happened earlier. I was just standing there, and a rift opened right in front of me!",
+  "reference_text": "Wow! It's so pretty even though everything around us is made of stone! There are so many people here!",
   "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
   "reference_wav": "reference.wav",
   "generation": {
@@ -13,5 +13,7 @@
     "emo_alpha": 0.6,
     "duration_factor": 1.0,
     "indextts_engine_until": "2026-12-11"
-  }
+  },
+  "reference_from": "el_preview4",
+  "reference_text_original": "Something amazing happened earlier. I was just standing there, and a rift opened right in front of me!"
 }

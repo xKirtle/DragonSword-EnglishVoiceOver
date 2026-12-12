@@ -3,7 +3,7 @@
   "chosen": "Kalien_s5",
   "seed": 1,
   "description": "A white-haired, red-eyed spirit summoner, queenly young woman. Smooth, velvety, polished voice, poised and haughty, deliberate and very formal, a little awkward underneath; clean, no rasp. Mid-Atlantic accent. Clean studio recording.",
-  "reference_text": "Have you forgotten that we're just partners? Just how much do you plan to take advantage of me?",
+  "reference_text": "Ha, you're picking a fight you can't win. But honoring such challenges is the prerogative of the strong.",
   "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
   "reference_wav": "reference.wav",
   "generation": {
@@ -13,5 +13,7 @@
     "emo_alpha": 0.6,
     "duration_factor": 1.0,
     "indextts_engine_until": "2026-12-11"
-  }
+  },
+  "reference_from": "el_preview1",
+  "reference_text_original": "Have you forgotten that we're just partners? Just how much do you plan to take advantage of me?"
 }

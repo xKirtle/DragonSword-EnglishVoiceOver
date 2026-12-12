@@ -3,7 +3,7 @@
   "chosen": "Dana_s3",
   "seed": 3,
   "description": "The youngest mercenary, a girl about 12. Soft, dreamy, slightly sleepy high voice, slow and spacey. General American accent. Clean studio recording.",
-  "reference_text": "A story with no ending... This is why they lock writers in the basement...",
+  "reference_text": "Hmm, that's strange. I think it had wings before… Was it a flying rabbit… or a rabbit that flew away…",
   "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
   "reference_wav": "reference.wav",
   "generation": {
@@ -13,5 +13,7 @@
     "emo_alpha": 0.6,
     "duration_factor": 1.0,
     "indextts_engine_until": "2026-12-11"
-  }
+  },
+  "reference_from": "el_preview7",
+  "reference_text_original": "A story with no ending... This is why they lock writers in the basement..."
 }

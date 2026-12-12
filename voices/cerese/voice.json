@@ -2,8 +2,8 @@
   "character": "Cerese",
   "chosen": "Cerese_s2",
   "seed": 2,
-  "description": "A silver-haired young ice mage. Very quiet, cool, thin voice with a crisp British accent; flat, sparse and emotionally distant. Clean studio recording.",
-  "reference_text": "I hear the Guard Captain entrusted you with a task while I was occupied elsewhere.",
+  "description": "A silver-haired young woman, an ice mage. Very quiet, cool, thin voice with a crisp British accent; flat, sparse and emotionally distant. Clean studio recording.",
+  "reference_text": "Each stone serves a different function. The stone managed by the Order replenishes the barrier with Sacred Energy.",
   "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
   "reference_wav": "reference.wav",
   "generation": {
@@ -13,5 +13,7 @@
     "emo_alpha": 0.6,
     "duration_factor": 1.0,
     "indextts_engine_until": "2026-12-11"
-  }
+  },
+  "reference_from": "el_preview5",
+  "reference_text_original": "I hear the Guard Captain entrusted you with a task while I was occupied elsewhere."
 }

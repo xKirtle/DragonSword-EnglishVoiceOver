@@ -3,7 +3,7 @@
   "chosen": "Tarte_s5",
   "seed": 1,
   "description": "An apprentice priest, a girl about 13. Slightly husky, lower-pitched, a little raspy girl's voice; cheeky, indignant and talkative. Crisp British accent. Clean studio recording.",
-  "reference_text": "That's a lie! Tarte knows everything! That you subject Ninian to cruel treatment every single day!",
+  "reference_text": "It's okay! The people of Orbis are kind, so if I ask them, they'll definitely tell me! Let's go look for her together!",
   "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
   "reference_wav": "reference.wav",
   "generation": {
@@ -13,5 +13,7 @@
     "emo_alpha": 0.6,
     "duration_factor": 1.0,
     "indextts_engine_until": "2026-12-11"
-  }
+  },
+  "reference_from": "el_preview1",
+  "reference_text_original": "That's a lie! Tarte knows everything! That you subject Ninian to cruel treatment every single day!"
 }

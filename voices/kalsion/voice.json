@@ -3,7 +3,7 @@
   "chosen": "Kalsion_s3",
   "seed": 3,
   "description": "A young king in his late 20s. Smooth, resonant, measured baritone with a refined, posh British (Received Pronunciation) accent; formal, solemn, slightly archaic. Clean studio recording.",
-  "reference_text": "That's why I could take the field. Isn't it wasteful to keep such strength confined to one place?",
+  "reference_text": "If that's your resolve, the kingdom will support you. If you need anything in your search for the Six Heroes, don't hesitate to ask.",
   "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
   "reference_wav": "reference.wav",
   "generation": {
@@ -13,5 +13,7 @@
     "emo_alpha": 0.6,
     "duration_factor": 1.0,
     "indextts_engine_until": "2026-12-11"
-  }
+  },
+  "reference_from": "el_preview2",
+  "reference_text_original": "That's why I could take the field. Isn't it wasteful to keep such strength confined to one place?"
 }

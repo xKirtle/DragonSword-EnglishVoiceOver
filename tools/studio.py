@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config  # noqa: E402
 import vo_batch as vb  # noqa: E402
 import build_line_review as blr  # noqa: E402
+import voice_banks  # noqa: E402
 
 ROOT = config.ROOT
 WEB = os.path.join(ROOT, "studio", "web")
@@ -36,6 +37,7 @@ SPOKEN = os.path.join(ROOT, "voices", "spoken_text.csv")
 SPOKEN_COLS = ["voice", "text", "emo_alpha", "emo_vector", "why", "segment_emo", "gap", "engine", "instruct"]
 FIXED = os.path.join(ROOT, "work", "fixed_lines.json")
 ENGINES = {"indextts": "IndexTTS 2.5", "cosyvoice": "CosyVoice 3"}
+IMPORTED = {"elevenlabs": "ElevenLabs"}   # takes made elsewhere and added (no generator here)
 IDLE_MINUTES = 20
 MAX_TAKES_PER_REQUEST = 24
 MAX_BODY = 4_000_000
@@ -185,7 +187,7 @@ class Studio:
         class A: quest = None; speaker = None; wordless_only = False
         sel = vb.select(A, self.voices)
         self.plan_lines = {l["voice"]: l for l in sel[0]}
-        self.lines = blr.build(self.voices, sel)
+        self.lines = blr.build(self.voices, sel) + voice_banks.entries(blr.seconds)   # quest lines, then the banks' clips
         self.by_v = {x["v"]: x for x in self.lines}
         for x in self.lines: x["em"] = en_stamp(x["v"])
         os.makedirs(AUDIO_DIR, exist_ok=True)
@@ -292,7 +294,7 @@ class Studio:
         if not src.startswith(os.path.realpath(ROOT) + os.sep) or not src.endswith(".wav") or not os.path.isfile(src):
             raise ValueError("wav must be a .wav file inside the repository")
         if v not in self.by_v: raise ValueError("unknown line")
-        tk = self.new_take(v, engine if engine in ENGINES else "indextts", text, label, source, settings or {})
+        tk = self.new_take(v, engine if engine in ENGINES or engine in IMPORTED else "indextts", text, label, source, settings or {})
         shutil.copyfile(src, os.path.join(AUDIO_DIR, tk["id"] + ".wav"))
         with self.lock: self.takes[tk["id"]] = tk
         if scored:
@@ -378,11 +380,12 @@ class Studio:
         """Takes of `speaker` saying the name (as respelled) in a short sentence; one word alone comes out unreliably."""
         return self.gen_sample("name:" + name, speaker, NAME_SENTENCE.format(say or name), say or name, n)
 
-    def gen_sample(self, key, speaker, text, label, n=2, ref=None):
+    def gen_sample(self, key, speaker, text, label, n=2, ref=None, ref_text=None):
         """CosyVoice takes of a voice saying any text, filed under `key` (not a game line): names, cast checks.
-        ref: another reference clip for the voice (a candidate in the Casting view)."""
+        ref: another reference clip for the voice (a candidate in the Casting view); ref_text: what that clip says,
+        when it isn't the voice's own reference text."""
         voice = self.voices[speaker]
-        job = {"ref_wav": ref or voice["ref_path"], "ref_text": self.ref_text(speaker), "text": text}
+        job = {"ref_wav": ref or voice["ref_path"], "ref_text": ref_text or self.ref_text(speaker), "text": text}
         made = []
         with self.lock:
             for _ in range(max(1, min(int(n), 8))):
@@ -410,19 +413,22 @@ class Studio:
         info = {c["name"]: c for c in json.load(open(os.path.join(ROOT, "voices", "cast.json"), encoding="utf-8"))}
         npc = json.load(open(os.path.join(ROOT, "voices", "npc_pool.json"), encoding="utf-8"))
         count = {}
-        for x in self.lines: count[x["sp"]] = count.get(x["sp"], 0) + 1
+        for x in self.lines:
+            if not x["f"].startswith("VB_"): count[x["sp"]] = count.get(x["sp"], 0) + 1   # dialogue lines only
         own = {}   # voice -> minor speakers who use it (disguises, "own:" voices)
         for spk, x in npc.items():
             kind, _, who = x.get("voice", "").partition(":")
             if kind in ("cast", "own") and who != spk: own.setdefault(who, []).append(spk)
+        # the main cast in cast.json order, then every other character with a voice of their own (Barduk, Gauron...);
+        # NPC variants of the pool voices are listed under the NPC pool instead
         names = list(info) + sorted(n for n, v in self.voices.items()
-                                    if n not in info and v.get("character") == n and n not in npc and "/_npc/" not in v["ref_path"].replace("\\", "/"))
+                                    if n not in info and v.get("character") == n and "/_npc/" not in v["ref_path"].replace("\\", "/"))
         cast = []
         for n in names:
             v = self.voices.get(n); c = info.get(n, {})
             if not v: continue
             g = v.get("generation", {})
-            por = c.get("portrait")
+            por = c.get("portrait") or "Icon_Character_" + n.replace(" ", "")
             cands, cur = self.candidates(n)
             cast.append({"name": n, "lines": count.get(n, 0), "profile": c.get("profile", ""),
                          "candidates": cands, "current": cur,
@@ -451,27 +457,76 @@ class Studio:
         if not path.startswith(os.path.realpath(d) + os.sep) or not os.path.isfile(path): raise ValueError("unknown candidate")
         return path
 
+    def cand_text(self, name, cid):
+        """What a candidate says, when it isn't the voice's reference text (candidates.json "text")."""
+        f = os.path.join(os.path.dirname(self.cand_path(name, cid)), "candidates.json")
+        return (json.load(open(f, encoding="utf-8")).get(cid, {}).get("text") if os.path.exists(f) else None) or None
+
     def use_candidate(self, name, cid):
         """Make a candidate the voice's reference (the as-cast clip stays as candidates/original.wav). Every line of
         the voice regenerates on the next run, since its hash includes the reference."""
         src = self.cand_path(name, cid)
         d = os.path.dirname(self.voices[name]["ref_path"])
         vf = os.path.join(d, "voice.json"); vj = json.load(open(vf, encoding="utf-8"))
-        shutil.copyfile(src, os.path.join(d, vj["reference_wav"]))
+        ref = os.path.join(d, vj["reference_wav"]); cdir = os.path.dirname(src)
+        cf = os.path.join(cdir, "candidates.json"); cands = json.load(open(cf, encoding="utf-8")) if os.path.exists(cf) else {}
+        same = lambda a, b: os.path.getsize(a) == os.path.getsize(b) and open(a, "rb").read() == open(b, "rb").read()
+        prev = vj.get("reference_from", "original")
+        if os.path.exists(ref) and not any(same(ref, os.path.join(cdir, k + ".wav")) for k in list(cands) + ["original"]
+                                           if os.path.isfile(os.path.join(cdir, k + ".wav"))):
+            # the reference in use is on no card (edited by hand, or a card since removed): keep it as a version, so
+            # this switch can be undone
+            prev = "previous_" + time.strftime("%Y%m%d_%H%M%S")
+            shutil.copyfile(ref, os.path.join(cdir, prev + ".wav"))
+            cands[prev] = {"label": f"in use before {cid} ({time.strftime('%d %b %H:%M')})", "text": vj.get("reference_text", "")}
+            save_json(cf, cands, indent=2)
+        tmp = ref + ".new"; shutil.copyfile(src, tmp)
+        for attempt in range(10):   # Windows refuses to replace a file another reader holds open: wait for it
+            try: os.replace(tmp, ref); break
+            except OSError:
+                if attempt == 9:
+                    os.remove(tmp)
+                    raise RuntimeError(f"{name}'s reference.wav is in use by another program; nothing was changed, try again")
+                time.sleep(0.5)
+        hist = vj.setdefault("reference_history", [])   # what was in use before each switch, newest last
+        hist.append({"from": prev, "to": cid, "at": time.strftime("%Y-%m-%d %H:%M:%S")}); del hist[:-20]
         vj["reference_from"] = cid
+        text = self.cand_text(name, cid)
+        if text:   # the clip says other words: the transcript CosyVoice clones with has to follow it
+            vj.setdefault("reference_text_original", vj.get("reference_text", ""))
+            vj["reference_text"] = text
+        elif "reference_text_original" in vj:   # back to a clip of the original script
+            vj["reference_text"] = vj.pop("reference_text_original")
         save_json(vf, vj, indent=2)
         with self.lock:
-            self.voices = vb.load_voices()
+            self.voices = vb.load_voices(); self.ref_texts.clear()
 
     def sample_line(self, speaker):
         """One of the speaker's own lines, 8-20 words, for a cast check."""
         for x in self.lines:
-            if x["sp"] == speaker and 8 <= len(x["en"].split()) <= 20 and "\n" not in x["en"]:
+            if x["sp"] == speaker and not x["f"].startswith("VB_") and 8 <= len(x["en"].split()) <= 20 and "\n" not in x["en"]:
                 return vb.clean_text_cosy(x["en"])
         return ""
 
     # -- using a take
-    def use(self, tid):
+    def use_many(self, ids):
+        """use() for many takes, writing spoken_text.csv and fixed_lines.json once at the end."""
+        batch = {"rows": {r["voice"]: r for r in csv.DictReader(open(SPOKEN, encoding="utf-8"))} if os.path.exists(SPOKEN) else {},
+                 "fixed": json.load(open(FIXED, encoding="utf-8")) if os.path.exists(FIXED) else {}}
+        done, errors = 0, []
+        for tid in ids:
+            try: self.use(tid, batch); done += 1
+            except Exception as e: errors.append(f"{tid}: {e}")
+        self.write_spoken(batch["rows"]); save_json(FIXED, batch["fixed"], indent=1)
+        return {"done": done, "errors": errors[:20]}
+
+    def write_spoken(self, rows):
+        with open(SPOKEN + ".tmp", "w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=SPOKEN_COLS); w.writeheader()
+            for r in rows.values(): w.writerow({c: r.get(c) or "" for c in SPOKEN_COLS})
+        os.replace(SPOKEN + ".tmp", SPOKEN)
+
+    def use(self, tid, batch=None):
         tk = self.takes[tid]
         if tk["status"] != "ready": raise ValueError("only finished takes can be used")
         v, src = tk["v"], os.path.join(AUDIO_DIR, tid + ".wav")
@@ -482,31 +537,36 @@ class Studio:
             prev = os.path.join(ROOT, "work", "prev_takes", v.split("/")[-1] + time.strftime("__%Y%m%d-%H%M%S.wav"))
             os.makedirs(os.path.dirname(prev), exist_ok=True); shutil.copyfile(dst + ".wav", prev)
         shutil.copyfile(src, dst + ".wav.part"); os.replace(dst + ".wav.part", dst + ".wav")
+        seconds = tk["seconds"]
+        if "/Quest_Voice/" not in v and v in self.by_v and self.by_v[v].get("k"):   # voice-bank clip: fit it to the Korean
+            ko = vb.p(vb.WORK, "ko", v) + ".wav"
+            if os.path.exists(ko):
+                r = subprocess.run([vb.VOICEDESIGN_PY, "-I", os.path.join(vb.T, "voice_banks.py"), "fit", dst + ".wav", ko,
+                                    self.by_v[v]["k"], self.by_v[v]["d"]], capture_output=True, text=True)
+                if r.returncode: raise RuntimeError("fitting the clip failed: " + r.stderr[-300:])
+                seconds = float(r.stdout.strip().splitlines()[-1])
         s = tk.get("settings") or {}
-        rows = {r["voice"]: r for r in csv.DictReader(open(SPOKEN, encoding="utf-8"))} if os.path.exists(SPOKEN) else {}
+        rows = batch["rows"] if batch else ({r["voice"]: r for r in csv.DictReader(open(SPOKEN, encoding="utf-8"))} if os.path.exists(SPOKEN) else {})
         rows[v] = {"voice": v, "text": tk["text"], "emo_alpha": s.get("emo_alpha", ""), "emo_vector": s.get("emo_vector", ""),
                    "why": "studio: " + (tk.get("label") or f"take {tid}"), "segment_emo": s.get("segment_emo", ""),
                    "gap": s.get("gap", ""), "engine": "" if tk["engine"] == "indextts" else tk["engine"],
                    "instruct": s.get("instruct", "")}
-        with open(SPOKEN + ".tmp", "w", encoding="utf-8", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=SPOKEN_COLS); w.writeheader()
-            for r in rows.values(): w.writerow({c: r.get(c) or "" for c in SPOKEN_COLS})
-        os.replace(SPOKEN + ".tmp", SPOKEN)
+        if not batch: self.write_spoken(rows)
         save_json(dst + ".json", {"hash": vb.sha("studio", tid), "text": tk["text"], "speaker": side.get("speaker", ""),
                                   "pinned": True, "picked": f"studio {tid}", "engine": tk["engine"],
                                   "time": time.strftime("%Y-%m-%d %H:%M")})
-        fixed = json.load(open(FIXED, encoding="utf-8")) if os.path.exists(FIXED) else {}
+        fixed = batch["fixed"] if batch else (json.load(open(FIXED, encoding="utf-8")) if os.path.exists(FIXED) else {})
         n = self.notes["notes"].get(v, {})
         fixed[v] = dict(fixed.get(v, {}), time=time.strftime("%Y-%m-%d %H:%M"), picked=f"studio {tid}",
                         flag={"tags": sorted(n.get("tags", [])), "note": n.get("note", "")})
-        save_json(FIXED, fixed, indent=1)
+        if not batch: save_json(FIXED, fixed, indent=1)
         with self.lock:
             for o in self.takes.values():
                 if o["v"] == v and o.get("used"):
                     o["used"] = False; EVENTS.send("take", self.public(o))
             tk["used"] = True
             x = self.by_v[v]
-            x.update(t=tk["text"], es=tk["seconds"], heard=tk["heard"], wer=tk["wer"], em=en_stamp(v))
+            x.update(t=tk["text"], es=seconds, heard=tk["heard"], wer=tk["wer"], em=en_stamp(v))
             h = [k for k in x["h"] if k not in ("words differ", "regenerated", "pinned", "long", "short", "very long")]
             x["h"] = h + blr.hints(x["es"], x["ks"], {}) + (["words differ"] if (tk["wer"] or 0) > blr.WER_HINT else []) + ["pinned"]
         self.changed(tk); EVENTS.send("line", x)
@@ -625,6 +685,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return self.send_json({"ok": True, "id": tid})
             if path == "/api/use":
                 S.use(d["id"]); return self.send_json({"ok": True})
+            if path == "/api/use_many":   # scripts: {"ids": [...]} -> {"done", "errors"}
+                return self.send_json(S.use_many(d["ids"]))
             if path == "/api/names/gen":
                 return self.send_json({"ok": True, "ids": S.gen_name(d["name"], d.get("say", ""), d.get("n", 2))})
             if path == "/api/cast/try":
@@ -633,7 +695,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 cid = d.get("cid")
                 ref = S.cand_path(d["name"], cid) if cid else None
                 key = "cast:" + d["name"] + (":" + cid if cid else "")
-                return self.send_json({"ok": True, "ids": S.gen_sample(key, d["name"], text, cid or "CosyVoice check", d.get("n", 2), ref)})
+                return self.send_json({"ok": True, "ids": S.gen_sample(key, d["name"], text, cid or "CosyVoice check", d.get("n", 2), ref,
+                                                                       S.cand_text(d["name"], cid) if cid else None)})
             if path == "/api/cast/use":
                 if d["name"] not in S.voices: raise ValueError("unknown voice")
                 S.use_candidate(d["name"], d["cid"]); return self.send_json({"ok": True})

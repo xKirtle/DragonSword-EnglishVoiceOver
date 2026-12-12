@@ -38,7 +38,8 @@ def finish(path, text):
     for word, say in respellings():                                  # "Ahria" is how we write Aria for CosyVoice
         plain = re.sub(rf"\b{re.escape(say)}\b", word, plain)
     audio = librosa.load(path, sr=16000)[0]
-    heard = _asr({"raw": audio, "sampling_rate": 16000}, generate_kwargs={"language": "english", "task": "transcribe"})["text"].strip()
+    heard = _asr({"raw": audio, "sampling_rate": 16000}, return_timestamps=len(audio) > 30 * 16000,   # long-form past 30 s
+                 generate_kwargs={"language": "english", "task": "transcribe"})["text"].strip()
     return {"ok": True, "heard": heard, "wer": asr_check.wer(plain, heard), "seconds": round(sf.info(path).duration, 2)}
 
 
