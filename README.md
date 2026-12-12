@@ -22,12 +22,12 @@ Not affiliated with the game's developer or publisher.
     screen and plays its English clip itself. A proof of concept works in game; it will cover the remaining ~16,000
     unvoiced lines.
 
-### Known limitations
+### Roadmap
 
-- **Lip-sync** still follows the Korean mouth shapes, stretched to the length of each English line so nothing gets
-  cut off. Proper English lip-sync is the focus of the next release.
-- Lines with no voice row stay silent until the voice mod ships.
-- A few monster voices stay Korean on purpose.
+1. **0.1.0 (out now):** story and quest dialogue, the voice banks, and the empty voice rows.
+2. **English lip-sync:** mouths currently follow the Korean mouth shapes, stretched to the length of each English
+   line. The next release replaces them with mouth shapes made from the English audio.
+3. **The voice mod:** voicing the ~16,000 lines the Korean release never narrated, which are silent for now.
 
 ## Installing
 
@@ -83,12 +83,6 @@ A big part of this project is the tooling around the voices, not just the voices
 - **A UE4SS probe** that worked out how the dialogue box draws its text, which made the voice mod possible.
 
 To build the voice-over yourself, see **[DEVELOPMENT.md](DEVELOPMENT.md)**.
-
-## Roadmap
-
-1. **0.1.0:** story and quest dialogue, the voice banks, and the empty voice rows.
-2. **Lip-sync:** English mouth shapes made from the English audio.
-3. **The voice mod:** voicing the dialogue the Korean release never narrated.
 
 ## Credits
 
