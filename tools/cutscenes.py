@@ -11,6 +11,7 @@ Usage:
   <voice-design python> -I tools/cutscenes.py transcribe     Korean Whisper on new clips (GPU)
   <voice-design python> -I tools/cutscenes.py plan <track> <scene>   split a scene track into lines (lines.json)
   <IndexTTS python> -I tools/cutscenes.py who <track>              guess who makes each wordless sound
+  python -I tools/cutscenes.py who-context                          place the sounds who left unplaced, from the scene
   <voice-design python> -I tools/cutscenes.py mix <track>            the English scene track from the picked takes
   python -I tools/cutscenes.py ue4ss                                 the cutscene list for the CutscenePlayer dev mod
   python -I tools/cutscenes.py build                                 encode and graft the mixed tracks into build/root
@@ -494,6 +495,53 @@ def who(track):
     json.dump(all_lines, open(LINES, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
+NEXT_TO = 0.5      # a wordless sound this close to someone's line is theirs (right in 15 of 17 sounds whose source is certain)
+SCENE_VOICE_MIN, SCENE_VOICE_MARGIN = 0.25, 0.08   # a voice guess among the scene's own cast only: weaker, so checked
+UNKNOWN = "Unknown cutscene sound"   # the studio's speaker for a sound nobody could place (npc_pool.json: keep)
+
+
+def who_context():
+    """Second pass for the wordless sounds who() could not place (who_by "none"), from the scene itself, most certain first:
+      1. next to: a line of dialogue ends or starts within NEXT_TO of the sound -> that line's speaker
+      2. scene title: a scene with no dialogue whose name holds exactly one character (C1_MQ21_Barduk_Death_Part2)
+      3. scene voice: who()'s voice scores, among only the scene's speakers and title characters, when the best is at
+         least SCENE_VOICE_MIN and SCENE_VOICE_MARGIN over the next
+    Every guess is marked who_check (for the user's ear); the rest stay unplaced, so their Korean stays in the mix.
+    A speaker the user set (speaker_by "user") is kept."""
+    import collections
+    sys.stdout.reconfigure(encoding="utf-8")
+    all_lines = json.load(open(LINES, encoding="utf-8"))
+    by = collections.defaultdict(list)
+    for l in all_lines: by[l["track"]].append(l)
+    keys = set(SPEAKERS.values())
+    spell = {v: k for k, v in CLIP_SPEAKERS.items()}
+    def in_title(track):
+        words = set(track.split("/")[2].lower().split("_"))
+        return {k for k in keys if k in words or spell.get(k) in words}
+    done = collections.Counter()
+    for l in all_lines:
+        if l.get("kind") != "effort" or l.get("who_by") != "none" or l.get("speaker_by") == "user": continue
+        talk = [x for x in by[l["track"]] if x.get("kind", "line") == "line" and x["speaker"]]
+        near = sorted((min(abs(x["end"] - l["start"]), abs(x["start"] - l["end"])), x["speaker"]) for x in talk)
+        near = [s for d, s in near if d <= NEXT_TO]
+        title = in_title(l["track"])
+        sims = l.get("who") or {}
+        pool = {k: v for k, v in sims.items() if k in {x["speaker"] for x in talk} | title}
+        top = sorted(pool, key=pool.get, reverse=True)
+        if near:
+            l.update(speaker=near[0], who_by="next to")
+        elif not talk and len(title) == 1:
+            l.update(speaker=next(iter(title)), who_by="scene title")
+        elif top and pool[top[0]] >= SCENE_VOICE_MIN and (len(top) == 1 or pool[top[0]] - pool[top[1]] >= SCENE_VOICE_MARGIN):
+            l.update(speaker=top[0], who_by="scene voice")
+        else:
+            continue
+        l["who_check"] = True; done[l["who_by"]] += 1
+    json.dump(all_lines, open(LINES, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    left = sum(1 for l in all_lines if l.get("kind") == "effort" and not l["speaker"])
+    print(", ".join(f"{n} by {k}" for k, n in done.items()) or "nothing new", f"; {left} still unplaced (they stay Korean)")
+
+
 def config_get(k):
     sys.path.insert(0, os.path.join(ROOT, "tools")); import config
     return config.get(k)
@@ -523,11 +571,14 @@ def entries(seconds):
     room an English take has before it runs into the next line."""
     out = []
     for i, l in enumerate(json.load(open(LINES, encoding="utf-8")) if os.path.exists(LINES) else []):
-        who = {"grandpa": "Lute's Grandfather"}.get(l["speaker"], l["speaker"].replace("_", " ").title()) or "?"
+        who = {"grandpa": "Lute's Grandfather"}.get(l["speaker"], l["speaker"].replace("_", " ").title()) or UNKNOWN
         effort = l.get("kind") == "effort"
         note = f"at {l['start']:.2f} s in {l['track'].split('/')[-1]}; Korean {l['end'] - l['start']:.2f} s"
         if effort:
-            note += "; wordless, speaker guessed from the voice: " + ", ".join(f"{k} {v:.2f}" for k, v in (l.get("who") or {}).items())
+            how = {"source clip": "found in their own clip", "voice": "guessed from the voice", "next to": "next to their line",
+                   "scene title": "the scene's only character", "scene voice": "voice, among the scene's cast"}.get(l.get("who_by"))
+            note += (f"; wordless, speaker {how}" if how else "; wordless, nobody placed it: the Korean stays") + \
+                    ("; voice scores: " + ", ".join(f"{k} {v:.2f}" for k, v in (l.get("who") or {}).items()) if l.get("who") else "")
         out.append({"v": l["key"], "f": "CS_" + l["track"].split("/")[2], "d": "Cutscene effort" if effort else "Cutscene",
                     "n": i, "sp": who, "as": "", "en": l["en"] or f"(wordless: {l['ko']})", "t": l["en"], "ko": l["ko"],
                     "es": seconds(os.path.join(WORK, "wav", l["key"] + ".wav")),
@@ -544,6 +595,8 @@ if __name__ == "__main__":
         plan_all(); sys.exit()
     if len(sys.argv) == 3 and sys.argv[1] == "who":
         sys.path.insert(0, os.path.join(ROOT, "tools")); who(sys.argv[2]); sys.exit()
+    if sys.argv[1:] == ["who-context"]:
+        who_context(); sys.exit()
     if len(sys.argv) == 3 and sys.argv[1] == "mix":
         mix(sys.argv[2]); sys.exit()
     cmds = {"scan": scan, "transcribe": transcribe, "build": build, "ue4ss": ue4ss_list}

@@ -353,5 +353,9 @@
   "voice": "keep",
   "why": "monster",
   "lines": 1
+ },
+ "Unknown cutscene sound": {
+  "voice": "keep",
+  "why": "wordless cutscene sounds nobody could place (tools/cutscenes.py who-context): the Korean stays in the mix"
  }
 }
