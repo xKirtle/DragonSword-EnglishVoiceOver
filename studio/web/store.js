@@ -10,6 +10,8 @@ export const S = {
   byLine: {},             // voice path -> [take ids], newest first
   names: [],              // [{name, say}]: the pronunciation roll call (Names view)
   workers: {}, queue: {queued: 0, generating: 0, scoring: 0},
+  roles: {}, roleTitles: {}, cats: [], side: new Set(), ownVoice: 8,   // tools/story.py: speaker roles, categories
+  view: location.hash.slice(1) || "lines",
   seen: new Set(JSON.parse(localStorage.getItem("studio.seenTakes") || "[]")),   // takes you have played
   saveState: "",
 };
@@ -36,7 +38,11 @@ function indexTake(t) {
 export async function init() {
   try {
     const d = await (await fetch("/api/init")).json();
-    S.lines = d.lines; S.voices = d.voices; S.engines = d.engines; S.issues = d.issues; S.workers = d.workers;
+    S.voices = d.voices; S.engines = d.engines; S.issues = d.issues; S.workers = d.workers;
+    S.roles = d.roles; S.roleTitles = d.role_titles; S.side = new Set(d.side); S.ownVoice = d.own_voice_lines;
+    S.cats = CAT_ORDER.map(k => d.categories.find(c => c[0] === k)).filter(Boolean)
+      .concat(d.categories.filter(c => !CAT_ORDER.includes(c[0])));
+    S.lines = sortLines(d.lines);
     for (const x of S.lines) S.byV[x.v] = x;
     S.notes = d.notes.notes || {}; // heard: {line: stamp of the English audio heard}; an older plain list was for audio since purged
     S.heard = new Map(Array.isArray(d.notes.heard) ? [] : Object.entries(d.notes.heard || {})); S.revisit = new Set(d.notes.revisit || []);
@@ -47,6 +53,34 @@ export async function init() {
   changed();
   listen();
 }
+
+// ---- the story tree: category > group > quest, in play order (tools/story.py files every line)
+const CAT_ORDER = ["main", "episode", "character", "exam", "request", "ambient", "tutorial", "cutscene", "bank", "note", "other"];
+export const questKey = x => x.q || x.qt || "";
+const nat = (a, b) => String(a).localeCompare(String(b), undefined, {numeric: true});
+function sortLines(lines) {
+  const cat = Object.fromEntries(CAT_ORDER.map((k, i) => [k, i]));
+  const gMin = {}, qMin = {};   // a group / quest sorts by its earliest line
+  for (const x of lines) {
+    const g = x.c + "/" + x.g, q = g + "/" + questKey(x);
+    if (!(g in gMin) || x.o < gMin[g]) gMin[g] = x.o;
+    if (!(q in qMin) || x.o < qMin[q]) qMin[q] = x.o;
+  }
+  const byTitle = c => c === "bank" || c === "character" || c === "ambient";   // no play order: alphabetical
+  return lines.sort((a, b) => (cat[a.c] ?? 99) - (cat[b.c] ?? 99)
+    || (byTitle(a.c) ? nat(a.gt, b.gt) : (gMin[a.c + "/" + a.g] - gMin[b.c + "/" + b.g]) || nat(a.g, b.g))
+    || (a.c === "ambient" ? nat(a.qt, b.qt) : (qMin[a.c + "/" + a.g + "/" + questKey(a)] - qMin[b.c + "/" + b.g + "/" + questKey(b)]) || nat(questKey(a), questKey(b)))
+    || a.o - b.o || nat(a.d, b.d) || nat(a.v, b.v));
+}
+export const roleOf = sp => S.roles[sp] || (sp === "Narration" ? "narration" : "new");
+export const ROLE_ORDER = ["cast", "npc", "pool", "new", "crowd", "keep", "narration"];
+export const ROLE_SHORT = {cast: "main cast", npc: "NPC voice", pool: "pool voice", new: "not cast", crowd: "crowd",
+  keep: "kept Korean", narration: "narration"};
+export const catTitle = k => (S.cats.find(c => c[0] === k) || [k, k])[1];
+export const isSide = x => S.side.has(x.c);
+// moving between views: e.g. the Overview opens a speaker in Lines
+export function setView(v) { S.view = v; location.hash = v; changed(); }
+export function openInLines(node) { localStorage.setItem("studio.node", node); S.navNode = node; setView("lines"); }
 
 function listen() {
   const es = new EventSource("/api/events");

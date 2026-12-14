@@ -54,6 +54,18 @@ Where the cutscene work stopped:
   clips match nowhere. Check by ear with `cs intro` whether it is spoken at all.
 - Unplaced subtitle rows are mostly never spoken in the tracks the game plays (e.g. most of Ornette's eulogy).
 
+### Prepared while on hold (13 Dec 2026): every quest line in the studio
+
+`tools/story.py` files all of NPCDialogData by where it plays (main chapters, episode, character and request quests,
+promotion exams, townsfolk, tutorials, books), voiced or not, and the studio shows it all: **Overview** (lines and
+speakers per part of the game), **Lines** (a Story tree or a Characters list by role), **Casting** (main cast, NPC
+voices, NPC assignments, not cast yet). Playable characters count as main cast. Counts (13 Dec):
+- Side content: 17,717 lines, 1.29M characters of English, 694 speakers.
+- Main cast in side content: 9,509 lines from 28 characters, never voiced in Korean either: wait for the official VO.
+- NPCs: 30 already have a voice (1,016 lines); **633 not cast yet** (6,946 lines): 153 with 8+ lines (own voice),
+  480 for pool voices. Generic names ("A Royal Guard") count once; a speaker named "F" (256 townsfolk lines) needs a look.
+- Korean-only rows with no English text (3,386 in main quests 11xxx, M999) are left out: not in the English game.
+
 ## Priority order
 
 ### Top priority: cutscene voices (found 12 Dec 2026: not voiced in 0.1.0)
