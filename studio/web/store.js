@@ -39,7 +39,7 @@ export async function init() {
   try {
     const d = await (await fetch("/api/init")).json();
     S.voices = d.voices; S.engines = d.engines; S.issues = d.issues; S.workers = d.workers;
-    S.roles = d.roles; S.roleTitles = d.role_titles; S.side = new Set(d.side); S.ownVoice = d.own_voice_lines;
+    S.profiles = d.profiles || {}; S.roles = d.roles; S.roleTitles = d.role_titles; S.side = new Set(d.side); S.ownVoice = d.own_voice_lines;
     S.cats = CAT_ORDER.map(k => d.categories.find(c => c[0] === k)).filter(Boolean)
       .concat(d.categories.filter(c => !CAT_ORDER.includes(c[0])));
     S.lines = sortLines(d.lines);

@@ -342,8 +342,11 @@ function Row({x, sel, showRole, onSelect, onPlay}) {
 function Voicing({x}) {   // how this line gets (or would get) an English voice
   const r = roleOf(x.sp);
   const count = useMemo(() => S.lines.filter(y => y.sp === x.sp).length, [x.sp]);
-  if (!x.u) return "";
-  return html`<div class=${"voicing r-" + r}>
+  const p = S.profiles[x.sp];
+  const prof = p ? html`<div class="profile"><b>${x.sp}</b> <span class="muted small">profile · ${p.gender} · ${p.age} · ${p.confidence} confidence</span>
+    <div>${p.who}</div>${p.description ? html`<div class="desc">${p.description}</div>` : ""}</div>` : "";
+  if (!x.u) return prof;
+  return html`${prof}<div class=${"voicing r-" + r}>
     <b>Never voiced in the game.</b> It has no voice row, so only the UE4SS voice mod could play an English clip for it.
     ${r === "cast" ? html` <b>${x.sp}</b> is main cast: on hold until the official English VO (17 Dec) is out.`
       : r === "new" ? html` <b>${x.sp}</b> is not cast yet (${count} line${count > 1 ? "s" : ""} in all): ${count >= S.ownVoice ? "enough for a voice of their own" : "a shared pool voice would do"}.`

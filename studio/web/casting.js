@@ -38,7 +38,8 @@ export function CastingView() {
 function NotCast({rows, own}) {
   const [all, setAll] = useState(false);
   const big = rows.filter(r => r.lines >= own).length;
-  return html`<p class="muted small">${rows.length} speakers have lines and no voice: ${big} with ${own}+ lines (a designed voice of their own),
+  const done = rows.filter(r => r.profile).length;
+  return html`<p class="muted small">${done} of ${rows.length} profiled (tools/npc_profiles.py). ${rows.length} speakers have lines and no voice: ${big} with ${own}+ lines (a designed voice of their own),
       ${rows.length - big} with fewer (a shared pool voice). Almost all are side-content NPCs the game never voiced.</p>
     <table class="ntable">
       <thead><tr><th>Speaker</th><th>Lines</th><th>Never voiced</th><th>Where</th><th>Would need</th><th></th></tr></thead>
@@ -46,7 +47,8 @@ function NotCast({rows, own}) {
         <td class="nm">${r.speaker}</td><td>${r.lines}</td><td>${r.unvoiced}</td>
         <td class="small muted">${Object.entries(r.cats).sort((a, b) => b[1] - a[1]).map(([c, n]) => `${catTitle(c)} ${n}`).join(" · ")}</td>
         <td class="small">${r.lines >= own ? html`<b>own voice</b>` : "pool voice"}</td>
-        <td><button onClick=${() => openInLines("cast:" + r.speaker)}>Lines</button></td></tr>`)}</tbody>
+        <td><button onClick=${() => openInLines("cast:" + r.speaker)}>Lines</button></td></tr>
+        ${r.profile ? html`<tr class="prow"><td></td><td colspan="5"><div class="pwho">${r.profile.who}</div><div class="pdesc">${r.profile.description}</div></td></tr>` : ""}`)}</tbody>
     </table>
     ${rows.length > 200 && !all ? html`<p><button onClick=${() => setAll(true)}>Show all ${rows.length}</button></p>` : ""}`;
 }

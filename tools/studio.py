@@ -460,6 +460,8 @@ class Studio:
                 n = new.setdefault(x["sp"], {"speaker": x["sp"], "lines": 0, "unvoiced": 0, "cats": {}})
                 n["lines"] += 1; n["unvoiced"] += 1 if x.get("u") else 0
                 n["cats"][x.get("c", "")] = n["cats"].get(x.get("c", ""), 0) + 1
+        prof = npc_profiles()
+        for n in new.values(): n["profile"] = prof.get(n["speaker"])
         return {"cast": cast, "pool": pool, "new": sorted(new.values(), key=lambda n: -n["lines"]),
                 "own_voice_lines": story.OWN_VOICE_LINES}
 
@@ -594,6 +596,12 @@ class Studio:
         self.changed(tk); EVENTS.send("line", x)
 
 
+def npc_profiles():
+    """voices/npc_profiles.json (tools/npc_profiles.py): who each uncast NPC is and how they should sound."""
+    f = os.path.join(ROOT, "voices", "npc_profiles.json")
+    return json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
+
+
 def place_lines(lines):
     """File every line under the story tree (tools/story.py), and return the dialogue lines not listed yet: those
     the game never voiced, as entries with no audio ("u": 1, v = "dlg/<dialog>/<index>").
@@ -681,7 +689,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.send_json({"lines": S.lines, "notes": S.notes, "takes": takes, "voices": voices,
                                    "engines": ENGINES, "issues": ISSUES, "roles": rl, "role_titles": story.ROLE_TITLES,
                                    "categories": story.CATEGORIES + EXTRA_CATEGORIES, "side": sorted(story.SIDE),
-                                   "own_voice_lines": story.OWN_VOICE_LINES,
+                                   "own_voice_lines": story.OWN_VOICE_LINES, "profiles": npc_profiles(),
                                    "workers": {n: w.state for n, w in WORKERS.items()}})
         if path == "/api/names":
             return self.send_json(S.names())

@@ -204,3 +204,11 @@ a.spk { font-weight:600; cursor:pointer; color:inherit; } a.spk:hover { color:va
 .ovbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:8px; }
 .ovbar .chips button { display:inline-flex; align-items:center; }
 .namesbar small { color:var(--muted); }
+
+/* NPC profiles (voices/npc_profiles.json) */
+.profile { font-size:12.5px; padding:8px 10px; border-radius:8px; border:1px solid var(--line); display:flex; flex-direction:column; gap:3px; }
+.profile .desc, .pdesc { font-style:italic; color:var(--muted); }
+.pwho { font-weight:normal; font-size:12.5px; max-width:640px; margin-top:2px; }
+.pdesc { font-weight:normal; font-size:12px; max-width:640px; }
+.ntable tr.prow td { border-top:none; padding-top:0; }
+.ntable tr:has(+ tr.prow) td { border-bottom:none; }
