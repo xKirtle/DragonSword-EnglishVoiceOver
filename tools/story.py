@@ -76,6 +76,31 @@ def clean(t):
     return re.sub(r"[ \t]+", " ", TAGS.sub("", t or "")).strip()
 
 
+# Who the game's "???" / "??" speakers are, worked out from the conversation (Dec 2026): dialog -> name, or
+# dialog -> {line index: name} where two people share the mask. Left out: 1006605/1006606 (placeholder roars),
+# 4004154 (members of Charlotte's group, unnamed in the text).
+UNKNOWN_SPEAKERS = {
+    1003203: "Leisurely Old Woman",   # introduces herself in the next conversation
+    1006206: "Ropie",                 # the cabin's owner, named the next line
+    1006505: "Kalien",                # "the Red Fox Mercenaries are just the two of us", then "I am Kalien"
+    1006810: "Survivor", 1006811: "Survivor",   # the prisoners heard before they are freed
+    1007207: "Alvwyn",                # the client they rescue, named in 1007209
+    1008804: "Ursula", 1008806: "Ursula", 1008807: "Ursula", 1008827: "Ursula", 1008828: "Ursula",   # the Origin Dragon
+    2010204: "Ninian", 2010400: "Ninian",
+    2011204: "Merchant Official",     # the one in trouble, in the next conversation
+    2900101: "Barduk", 2900106: "Barduk",   # the trial's voice: his projection says the same words in 2900203
+    3010305: "Ornette",               # "That voice is— it's Lady Ornette!"
+    3010799: "Fortress Soldier",      # soldiers attacked by the brainwashed one (3010801)
+    3010803: "Ornette",               # Lute greets her in 3010804
+    3030201: "Flame Spirit Fox",
+    3030302: "Pola",                  # the shy girl, who gives her name in 3030304
+    3080209: {22082: "Johnny", 22083: "Johnny", 22085: "Johnny", 22087: "Johnny", 22089: "Johnny",
+              22090: "Castella", 22092: "Castella"},   # the half-dressed one, then "an elf woman with a battleaxe"
+    3090617: "Greta",                 # still coughing in 3090618
+    4003103: "Marco",                 # Anne: "Marco, it's been almost half a year..."
+}
+
+
 def build():
     """[{key, dlg, idx, sid, cat, group, gtitle, quest, qtitle, order, sp, type, en, ko, voiced}] in play order.
     key: "dlg:<dialog>:<index>"; group: the tree folder inside the category (chapter, series, character...);
@@ -154,6 +179,9 @@ def build():
             sp = name(u.get("NpcName")) if u.get("NpcName") else "Narration"
             if u.get("DialogType") in ("TEXT_CUT", "STILL_CUT") and not u.get("NpcName"): sp = "Narration"
             if cat == "note": sp = "Narration"
+            if sp in ("???", "??") and i in UNKNOWN_SPEAKERS:
+                who = UNKNOWN_SPEAKERS[i]
+                sp = who.get(u["Index"], sp) if isinstance(who, dict) else who
             out.append({"key": f"dlg:{i}:{u['Index']}", "dlg": i, "idx": u["Index"], "sid": s, "cat": cat, "group": group,
                         "gtitle": gt, "quest": q, "qtitle": qt, "order": order, "sp": sp, "type": u.get("DialogType", ""),
                         "en": en, "ko": clean(s_ko(s)), "voiced": s in voiced})
