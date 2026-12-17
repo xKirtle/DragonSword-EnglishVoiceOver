@@ -28,6 +28,7 @@ import build_line_review as blr  # noqa: E402
 import voice_banks  # noqa: E402
 import cutscenes  # noqa: E402
 import story  # noqa: E402
+import official_refs  # noqa: E402
 
 ROOT = config.ROOT
 WEB = os.path.join(ROOT, "studio", "web")
@@ -434,6 +435,8 @@ class Studio:
         names = list(info) + sorted(n for n, v in self.voices.items()
                                     if n not in info and v.get("character") == n and "/_npc/" not in v["ref_path"].replace("\\", "/"))
         pcs = set(story.playable())   # playable characters count as main cast (the official VO voices them)
+        off = {s: [{"file": c["file"], "heard": c["heard"], "sec": c["sec"], "role": c.get("role", "")} for c in cs if c["pick"]]
+               for s, cs in official_refs.load(official_refs.INDEX, {}).items()}   # the official English VO's clips
         cast = []
         for n in names:
             v = self.voices.get(n); c = info.get(n, {})
@@ -443,13 +446,13 @@ class Studio:
             cands, cur = self.candidates(n)
             cast.append({"name": n, "lines": count.get(n, 0), "unvoiced": side.get(n, 0), "main": n in info or n in pcs,
                          "profile": c.get("profile", ""),
-                         "candidates": cands, "current": cur,
+                         "candidates": cands, "current": cur, "official": off.get(n, []),
                          "description": v.get("description", ""), "engine": g.get("engine", ""),
                          "settings": {k: g[k] for k in ("emo_alpha", "duration_factor", "exclaim_pause") if k in g},
                          "why": g.get("why", ""), "also": own.get(n, []), "sample": self.sample_line(n),
                          "portrait": f"/img/cast/{por}.png" if por and os.path.exists(os.path.join(ROOT, "review", "cast", por + ".png")) else ""})
         pool = [{"speaker": spk, "voice": x.get("voice", ""), "why": x.get("why", ""), "lines": count.get(spk, x.get("lines", 0)),
-                 "unvoiced": side.get(spk, 0),
+                 "unvoiced": side.get(spk, 0), "official": off.get(spk, []),
                  "playable": spk in self.voices} for spk, x in npc.items()]
         pool.sort(key=lambda p: -p["lines"])
         # speakers nobody has cast yet: everyone with lines who has no voice and no npc_pool.json entry
@@ -461,7 +464,7 @@ class Studio:
                 n["lines"] += 1; n["unvoiced"] += 1 if x.get("u") else 0
                 n["cats"][x.get("c", "")] = n["cats"].get(x.get("c", ""), 0) + 1
         prof = npc_profiles()
-        for n in new.values(): n["profile"] = prof.get(n["speaker"])
+        for n in new.values(): n["profile"] = prof.get(n["speaker"]); n["official"] = off.get(n["speaker"], [])
         return {"cast": cast, "pool": pool, "new": sorted(new.values(), key=lambda n: -n["lines"]),
                 "own_voice_lines": story.OWN_VOICE_LINES}
 
@@ -729,7 +732,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if path.startswith("/audio/"):
             kind, _, rel = path[len("/audio/"):].partition("/")
             rel = urllib.parse.unquote(rel)
-            base = {"en": os.path.join(ROOT, "work", "wav"), "ko": os.path.join(ROOT, "work", "ko"), "take": AUDIO_DIR}.get(kind)
+            base = {"en": os.path.join(ROOT, "work", "wav"), "ko": os.path.join(ROOT, "work", "ko"), "take": AUDIO_DIR,
+                    "official": official_refs.LIB}.get(kind)
             full = os.path.realpath(os.path.join(base, rel)) if base else ""
             if not base or not full.endswith(".wav") or not full.startswith(os.path.realpath(base) + os.sep) \
                     or not os.path.isfile(full):

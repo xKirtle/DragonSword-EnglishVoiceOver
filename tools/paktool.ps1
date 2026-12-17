@@ -1,6 +1,7 @@
 param(
   [Parameter(Mandatory)][ValidateSet('list','extract')][string]$Cmd,
   [string]$Pattern = '.',
+  [string]$PatternFile = '',   # a regex too long for the command line (one alternative per line, joined with |)
   [string]$OutDir = '',
   [string]$PakFilter = '*.pak',
   [int]$Max = 0
@@ -13,6 +14,7 @@ $PakDir = Join-Path ([Environment]::ExpandEnvironmentVariables($cfg.game_dir)) '
 if (-not ('PakTool' -as [type])) { Add-Type -Path (Join-Path $PSScriptRoot 'PakTool.cs') }
 [PakTool]::OodlePath = [Environment]::ExpandEnvironmentVariables($cfg.oodle_dll)
 [PakTool]::Key = [Convert]::FromHexString(($cfg.aes_key -replace '^0x', ''))
+if ($PatternFile) { $Pattern = ((Get-Content $PatternFile) | Where-Object { $_ }) -join '|' }
 $rx = [regex]::new($Pattern, 'IgnoreCase')
 $n = 0
 foreach ($pak in Get-ChildItem $PakDir -Filter $PakFilter) {

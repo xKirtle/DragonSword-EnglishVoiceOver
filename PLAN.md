@@ -21,7 +21,7 @@ Korean audio** (byte-identical sizes to ko-KR; Whisper hears Korean).
 |---|---|---|
 | Quest dialogue (rows with a Korean clip) | 8,263 of 8,279, with English lip-sync (7,704 `_lip_en`) | 16 monster barks (goblin, gnoll, orc dialog clips shared with combat) |
 | Empty voice rows (Grandpa's letter etc.) | none | all 24, of which 18 have lines (we had voiced them in 0.1.0: redo, see below) |
-| Lines with no voice row | none | ~16k (12,250 short-ID, 3,984 10-digit, 117 gaps in voiced conversations, 334 with no speaker), incl. 9,509 main-cast lines in side content |
+| Lines with no voice row | none | 18,940 in v1.2 (16,212 before: v1.2 added character quests, e.g. Ryza 1,074 and Ewald 485 lines, and requests), incl. 9,936 main-cast lines and 452 narration |
 | Cutscene voice tracks | 37 of 49 used tracks (49.6 of 55.4 min); 331 of 333 subtitled lines | 12 tracks with no `_en`: 76 wordless efforts (Theresia Awaken 27, Barduk Death P2 25, ...) and 2 lines (Castella in Meet_Ysera_250909, Alex in MQ20_Dragon_Battle) |
 | Cutscene lip-sync | none (no English among the 666 cinema lip-sync assets) | mouths follow the Korean timing |
 | Voice banks, `Sound/Voice/PC_*`, `Mon_*`, `NPC_*` | 1,361 of 1,555 spoken, 1,024 of 1,063 grunts | ~140 level-up / grade-up lines, ~20 treasure-chest lines, 9 tag lines, ~15 skill lines, 39 grunts |
@@ -48,9 +48,13 @@ Ninian 521, Ornette 369, ... and NPCs such as Merchant Official, Survivor, Seafo
 Every line the mod adds sits next to the official cast, so a character must sound like their official actor.
 Already-shipped work in our own voice designs has to be redone for any speaker the official VO voices.
 
-- **References:** pull each official speaker's `_en` clips (`paktool extract` from `pakchunk*` only: our `zz_` pak
-  overrides the same paths) into `work/official/<speaker>/`, a few clean lines each, and add them to Casting as
-  the "official" reference for the A/B.
+- **References (done 17 Dec):** `tools/official_refs.py` keeps each speaker's range in `work/official/<speaker>/`:
+  profile monologues, a battle shout and the clearest line of each emotion (`work/official/README.md`), played in
+  Casting by role. Lute's first 3 are the user's picks (`picks.json`). The NPC_* banks (Lily, AnnoyingMan, Child Male,
+  MidLifeMan, NPC Woman) only have screams and efforts.
+- **New in v1.2:** voice banks the Korean never had: PC_Jerome, PC_Logan, PC_Veronica (with profile monologues),
+  NPC_Lily, NPC_Ninian, NPC_AnnoyingMan, NPC_Child_Male, NPC_MidLifeMan. Who they are and where they play is not
+  looked into yet.
 - **New voices:** design an ElevenLabs voice per speaker to sit close to the official actor (Voice Design: age,
   timbre, accent, delivery), 3 previews in Casting against the official reference, the user picks. Not cloning: the
   official cast are real voice actors who haven't agreed to it.
@@ -64,10 +68,9 @@ Already-shipped work in our own voice designs has to be redone for any speaker t
 ## Releases
 
 1. **0.2.0, gaps in matched voices:** the 18 empty-row lines (Grandpa's letter, Ornette, Lute, Ninian, Johnny/Lute),
-   the 1,719 localized-only clips, the voice-bank gaps (level-up, grade-up, chests, tags, 39 grunts), the 16 monster
-   barks, and the 12 cutscene tracks with no English. Drops every replacement of an officially voiced line. Replaces
+   the 1,719 localized-only clips and the spoken voice-bank gaps (level-up, grade-up, chests, tags). Drops every replacement of an officially voiced line. Replaces
    0.1.0 on GitHub and Nexus (mod 351) with notes saying it now complements the official VO.
-2. **The voice mod at scale** (UE4SS): the ~16k lines with no voice row, with UE4SS install steps.
+2. **The voice mod at scale** (UE4SS): the ~19k lines with no voice row, with UE4SS install steps.
 3. **Later:** cutscene lip-sync in English (official has none), if the in-game look is worth it.
 
 ## Engines
@@ -75,7 +78,7 @@ Already-shipped work in our own voice designs has to be redone for any speaker t
 | Work | Engine | Why |
 |---|---|---|
 | Everything spoken, grunts and efforts included | **ElevenLabs v4**, sound tags such as `[pained grunt] Ngh!` for grunts | CosyVoice and IndexTTS failed the Lute grunt test; ElevenLabs won the chapter 1 A/B (Dec 2026) |
-| The ~16k unvoiced lines | **Undecided** | ElevenLabs for all of it is expensive; CosyVoice 3 is the cheap option. Decide before the scale-up |
+| The ~19k unvoiced lines | **Undecided** | ElevenLabs for all of it is expensive; CosyVoice 3 is the cheap option. Decide before the scale-up |
 
 ## How we run ElevenLabs batches
 
@@ -109,15 +112,14 @@ after the user's picks.
 ### 3. Voice-bank gaps v1.2 left in Korean
 
 ~140 level-up and grade-up lines (`System_LvUp*`, `System_GradeUp*`), ~20 treasure-chest lines
-(`Action_Box_Treasure|Common*`, mostly straining), 9 tag lines (`Battle_Tag_<char>`), ~15 skill lines and 39 grunts.
+(`Action_Box_Treasure|Common*`, mostly straining), 9 tag lines (`Battle_Tag_<char>`), ~15 skill lines (39 grunts too, dropped 17 Dec: not worth fixing).
 `work/voice_banks/clips.json` lists them; a clip is a gap when the game has no `<name>_en` beside it. Monster banks
-(goblins, gnolls, ghouls) stay skipped except the 16 barks quest dialogue plays.
+(goblins, gnolls, ghouls) stay skipped, the 16 barks quest dialogue plays included (dropped 17 Dec).
 
-### 4. Cutscenes v1.2 left in Korean
+### 4. Cutscenes v1.2 left in Korean (dropped)
 
-12 used tracks have no `_en`: 76 wordless efforts and 2 lines (listed in the coverage table). The pipeline below
-(`cutscenes.py`) already places every sound; build only these tracks, with efforts in the matched voices. Speakers
-of the efforts still need the user's ear (`who` is only a hint).
+**Dropped (user, 17 Dec):** v1.2 voices the cutscenes; the 12 tracks it left in Korean are mostly grunts and sighs,
+not worth fixing. The pipeline notes below stay for reference.
 
 ### 5. Voice the unvoiced dialogue with the UE4SS voice mod (proof of concept works, 12 Dec 2026)
 
@@ -137,13 +139,21 @@ may have changed.
   check with dialogue open, 2-5 ms to read a new line, one ~29 ms spike per load before the loader fix.
 
 To build on it:
-- **Voices:** main cast (9,509 lines in side content) and NPCs the official VO voices get matched voices; everyone
+- **Voices:** main cast (9,936 lines) and NPCs the official VO voices get matched voices; everyone
   else keeps the NPC plan below (own ElevenLabs voice at 8+ lines, pools below). The studio's Lines and Casting tabs
   (`tools/story.py`) already file every line by where it plays and who says it.
 - **Cheaper idle:** find the panel through the dialogue-open event (the panel's BP events fire through ProcessEvent)
   instead of searching every 0.1 s.
-- **Cost** needs a decision first (ElevenLabs for all of it is expensive; CosyVoice 3 is the cheap option).
-  Side content is 17,717 lines, 1.29M characters of English.
+- **Not voiced (user, 17 Dec):** books and notes (105 lines, read on screen). Narration in text cuts (347 lines) is.
+- **Cost (estimate, 17 Dec):** about 1.39M credits on ElevenLabs at one take per line: dialogue 1.30M, text-cut
+  narration 31k, audio tags on dialogue ~1% (13k), and the 0.2.0 gaps 53k (localized clips 45k as sent, bank gaps
+  7k, empty rows 1k). Plus about 150k-300k for some 230 voice designs, not measured yet. One take per line, no
+  retakes budgeted: the user finds ElevenLabs good enough. CosyVoice 3 for the minor NPCs remains the cheap option
+  if credits run short.
+  The unvoiced lines are 18,488 spoken by 739 speakers, 1.30M characters of English. The voices they need, per
+  speaker, are in `work/unvoiced_voices.md` / `.csv` (17 Dec): main cast 32, NPCs the official VO voices 18,
+  NPCs with 8+ lines 178, under 8 lines 508. The tools read the v1.2 tables since 17 Dec (`work/tables`; the old
+  ones are in `work/tables_pre_v12`).
 - **Same text in several places:** the key is the text alone; a speaker name in the key may be needed when two
   speakers say the same line with different clips.
 - **Ship it:** the mod needs UE4SS installed: README install steps, and the mod folder in the release.
@@ -193,7 +203,7 @@ separate `DS_BGM_SFX_` track. The master also has a SubtitleTrack and a LipSyncT
     the int32-wrapped key.
   - Anne's and Modan's greetings (dialogs 102/104): a new row in NPCDialogVocData.table, then also in the server XML
     copy (`__GeneratedGameData__/Server/XML/GameData//NPCDialogVocData.xml`, both slash paths).
-  So the ~16k lines with no row can only be voiced by the voice mod (priority 5). The game ships 24 empty rows; the
+  So the ~19k lines with no row can only be voiced by the voice mod (priority 5). The game ships 24 empty rows; the
   18 with lines are in priority 2. `vo_batch.patch_table` keeps the tested routes (`route` column of extra_lines.csv)
   for reference.
 - **Cutscene lip-sync in English:** v1.2 ships none. Same problem as dialogue lip-sync in a different asset

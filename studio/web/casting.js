@@ -35,6 +35,17 @@ export function CastingView() {
   </div>`;
 }
 
+// the official English VO's reference clips for a speaker (work/official, tools/official_refs.py): one ▶ per clip,
+// named by its role (monologue, shout, an emotion)
+function Official({clips}) {
+  if (!clips || !clips.length) return "";
+  return html`<span class="official">${clips.map((c, i) => {
+    const key = "official:" + c.file;
+    return html`<button class=${isPlaying(key) ? "playing" : ""} title=${`Official English, ${c.sec} s: ${c.heard}`}
+      onClick=${() => play(key, "/audio/official/" + c.file.split("/").map(encodeURIComponent).join("/"))}>▶ ${c.role || "official " + (i + 1)}</button>`;
+  })}</span>`;
+}
+
 function NotCast({rows, own}) {
   const [all, setAll] = useState(false);
   const big = rows.filter(r => r.lines >= own).length;
@@ -44,7 +55,7 @@ function NotCast({rows, own}) {
     <table class="ntable">
       <thead><tr><th>Speaker</th><th>Lines</th><th>Never voiced</th><th>Where</th><th>Would need</th><th></th></tr></thead>
       <tbody>${rows.slice(0, all ? rows.length : 200).map(r => html`<tr>
-        <td class="nm">${r.speaker}</td><td>${r.lines}</td><td>${r.unvoiced}</td>
+        <td class="nm">${r.speaker} <${Official} clips=${r.official} /></td><td>${r.lines}</td><td>${r.unvoiced}</td>
         <td class="small muted">${Object.entries(r.cats).sort((a, b) => b[1] - a[1]).map(([c, n]) => `${catTitle(c)} ${n}`).join(" · ")}</td>
         <td class="small">${r.lines >= own ? html`<b>own voice</b>` : "pool voice"}</td>
         <td><button onClick=${() => openInLines("cast:" + r.speaker)}>Lines</button></td></tr>
@@ -76,6 +87,7 @@ function CastCard({c, profiles, onUsed}) {
         <button onClick=${tryAll} title="Two CosyVoice 3 takes of every version saying this">Try all versions</button>
       </div>
       ${msg ? html`<div class="bad small">${msg}</div>` : ""}
+      ${c.official.length ? html`<div class="crow"><span class="small muted">Official English</span> <${Official} clips=${c.official} /></div>` : ""}
       <table class="vers">${vers.map(v => {
         const key = "cast:" + c.name + (v.id ? ":" + v.id : "");
         const takes = takesOf(key).filter(t => !t.hidden).slice(-4);
@@ -104,7 +116,7 @@ function Pool({pool}) {
     <tbody>${pool.map(p => {
       const key = "ref:" + p.speaker;
       return html`<tr>
-        <td class="nm"><a class="spk" onClick=${() => openInLines("cast:" + p.speaker)}>${p.speaker}</a></td><td>${p.lines}</td><td>${p.unvoiced || "–"}</td><td><code>${p.voice}</code></td><td class="muted small">${p.why}</td>
+        <td class="nm"><a class="spk" onClick=${() => openInLines("cast:" + p.speaker)}>${p.speaker}</a> <${Official} clips=${p.official} /></td><td>${p.lines}</td><td>${p.unvoiced || "–"}</td><td><code>${p.voice}</code></td><td class="muted small">${p.why}</td>
         <td>${p.playable ? html`<button class=${isPlaying(key) ? "playing" : ""} onClick=${() => play(key, "/audio/ref/" + encodeURIComponent(p.speaker))}>▶</button>` : ""}</td>
       </tr>`;
     })}</tbody>

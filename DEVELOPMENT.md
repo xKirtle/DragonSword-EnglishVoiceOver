@@ -136,6 +136,25 @@ UE4SS's `Mods\` with an empty `enabled.txt`, then in the game console type `cs` 
 name>` to play one, `cs stop` to stop it; F7 replays the last one. The sound is right anywhere; the scenery only near
 where the scene takes place. `python -I tools/cutscenes.py ue4ss` regenerates its list.
 
+## Official English voice references
+
+v1.2's own English VO is the target our voices match (PLAN.md, "Matching the official voices"). `tools/official_refs.py`
+keeps each speaker's range in `work/official/<speaker>/` (git-ignored: it is the game's audio): their profile
+monologues, one battle shout, and the clearest line of each emotion, named `<role> - <asset>.wav`; the other
+candidates are in `more/`.
+```
+<index-tts venv>\Scripts\python.exe -I tools/official_refs.py emotions   # tag every quest line's English with an emotion
+python -I tools/official_refs.py scan                          # extract and decode each speaker's candidates
+<voice-design venv>\Scripts\python.exe -I tools/official_refs.py transcribe   # English Whisper, scored against the script
+<index-tts venv>\Scripts\python.exe -I tools/official_refs.py emotions   # again: bank clips are tagged from their transcript
+python -I tools/official_refs.py pick                          # choose the references; work/official/README.md lists them
+```
+Emotions (happy, angry, sad, afraid, disgusted, melancholic, surprised, calm) come from IndexTTS's text emotion model
+on the English, so they are a guide, not a verdict. Candidates are each speaker's longest quest lines, the two clearest
+of each emotion, the largest `System_` bank clips (profile monologues) and `Battle_Skill`/`Battle_Tag` shouts. To keep
+a clip among a speaker's references, add its file name to `work/official/picks.json` and run `scan` and `pick`. The
+Casting view plays the references by role.
+
 ## Reviewing: the studio
 
 ```
@@ -150,7 +169,7 @@ python -I tools/studio.py              # http://127.0.0.1:8766/  (--host 0.0.0.0
   one that works to `voices/pronounce_cosy.csv`.
 - **Casting:** each character's portrait, description and reference clip, with versions of the clip to compare
   (`tools/clean_reference.py`: de-essed, lower pitch). **Try all versions** makes takes of each; **Use this** makes
-  one the reference. The NPC pool is listed too.
+  one the reference. The NPC pool is listed too. "Official English" plays the official VO's reference clips.
 - **Queue:** takes being generated or scored, and failures.
 
 The engines run as workers that keep their model loaded (2–4 s a take) and stop after 20 idle minutes. Text tricks

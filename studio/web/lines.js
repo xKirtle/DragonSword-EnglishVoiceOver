@@ -67,6 +67,7 @@ export function LinesView() {
   const [mode, setMode] = useState(() => (S.navNode || localStorage.getItem("studio.node") || "story").startsWith("cast:") ? "cast" : "story");
   const [filter, setFilter] = useState(() => localStorage.getItem("studio.filter") || "all");
   const [who, setWho] = useState("");
+  const [spk, setSpk] = useState("");   // one speaker of the story node (the cast strip)
   const [kind, setKind] = useState("");
   const [q, setQ] = useState("");
   const [everywhere, setEverywhere] = useState(false);
@@ -79,7 +80,7 @@ export function LinesView() {
   const [navW, setNavW] = useState(() => +localStorage.getItem("studio.navW") || 320);
   const [navOpen, setNavOpen] = useState(() => localStorage.getItem("studio.navOpen") !== "0");
   const toggleNav = () => { localStorage.setItem("studio.navOpen", navOpen ? "0" : "1"); setNavOpen(!navOpen); };
-  const setNode = n => { setNodeRaw(n); localStorage.setItem("studio.node", n); setLimit(PAGE); setEverywhere(false); };
+  const setNode = n => { setNodeRaw(n); localStorage.setItem("studio.node", n); setLimit(PAGE); setEverywhere(false); setSpk(""); };
   useEffect(() => { if (S.navNode) { setNode(S.navNode); setMode(S.navNode.startsWith("cast:") ? "cast" : "story"); S.navNode = null; } });
   const drag = e => {
     e.preventDefault();
@@ -95,6 +96,7 @@ export function LinesView() {
   const qq = q.trim().toLowerCase();
   const pass = x => {
     if (!ftest(x) || !whoPass(who, x)) return false;
+    if (spk && x.sp !== spk) return false;
     if (kind && x.k && x.k !== kind) return false;
     if (qq && !(x.en + " " + (x.heard || "") + " " + x.t + " " + x.ko + " " + x.sp + " " + x.as + " " + x.v + " " + (x.qt || "")).toLowerCase().includes(qq)) return false;
     return true;
@@ -152,7 +154,8 @@ export function LinesView() {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const st = stats(S.lines.filter(inNode));
+  const nodeLines = S.lines.filter(inNode);
+  const st = stats(nodeLines);
   const isBankNode = node.startsWith("story:bank");
   const title = nodeTitle(node);
 
@@ -166,6 +169,8 @@ export function LinesView() {
         <${Crumbs} node=${node} onPick=${setNode} />
         <span class="nodestat">${st.n} lines · ${st.en ? `${st.heard}/${st.en} English heard` : "no English yet"}${st.unv ? ` · ${st.unv} never voiced in the game` : ""}${st.flag ? ` · ${st.flag} flagged` : ""}</span>
       </div>
+      ${node.startsWith("story:") && !isBankNode ? html`<${CastStrip} xs=${nodeLines} spk=${spk} onPick=${setSpk}
+        onOpen=${sp => { setMode("cast"); setNode("cast:" + sp); }} />` : ""}
       <div class="bar">
         <input id="line-search" type="search" placeholder="Search text, speaker, quest  ( / )" value=${q} onInput=${e => setQ(e.target.value)} />
         <span class="seg" title="Where the search and filters look">
@@ -191,13 +196,35 @@ export function LinesView() {
             ${newQuest ? html`<div class="qhead"><span>${x.qt || x.gt}</span><small>${everywhere || node.startsWith("cast:") ? catTitle(x.c) + (x.gt && x.gt !== x.qt ? " › " + x.gt : "") : x.gt !== x.qt ? x.gt : ""}</small></div>` : ""}
             ${newScene ? html`<div class="scenesep"></div>` : ""}
             <${Row} x=${x} sel=${sel && x.v === sel.v} showRole=${!node.startsWith("cast:")} onSelect=${() => select(x.v, false)} onPlay=${k => { setChain(false); playLine(x, k); }} />`;
-        }) : html`<div class="empty">No lines match${filter !== "all" || who || q ? html` <button class="link" onClick=${() => { setFilter("all"); setWho(""); setQ(""); }}>clear filters</button>` : ""}.</div>`}
+        }) : html`<div class="empty">No lines match${filter !== "all" || who || q || spk ? html` <button class="link" onClick=${() => { setFilter("all"); setWho(""); setQ(""); setSpk(""); }}>clear filters</button>` : ""}.</div>`}
         ${all.length > shown.length ? html`<div class="more"><button onClick=${() => setLimit(limit + PAGE)}>Show ${Math.min(PAGE, all.length - shown.length)} more</button>
           <span class="muted">${shown.length} of ${all.length}</span></div>` : ""}
       </div>
     </section>
     ${sel ? html`<${Detail} key=${sel.v} x=${sel} onPlay=${k => { setChain(false); playLine(sel, k); }} onSpeaker=${sp => { setMode("cast"); setNode("cast:" + sp); }} />`
       : html`<div class="detail empty">Pick a line.</div>`}
+  </div>`;
+}
+
+// who speaks in the selected chapter, series or quest (every quest under it combined): a chip per speaker, most lines
+// first, with how many of their lines the game never voiced. Click: only their lines here; double-click: all their lines.
+const STRIP_MAX = 30;
+function CastStrip({xs, spk, onPick, onOpen}) {
+  const [all, setAll] = useState(false);
+  const by = useMemo(() => {
+    const m = new Map();
+    for (const x of xs) { const s = m.get(x.sp) || {sp: x.sp, n: 0, u: 0}; s.n++; if (x.u) s.u++; m.set(x.sp, s); }
+    return [...m.values()].sort((a, b) => (a.sp === "Narration") - (b.sp === "Narration") || b.n - a.n || a.sp.localeCompare(b.sp));
+  }, [xs]);
+  if (!by.length) return "";
+  const shown = all ? by : by.slice(0, STRIP_MAX);
+  return html`<div class="caststrip">
+    <span class="muted small">${by.length} speaker${by.length > 1 ? "s" : ""}</span>
+    ${spk ? html`<button class="chip on" onClick=${() => onPick("")} title="Show everyone's lines again">${spk} ✕</button>` : ""}
+    ${shown.filter(s => s.sp !== spk).map(s => html`<button class="chip" onClick=${() => onPick(s.sp)} onDblClick=${() => onOpen(s.sp)}
+        title=${`${s.sp}: ${s.n} lines here${s.u ? `, ${s.u} never voiced in the game` : ", all voiced in the game"}\nClick: only their lines here · double-click: all their lines`}>
+      ${roleChip(s.sp)} ${s.sp} <small>${s.n}${s.u && s.u < s.n ? ` · ${s.u} unvoiced` : s.u ? " unvoiced" : ""}</small></button>`)}
+    ${by.length > STRIP_MAX ? html`<button class="link small" onClick=${() => setAll(!all)}>${all ? "fewer" : `all ${by.length}`}</button>` : ""}
   </div>`;
 }
 
